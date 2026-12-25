@@ -6,6 +6,7 @@ export const FILE_TEXTS = {
   file: 'Arquivo',
   exportSheet: 'Exportar Excel',
   importSheet: 'Importar Excel',
+  report: 'Relatório PDF',
 } as const
 
 /** Files that the services read. */

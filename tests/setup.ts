@@ -13,4 +13,8 @@ HTMLDialogElement.prototype.close = function close() {
   this.open = false
 }
 
+// jsdom has no address for a file in memory.
+URL.createObjectURL = () => 'blob:file'
+URL.revokeObjectURL = () => undefined
+
 afterEach(cleanup)
