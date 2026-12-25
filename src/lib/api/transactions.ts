@@ -32,6 +32,8 @@ export type Installment = {
 export type Transaction = Entry & {
   readonly id: string
   readonly installment: Installment | undefined
+  /** A file proves the entry. */
+  readonly hasReceipt: boolean
 }
 
 /** Totals of a period. */
@@ -215,6 +217,7 @@ function parseTransaction(value: unknown): Transaction {
     id: text(source, 'id'),
     date: text(source, 'date'),
     installment: optional(source, 'installment', parseInstallment),
+    hasReceipt: optional(source, 'has_receipt', flag) ?? false,
   }
 }
 

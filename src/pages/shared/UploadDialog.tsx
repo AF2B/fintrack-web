@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { type ReactNode, useId, useState } from 'react'
 
 import { FORM_TEXTS } from '../../constants/fields'
 import { FILE_TEXTS } from '../../constants/files'
@@ -15,6 +15,7 @@ import styles from './UploadDialog.module.css'
  * @param props.accept - kinds of file
  * @param props.confirm - text of the button that goes ahead
  * @param props.multiple - accepts more than one file
+ * @param props.children - what is there now, before the field
  * @param props.change - what receives the files
  * @param props.onDone - called when the server accepts them
  */
@@ -24,6 +25,7 @@ export function UploadDialog<Output>({
   accept,
   confirm = FILE_TEXTS.send,
   multiple = false,
+  children,
   change,
   onDone,
   onClose,
@@ -33,6 +35,7 @@ export function UploadDialog<Output>({
   readonly accept: string
   readonly confirm?: string
   readonly multiple?: boolean
+  readonly children?: ReactNode
   readonly change: Change<readonly File[], Output>
   readonly onDone: (output: Output) => void
   readonly onClose: () => void
@@ -42,6 +45,7 @@ export function UploadDialog<Output>({
   return (
     <Dialog title={title} onClose={onClose}>
       <p className={styles.note}>{note}</p>
+      {children}
       <label htmlFor={id} className={styles.label}>
         {FILE_TEXTS.file}
       </label>

@@ -1,0 +1,13 @@
+.current {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+}
+
+.current p {
+  flex-basis: 100%;
+  margin: 0;
+}
