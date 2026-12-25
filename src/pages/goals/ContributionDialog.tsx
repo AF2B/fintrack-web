@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { GOAL_TEXTS } from '../../constants/goals'
+import { useRequestKey } from '../../hooks/useChange'
 import { type Goal, useContribute } from '../../hooks/useGoals'
 import { AmountField, readCents } from '../shared/AmountField'
 import { Dialog } from '../shared/Dialog'
@@ -17,7 +18,7 @@ export function ContributionDialog({
   const contribute = useContribute()
   const [isInvalid, setIsInvalid] = useState(false)
   // One per dialog: trying again after a failure never counts the money twice.
-  const [id] = useState(() => crypto.randomUUID())
+  const id = useRequestKey()
 
   const submit = (data: FormData) => {
     const amountCents = readCents(data, 'amount_cents')

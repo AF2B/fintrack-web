@@ -3,7 +3,12 @@ import { vi } from 'vitest'
 type Answer = Response | unknown
 
 /** Request that the site sent, as a test reads it. */
-export type SentRequest = { readonly method: string; readonly path: string; readonly body: unknown }
+export type SentRequest = {
+  readonly method: string
+  readonly path: string
+  readonly body: unknown
+  readonly key?: string | undefined
+}
 
 /**
  * Replaces the server.
@@ -23,7 +28,8 @@ export function stubServer(answers: Readonly<Record<string, Answer | (() => Answ
     vi.fn<typeof fetch>((input, init) => {
       const path = String(input).replace(/^\/api/, '')
       const method = init?.method ?? 'GET'
-      sent.push({ method, path, body: readBody(init?.body) })
+      const key = new Headers(init?.headers).get('Idempotency-Key') ?? undefined
+      sent.push({ method, path, body: readBody(init?.body), key })
       const answer = known[`${method} ${path}`] ?? problem(404, 'not_found')
       const value: unknown = typeof answer === 'function' ? (answer as () => Answer)() : answer
       return Promise.resolve(value instanceof Response ? value.clone() : Response.json(value))

@@ -48,7 +48,8 @@ describe('categories', () => {
     await userEvent.click(screen.getByRole('button', { name: FORM_TEXTS.save }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(ERROR_TEXTS['duplicate'] ?? '')
-    expect(sent.at(-1)?.body).toEqual({ label: 'Lazer', icon: '' })
+    const created = sent.find(({ method }) => method === 'POST')
+    expect(created?.body).toEqual({ label: 'Lazer', icon: '' })
   })
 })
 

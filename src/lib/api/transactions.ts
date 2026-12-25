@@ -93,9 +93,12 @@ export async function fetchSheet(
   }
 }
 
-/** Creates an entry. */
-export async function createTransaction(entry: Entry): Promise<void> {
-  await sendJson('POST', '/transactions', entryBody(entry))
+/** Creates an entry. Sending it again with the same key creates nothing. */
+export async function createTransaction(request: {
+  readonly key: string
+  readonly entry: Entry
+}): Promise<void> {
+  await sendJson('POST', '/transactions', entryBody(request.entry), request.key)
 }
 
 /** Replaces an entry. */

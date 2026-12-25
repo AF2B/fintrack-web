@@ -65,17 +65,23 @@ export async function fetchGoals(signal: AbortSignal): Promise<Goals> {
   }
 }
 
-/** Creates a goal. */
-export async function createGoal(input: GoalInput): Promise<void> {
-  await sendJson('POST', '/goals', toBody(input))
+/** Creates a goal. Sending it again with the same key creates nothing. */
+export async function createGoal(request: {
+  readonly key: string
+  readonly input: GoalInput
+}): Promise<void> {
+  await sendJson('POST', '/goals', toBody(request.input), request.key)
 }
 
 /** Changes a goal. */
 export async function updateGoal(change: {
   readonly id: string
   readonly input: GoalInput
+  /** Saved amount that was on the screen: the server refuses to undo another one. */
+  readonly seenSavedCents: number
 }): Promise<void> {
-  await sendJson('PUT', `/goals/${change.id}`, toBody(change.input))
+  const body = { ...toBody(change.input), seen_saved_cents: change.seenSavedCents }
+  await sendJson('PUT', `/goals/${change.id}`, body)
 }
 
 /** Deletes a goal, with its contributions. */

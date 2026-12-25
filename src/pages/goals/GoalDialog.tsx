@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { GOAL_KIND_LABELS, GOAL_LIMITS, GOAL_TEXTS } from '../../constants/goals'
+import { useRequestKey } from '../../hooks/useChange'
 import {
   type Goal,
   GOAL_KINDS,
@@ -24,6 +25,9 @@ export function GoalDialog({
   readonly goal?: Goal
   readonly onClose: () => void
 }) {
+  const key = useRequestKey()
+  // The goal may be refreshed behind the dialog, but not what was typed over it.
+  const [seenSavedCents] = useState(goal?.savedCents ?? 0)
   const create = useCreateGoal()
   const update = useUpdateGoal()
   const [invalid, setInvalid] = useState<readonly string[]>([])
@@ -36,9 +40,9 @@ export function GoalDialog({
       return
     }
     if (goal === undefined) {
-      create.run(typed.goal, onClose)
+      create.run({ key, input: typed.goal }, onClose)
     } else {
-      update.run({ id: goal.id, input: typed.goal }, onClose)
+      update.run({ id: goal.id, input: typed.goal, seenSavedCents }, onClose)
     }
   }
 

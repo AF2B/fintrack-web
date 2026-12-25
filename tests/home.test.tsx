@@ -9,7 +9,11 @@ import { ERROR_TEXTS, REMOTE_TEXTS } from '../src/constants/remote'
 import { useMonthChoice } from '../src/hooks/useMonth'
 import { renderApp } from './renderApp'
 import { EMPTY_SHEET, HOME, RENT, SHEET } from './samples'
-import { problem, REQUEST_ID, stubServer } from './server'
+import { problem, REQUEST_ID, type SentRequest, stubServer } from './server'
+
+const CINEMA = { ...RENT, id: 'cinema', description: 'Cinema', amount_cents: 4500 }
+
+const attempts = (sent: readonly SentRequest[]) => sent.filter(({ method }) => method === 'POST')
 
 beforeEach(() => useMonthChoice.setState(useMonthChoice.getInitialState()))
 afterEach(() => vi.useRealTimers())
@@ -158,6 +162,35 @@ describe('entry', () => {
       date: '2026-03-20',
       note: '',
     })
+  })
+
+  it('is sent again with the same key, and shows what the first attempt recorded', async () => {
+    let sheet: object = SHEET
+    const sent = stubServer({
+      ...HOME,
+      'GET /transactions?month=2026-04': () => sheet,
+      'POST /transactions': () => {
+        // It was recorded, but the answer got lost.
+        sheet = { ...SHEET, transactions: [...SHEET.transactions, CINEMA], count: 3 }
+        return problem(502, 'service_unavailable')
+      },
+    })
+    renderApp('/')
+    await userEvent.click(await screen.findByRole('button', { name: ENTRY_TEXTS.add }))
+    const dialog = within(screen.getByRole('dialog'))
+    await userEvent.type(dialog.getByLabelText(FIELD_LABELS.description), CINEMA.description)
+    await userEvent.type(dialog.getByLabelText(FIELD_LABELS.amount_cents), '45')
+    const save = dialog.getByRole('button', { name: FORM_TEXTS.save })
+
+    await userEvent.click(save)
+    expect(await dialog.findByRole('alert')).toBeVisible()
+    expect(await screen.findByRole('row', { name: /Cinema/ })).toBeVisible()
+    await userEvent.click(save)
+    await waitFor(() => expect(attempts(sent)).toHaveLength(2))
+
+    const [first, second] = attempts(sent)
+    expect(first?.key).toBeDefined()
+    expect(second?.key).toBe(first?.key)
   })
 
   it('offers no removed category, unless the entry already has it', async () => {
