@@ -20,6 +20,9 @@ import { type Remote, useRemote } from './useRemote'
 export { DIRECTIONS }
 export type { Direction, Entry, Filter, Movement, Sheet, Spent, Summary, Transaction }
 
+/** First date that the server accepts. */
+const FIRST_DATE = '1900-01-01'
+
 /** Filter that lists every entry. */
 export const NO_FILTER: Filter = { search: '', category: '', direction: '', from: '', to: '' }
 
@@ -30,11 +33,13 @@ export function useSheet(month: string): Remote<Sheet> {
 
 /** Loads a month, listing only the entries that match the filter. */
 export function useFilteredSheet(month: string, filter: Filter): Remote<Sheet> {
-  return useRemote(
-    sheetKey(month, filter),
-    (signal) => fetchSheet(month, filter, signal),
-    'previous',
-  )
+  const ready = { ...filter, from: wholeDate(filter.from), to: wholeDate(filter.to) }
+  return useRemote(sheetKey(month, ready), (signal) => fetchSheet(month, ready, signal), 'previous')
+}
+
+/** While a person types 2026, the browser reports the years 2, 20 and 202. */
+function wholeDate(date: string): string {
+  return date < FIRST_DATE ? '' : date
 }
 
 function sheetKey(month: string, filter: Filter): readonly string[] {

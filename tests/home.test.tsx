@@ -110,6 +110,29 @@ describe('filter', () => {
   })
 })
 
+describe('filter by date', () => {
+  it('waits for the whole year', async () => {
+    const sent = stubServer({
+      ...HOME,
+      'GET /transactions?month=2026-04&from=2026-04-06': { ...SHEET, transactions: [RENT] },
+    })
+    renderApp('/')
+    const from = await screen.findByLabelText(ENTRY_TEXTS.from)
+
+    // What the browser reports while a person types 2026.
+    for (const year of ['0002', '0020', '0202']) {
+      fireEvent.change(from, { target: { value: `${year}-04-06` } })
+    }
+    expect(screen.getByRole('row', { name: /Salário/ })).toBeVisible()
+    fireEvent.change(from, { target: { value: '2026-04-06' } })
+
+    await waitFor(() =>
+      expect(screen.queryByRole('row', { name: /Salário/ })).not.toBeInTheDocument(),
+    )
+    expect(sent.filter(({ path }) => path.includes('from='))).toHaveLength(1)
+  })
+})
+
 describe('entry', () => {
   it('is created in cents and opens its month', async () => {
     const sent = stubServer({ ...HOME, 'POST /transactions': RENT })
