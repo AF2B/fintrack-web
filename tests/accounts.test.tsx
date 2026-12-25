@@ -84,6 +84,82 @@ describe('page of accounts', () => {
       amount_cents: 3000,
     })
   })
+
+  it('pays the closed statement of a card with a transfer', async () => {
+    const card = { ...WALLET, id: 'card', name: 'Cartão', card: { closing_day: 25, due_day: 5 } }
+    const statement = {
+      closes_on: '2026-03-25',
+      due_on: '2026-04-05',
+      count: 2,
+      amount_cents: 35_000,
+      remaining_cents: 30_000,
+      closed: true,
+    }
+    const sent = stubServer({
+      ...PAGE,
+      'GET /accounts': [card, BANK],
+      'GET /accounts/card/statements': [
+        { ...statement, closes_on: '2026-02-25', due_on: '2026-03-05', remaining_cents: 0 },
+        statement,
+        {
+          ...statement,
+          closes_on: '2026-04-25',
+          due_on: '2026-05-05',
+          remaining_cents: 0,
+          closed: false,
+        },
+        {
+          ...statement,
+          closes_on: '2026-05-25',
+          due_on: '2026-06-05',
+          remaining_cents: 0,
+          closed: false,
+        },
+      ],
+      'POST /transfers': noContent,
+    })
+    renderApp('/contas')
+
+    expect(await screen.findByRole('row', { name: /^05\/05\/2026 .* Aberta/ })).toBeVisible()
+    expect(screen.getByRole('row', { name: /^05\/06\/2026 .* Futura/ })).toBeVisible()
+    expect(screen.getByRole('row', { name: /^05\/03\/2026 .* Paga$/ })).toBeVisible()
+    expect(
+      screen.getByRole('row', { name: /^05\/04\/2026 .* FechadaFalta R\$\s300,00/ }),
+    ).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: /^Pagar/ }))
+    await userEvent.click(screen.getByRole('button', { name: FORM_TEXTS.save }))
+    await waitFor(() =>
+      expect(sent.find(({ method }) => method === 'POST')?.body).toMatchObject({
+        from: 'bank',
+        to: 'card',
+        amount_cents: 30_000,
+      }),
+    )
+  })
+
+  it('keeps the days of a card', async () => {
+    const card = { ...BANK, card: { closing_day: 25, due_day: 5 } }
+    const sent = stubServer({
+      ...PAGE,
+      'GET /accounts': [card],
+      'GET /accounts/bank/statements': [],
+      'PUT /accounts/bank': noContent,
+    })
+    renderApp('/contas')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar Banco' }))
+    const day = screen.getByLabelText(FIELD_LABELS.due_day)
+    await userEvent.clear(day)
+    await userEvent.type(day, '7')
+    await userEvent.click(screen.getByRole('button', { name: FORM_TEXTS.save }))
+    await waitFor(() =>
+      expect(sent.find(({ method }) => method === 'PUT')?.body).toEqual({
+        name: 'Banco',
+        initial_cents: -10_000,
+        card: { closing_day: 25, due_day: 7 },
+      }),
+    )
+  })
 })
 
 describe('account of an entry', () => {

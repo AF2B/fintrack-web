@@ -7,13 +7,14 @@ import { Loaded } from '../shared/Loaded'
 import { PageTitle } from '../shared/PageTitle'
 import { AccountDialog } from './AccountDialog'
 import { AccountsPanel } from './AccountsPanel'
-import { TransferDialog } from './TransferDialog'
+import { StatementsPanel } from './StatementsPanel'
+import { type Payment, TransferDialog } from './TransferDialog'
 import { TransfersPanel } from './TransfersPanel'
 
 /** Dialog that is open. */
 type Open =
   | { readonly kind: 'account'; readonly account: Account | undefined }
-  | { readonly kind: 'transfer' }
+  | { readonly kind: 'transfer'; readonly payment: Payment | undefined }
 
 /** Where the money of a person is, and how it moves between those places. */
 export function AccountsPage() {
@@ -24,14 +25,15 @@ export function AccountsPage() {
 function Accounts({ accounts }: { readonly accounts: readonly Account[] }) {
   const [open, setOpen] = useState<Open>()
   const inUse = accounts.filter(({ removed }) => !removed)
+  const canTransfer = inUse.length >= TRANSFER_ACCOUNTS
   const close = () => setOpen(undefined)
   return (
     <>
       <PageTitle
         actions={
           <>
-            {inUse.length >= TRANSFER_ACCOUNTS && (
-              <Button onClick={() => setOpen({ kind: 'transfer' })}>
+            {canTransfer && (
+              <Button onClick={() => setOpen({ kind: 'transfer', payment: undefined })}>
                 {ACCOUNT_TEXTS.transfer}
               </Button>
             )}
@@ -44,9 +46,28 @@ function Accounts({ accounts }: { readonly accounts: readonly Account[] }) {
         {ACCOUNT_TEXTS.title}
       </PageTitle>
       <AccountsPanel accounts={inUse} onEdit={(account) => setOpen({ kind: 'account', account })} />
+      {inUse
+        .filter(({ card }) => card !== undefined)
+        .map((card) => (
+          <StatementsPanel
+            key={card.id}
+            card={card}
+            onPay={
+              canTransfer
+                ? ({ remainingCents }) =>
+                    setOpen({
+                      kind: 'transfer',
+                      payment: { to: card.id, amountCents: remainingCents },
+                    })
+                : undefined
+            }
+          />
+        ))}
       <TransfersPanel accounts={accounts} />
       {open?.kind === 'account' && <AccountDialog account={open.account} onClose={close} />}
-      {open?.kind === 'transfer' && <TransferDialog accounts={inUse} onClose={close} />}
+      {open?.kind === 'transfer' && (
+        <TransferDialog accounts={inUse} payment={open.payment} onClose={close} />
+      )}
     </>
   )
 }

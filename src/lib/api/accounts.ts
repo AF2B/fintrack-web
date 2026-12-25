@@ -1,11 +1,27 @@
 import { getJson, sendJson } from './client'
-import { flag, list, record, text, whole } from './decode'
+import { flag, type Json, list, optional, record, text, whole } from './decode'
+
+/** Days of a credit card. A shorter month uses its last day. */
+export type Card = { readonly closingDay: number; readonly dueDay: number }
+
+/** What a credit card charges at once. */
+export type Statement = {
+  /** First day whose purchases go to the next statement. */
+  readonly closesOn: string
+  readonly dueOn: string
+  readonly amountCents: number
+  /** What a closed statement still needs; zero for the others. */
+  readonly remainingCents: number
+  readonly closed: boolean
+}
 
 /** What a person types about a place where they keep money. */
 export type AccountInput = {
   readonly name: string
   /** What it had before the first entry: negative when the person owed the bank. */
   readonly initialCents: number
+  /** Present when the account is a credit card. */
+  readonly card: Card | undefined
 }
 
 /** Account that the ledger keeps. A removed one still names old entries. */
@@ -51,6 +67,14 @@ export async function removeAccount(id: string): Promise<void> {
   await sendJson('DELETE', `/accounts/${id}`)
 }
 
+/** Reads the statements of a credit card, by day. */
+export async function fetchStatements(
+  id: string,
+  signal: AbortSignal,
+): Promise<readonly Statement[]> {
+  return list(await getJson(`/accounts/${id}/statements`, signal), 'statements', parseStatement)
+}
+
 /** Reads the latest transfers. */
 export async function fetchTransfers(signal: AbortSignal): Promise<readonly Transfer[]> {
   return list(await getJson('/transfers', signal), 'transfers', parseTransfer)
@@ -72,7 +96,12 @@ export async function deleteTransfer(id: string): Promise<void> {
 }
 
 function accountBody(input: AccountInput) {
-  return { name: input.name, initial_cents: input.initialCents }
+  const { name, initialCents, card } = input
+  return {
+    name,
+    initial_cents: initialCents,
+    ...(card !== undefined && { card: { closing_day: card.closingDay, due_day: card.dueDay } }),
+  }
 }
 
 function parseAccount(value: unknown): Account {
@@ -81,8 +110,25 @@ function parseAccount(value: unknown): Account {
     id: text(source, 'id'),
     name: text(source, 'name'),
     initialCents: whole(source, 'initial_cents'),
+    card: optional(source, 'card', parseCard),
     removed: flag(source, 'removed'),
     balanceCents: whole(source, 'balance_cents'),
+  }
+}
+
+function parseCard(source: Json, name: string): Card {
+  const card = record(source[name], name)
+  return { closingDay: whole(card, 'closing_day'), dueDay: whole(card, 'due_day') }
+}
+
+function parseStatement(value: unknown): Statement {
+  const source = record(value, 'statement')
+  return {
+    closesOn: text(source, 'closes_on'),
+    dueOn: text(source, 'due_on'),
+    amountCents: whole(source, 'amount_cents'),
+    remainingCents: whole(source, 'remaining_cents'),
+    closed: flag(source, 'closed'),
   }
 }
 
