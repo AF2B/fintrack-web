@@ -1,14 +1,15 @@
 import {
   clearTransactions,
   createTransaction,
-  deleteTransaction,
+  deleteTransactions,
   type Direction,
   DIRECTIONS,
   type Entry,
   fetchSheet,
   type Filter,
   type Movement,
-  restoreTransaction,
+  moveTransactions,
+  restoreTransactions,
   type Sheet,
   type Spent,
   type Summary,
@@ -53,11 +54,14 @@ export const useCreateTransaction = () => useChange(createTransaction)
 /** Replaces an entry. */
 export const useUpdateTransaction = () => useChange(updateTransaction)
 
-/** Deletes an entry. */
-export const useDeleteTransaction = () => useChange(deleteTransaction)
+/** Moves entries to a category. */
+export const useMoveTransactions = () => useChange(moveTransactions)
 
-/** Takes back an entry that was deleted a moment ago. */
-export const useRestoreTransaction = () => useChange(restoreTransaction)
+/** Deletes entries. */
+export const useDeleteTransactions = () => useChange(deleteTransactions)
+
+/** Takes back entries that were deleted a moment ago. */
+export const useRestoreTransactions = () => useChange(restoreTransactions)
 
 /** Deletes every entry of the months that are still open. */
 export const useClearTransactions = () => useChange(clearTransactions)

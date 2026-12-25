@@ -6,16 +6,21 @@ import {
   type Filter,
   NO_FILTER,
   type Transaction,
-  useDeleteTransaction,
+  useDeleteTransactions,
   useFilteredSheet,
+  useMoveTransactions,
 } from '../../hooks/useTransactions'
 import { Loaded } from '../shared/Loaded'
 import { Panel } from '../shared/Panel'
 import table from '../shared/Table.module.css'
 import { EntryDialog } from './EntryDialog'
 import { FilterBar } from './FilterBar'
+import { type CategoryChange, SelectionBar } from './SelectionBar'
 import { TransactionTable } from './TransactionTable'
 import { UndoNote } from './UndoNote'
+
+/** Selection without any entry. */
+const NOTHING: ReadonlySet<string> = new Set()
 
 /**
  * Entries of a month, with a filter.
@@ -33,16 +38,26 @@ export function TransactionsPanel({
 }) {
   const [filter, setFilter] = useState<Filter>(NO_FILTER)
   const [edited, setEdited] = useState<Transaction>()
-  const [deleted, setDeleted] = useState<Transaction>()
-  // Lives here because the table is gone once the last entry is.
-  const remove = useDeleteTransaction()
-  const removeAndTell = (transaction: Transaction, onDone?: () => void) =>
-    remove.run(transaction.id, () => {
-      setDeleted(transaction)
-      onDone?.()
-    })
+  const [deleted, setDeleted] = useState<readonly Transaction[]>([])
+  const [selected, setSelected] = useState<ReadonlySet<string>>(NOTHING)
+  // Both live here because the table is gone once the last entry is.
+  const move = useMoveTransactions()
+  const moveAndUnmark = (change: CategoryChange) => move.run(change, () => setSelected(NOTHING))
+  const remove = useDeleteTransactions()
+  const removeAndTell = (transactions: readonly Transaction[], onDone?: () => void) =>
+    remove.run(
+      transactions.map(({ id }) => id),
+      () => {
+        setDeleted(transactions)
+        setSelected(NOTHING)
+        onDone?.()
+      },
+    )
   // Typing stays fast while the list follows behind.
   const sheet = useFilteredSheet(month, useDeferredValue(filter))
+  // Only what the person sees: a filter hides the other marked ones.
+  const chosen =
+    sheet.status === 'success' ? sheet.data.transactions.filter(({ id }) => selected.has(id)) : []
 
   return (
     <Panel title={ENTRY_TEXTS.title}>
@@ -59,14 +74,25 @@ export function TransactionsPanel({
               count={data.count}
               categories={categories}
               closed={closed}
+              selected={selected}
+              onSelect={setSelected}
               remove={{ ...remove, run: removeAndTell }}
               onEdit={setEdited}
             />
           )
         }
       </Loaded>
-      {deleted !== undefined && (
-        <UndoNote key={deleted.id} deleted={deleted} onDone={() => setDeleted(undefined)} />
+      {selected.size > 0 && !closed && (
+        <SelectionBar
+          chosen={chosen}
+          categories={categories}
+          move={{ ...move, run: moveAndUnmark }}
+          remove={{ ...remove, run: removeAndTell }}
+          onClear={() => setSelected(NOTHING)}
+        />
+      )}
+      {selected.size === 0 && deleted.length > 0 && (
+        <UndoNote key={deleted[0]?.id} deleted={deleted} onDone={() => setDeleted([])} />
       )}
       {edited !== undefined && (
         <EntryDialog
