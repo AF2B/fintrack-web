@@ -5,6 +5,14 @@ const JSON_TYPE = 'application/json'
 const REQUEST_ID_HEADER = 'X-Request-ID'
 const NO_CONTENT = 204
 
+/** Code of a refusal that comes from a proxy, which knows no codes. */
+const PROXY_CODES: Readonly<Record<number, string>> = {
+  401: 'unauthenticated',
+  413: 'too_large',
+  502: 'service_unavailable',
+  504: 'service_unavailable',
+}
+
 /** What the server says about a request it refused, in the RFC 9457 format. */
 type Problem = {
   /** Stable code of the error, such as `month_closed`. */
@@ -130,7 +138,7 @@ async function readJson(path: string, response: Response): Promise<unknown> {
 async function readProblem(response: Response): Promise<Problem> {
   const body: unknown = await response.json().catch(() => undefined)
   if (!isRecord(body)) {
-    return { code: undefined, fields: [], lines: [] }
+    return { code: PROXY_CODES[response.status], fields: [], lines: [] }
   }
   return {
     code: typeof body['code'] === 'string' ? body['code'] : undefined,
