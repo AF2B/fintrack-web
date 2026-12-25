@@ -18,6 +18,7 @@ import { MonthSummary } from './MonthSummary'
 import { PressurePanel } from './PressurePanel'
 import { SpendingPanel } from './SpendingPanel'
 import { TransactionsPanel } from './TransactionsPanel'
+import { UpcomingPanel } from './UpcomingPanel'
 
 /** Entries of a month, and where the money went. */
 export function HomePage() {
@@ -48,7 +49,15 @@ function MonthPage({ selection }: { readonly selection: MonthSelection }) {
       <Loaded remote={categories}>
         {(list) => (
           <>
-            <Loaded remote={sheet}>{(data) => <Month sheet={data} categories={list} />}</Loaded>
+            <Loaded remote={sheet}>
+              {(data) => (
+                <Month
+                  sheet={data}
+                  isCurrent={data.month === selection.current}
+                  categories={list}
+                />
+              )}
+            </Loaded>
             {isAdding && (
               <EntryDialog
                 month={selection.month}
@@ -68,9 +77,11 @@ function MonthPage({ selection }: { readonly selection: MonthSelection }) {
 
 function Month({
   sheet,
+  isCurrent,
   categories,
 }: {
   readonly sheet: Sheet
+  readonly isCurrent: boolean
   readonly categories: readonly Category[]
 }) {
   return (
@@ -78,6 +89,7 @@ function Month({
       {sheet.closed && <p className={styles.closed}>{HOME_TEXTS.closed}</p>}
       <MonthSummary summary={sheet.summary} />
       <MonthActions sheet={sheet} />
+      {isCurrent && <UpcomingPanel />}
       <SpendingPanel spending={sheet.spending} categories={categories} />
       <PressurePanel month={sheet.month} />
       {/* The key forgets the filter of another month. */}

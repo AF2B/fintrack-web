@@ -1,0 +1,52 @@
+import { FORECAST_TEXTS } from '../../constants/forecast'
+import { HOME_TEXTS } from '../../constants/home'
+import { type ForecastMonth, useForecast } from '../../hooks/useForecast'
+import { formatCents, formatMonth } from '../../lib/format'
+import { Loaded } from '../shared/Loaded'
+import { Panel } from '../shared/Panel'
+import table from '../shared/Table.module.css'
+import styles from './ForecastPanel.module.css'
+
+/** Balance that each of the next months ends with, from what is already known. */
+export function ForecastPanel() {
+  const forecast = useForecast()
+  return (
+    <Panel title={FORECAST_TEXTS.title}>
+      <p className={styles.explanation}>{FORECAST_TEXTS.explanation}</p>
+      <Loaded remote={forecast}>{(months) => <ForecastTable months={months} />}</Loaded>
+    </Panel>
+  )
+}
+
+function ForecastTable({ months }: { readonly months: readonly ForecastMonth[] }) {
+  return (
+    <div className={table.frame}>
+      <table className={table.table}>
+        <thead>
+          <tr>
+            <th scope="col">{FORECAST_TEXTS.month}</th>
+            <th scope="col" className={table.number}>
+              {HOME_TEXTS.income}
+            </th>
+            <th scope="col" className={table.number}>
+              {HOME_TEXTS.expense}
+            </th>
+            <th scope="col" className={table.number}>
+              {FORECAST_TEXTS.final}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {months.map(({ month, summary, accumulatedCents }) => (
+            <tr key={month}>
+              <th scope="row">{formatMonth(month)}</th>
+              <td className={table.number}>{formatCents(summary.incomeCents)}</td>
+              <td className={table.number}>{formatCents(summary.expenseCents)}</td>
+              <td className={table.number}>{formatCents(accumulatedCents)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
