@@ -48,6 +48,14 @@ export type Spent = {
   readonly shareBp: number
 }
 
+/** What the entries with a tag add up to. A tag is a #word in the note. */
+export type TagTotal = {
+  readonly tag: string
+  readonly count: number
+  readonly incomeCents: number
+  readonly expenseCents: number
+}
+
 /** Balance at the end of a day. */
 export type BalancePoint = { readonly date: string; readonly balanceCents: number }
 
@@ -61,12 +69,14 @@ export type Sheet = {
   readonly count: number
   readonly summary: Summary
   readonly spending: readonly Spent[]
+  readonly tags: readonly TagTotal[]
   readonly balance: readonly BalancePoint[]
 }
 
 /** Which entries of a month to list. An empty text lists all. */
 export type Filter = {
   readonly search: string
+  readonly tag: string
   readonly category: string
   readonly direction: Direction | ''
   readonly from: string
@@ -89,6 +99,7 @@ export async function fetchSheet(
     count: whole(answer, 'count'),
     summary: parseSummary(answer['summary']),
     spending: parseSpending(answer['spending']),
+    tags: list(answer['tags'], 'tags', parseTag),
     balance: list(answer['balance'], 'balance', parseBalance),
   }
 }
@@ -204,4 +215,14 @@ function parseInstallment(source: Json, name: string): Installment {
 function parseBalance(value: unknown): BalancePoint {
   const source = record(value, 'balance')
   return { date: text(source, 'date'), balanceCents: whole(source, 'balance_cents') }
+}
+
+function parseTag(value: unknown): TagTotal {
+  const source = record(value, 'tag')
+  return {
+    tag: text(source, 'tag'),
+    count: whole(source, 'count'),
+    incomeCents: whole(source, 'income_cents'),
+    expenseCents: whole(source, 'expense_cents'),
+  }
 }

@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from 'react'
 
-import { DIRECTION_LABELS, ENTRY_LIMITS } from '../../constants/entries'
+import { DIRECTION_LABELS, ENTRY_LIMITS, ENTRY_TEXTS } from '../../constants/entries'
 import type { Category } from '../../hooks/useCategories'
 import { DIRECTIONS, type Direction, type Movement } from '../../hooks/useTransactions'
 import { AmountField } from './AmountField'
@@ -93,7 +93,12 @@ export function EntryFields({
       {children}
       <Field name="note" invalid={invalid}>
         {(control) => (
-          <input {...control} maxLength={ENTRY_LIMITS.note} defaultValue={initial?.note} />
+          <input
+            {...control}
+            maxLength={ENTRY_LIMITS.note}
+            placeholder={ENTRY_TEXTS.tagHint}
+            defaultValue={initial?.note}
+          />
         )}
       </Field>
     </>

@@ -40,6 +40,9 @@ export const ENTRY_TEXTS = {
   allDirections: 'Todos',
   from: 'De',
   to: 'Até',
+  tags: 'Etiquetas',
+  tagCount: (count: number) => `${count} ${count === 1 ? 'lançamento' : 'lançamentos'}`,
+  tagHint: 'Escreva #viagem para criar uma etiqueta',
   clearFilter: 'Limpar filtro',
   actions: 'Ações',
   count: (shown: number, total: number) =>
