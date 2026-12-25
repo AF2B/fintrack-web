@@ -1,0 +1,64 @@
+/** Answers of the services with synthetic data, to build a test on. */
+
+export const CATEGORIES = [
+  { id: 'moradia', label: 'Moradia', icon: '🏠', removed: false },
+  { id: 'lazer', label: 'Lazer', icon: '🎮', removed: false },
+  { id: 'custom-1', label: 'Antiga', icon: '🏷️', removed: true },
+]
+
+export const RENT = {
+  id: 'rent',
+  description: 'Aluguel',
+  category: 'moradia',
+  direction: 'saida',
+  amount_cents: 150_000,
+  date: '2026-04-06',
+  note: 'casa',
+}
+
+export const SALARY = {
+  id: 'salary',
+  description: 'Salário',
+  category: 'lazer',
+  direction: 'entrada',
+  amount_cents: 500_000,
+  date: '2026-04-05',
+  note: '',
+  installment: { plan_id: 'plan', number: 1, count: 3 },
+}
+
+export const SHEET = {
+  month: '2026-04',
+  closed: false,
+  transactions: [SALARY, RENT],
+  count: 2,
+  summary: {
+    income_cents: 500_000,
+    expense_cents: 150_000,
+    balance_cents: 350_000,
+    spending_rate_bp: 3000,
+  },
+  spending: [{ category: 'moradia', total_cents: 150_000, share_bp: 10_000 }],
+  balance: [
+    { date: '2026-04-05', balance_cents: 500_000 },
+    { date: '2026-04-06', balance_cents: 350_000 },
+  ],
+}
+
+export const EMPTY_SHEET = {
+  month: '2026-03',
+  closed: false,
+  transactions: [],
+  count: 0,
+  summary: { income_cents: 0, expense_cents: 0, balance_cents: 0, spending_rate_bp: 0 },
+  spending: [],
+  balance: [],
+}
+
+/** What the page of entries asks for. */
+export const HOME = {
+  'GET /months': { current: '2026-04', months: ['2026-04', '2026-03'] },
+  'GET /categories': CATEGORIES,
+  'GET /transactions?month=2026-04': SHEET,
+  'GET /transactions?month=2026-03': EMPTY_SHEET,
+}

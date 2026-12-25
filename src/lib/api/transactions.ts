@@ -1,0 +1,186 @@
+import { getJson, sendJson } from './client'
+import { flag, type Json, list, oneOf, optional, record, text, whole } from './decode'
+
+/** Ways that money moves, with the codes of the services. */
+export const DIRECTIONS = ['saida', 'entrada'] as const
+
+/** Income or expense. */
+export type Direction = (typeof DIRECTIONS)[number]
+
+/** What a person types about money that moves, no matter when. */
+export type Movement = {
+  readonly description: string
+  readonly category: string
+  readonly direction: Direction
+  readonly amountCents: number
+  readonly note: string
+}
+
+/** Movement that happens on a day. */
+export type Entry = Movement & { readonly date: string }
+
+/** Place of an entry in a purchase split over months. */
+export type Installment = {
+  readonly planId: string
+  readonly number: number
+  readonly count: number
+}
+
+/** Entry that the ledger keeps. */
+export type Transaction = Entry & {
+  readonly id: string
+  readonly installment: Installment | undefined
+}
+
+/** Totals of a period. */
+export type Summary = {
+  readonly incomeCents: number
+  readonly expenseCents: number
+  readonly balanceCents: number
+  /** How much of the income was spent. */
+  readonly spendingRateBp: number
+}
+
+/** What went to a category. */
+export type Spent = {
+  readonly category: string
+  readonly totalCents: number
+  readonly shareBp: number
+}
+
+/** Balance at the end of a day. */
+export type BalancePoint = { readonly date: string; readonly balanceCents: number }
+
+/** Month of the ledger. The totals ignore the filter: only the list follows it. */
+export type Sheet = {
+  readonly month: string
+  /** A closed month cannot change. */
+  readonly closed: boolean
+  readonly transactions: readonly Transaction[]
+  /** Every entry of the month, listed or not. */
+  readonly count: number
+  readonly summary: Summary
+  readonly spending: readonly Spent[]
+  readonly balance: readonly BalancePoint[]
+}
+
+/** Which entries of a month to list. An empty text lists all. */
+export type Filter = {
+  readonly search: string
+  readonly category: string
+  readonly direction: Direction | ''
+  readonly from: string
+  readonly to: string
+}
+
+/** Reads a month. */
+export async function fetchSheet(
+  month: string,
+  filter: Filter,
+  signal: AbortSignal,
+): Promise<Sheet> {
+  const chosen = Object.entries(filter).filter(([, value]) => value !== '')
+  const query = new URLSearchParams([['month', month], ...chosen])
+  const answer = record(await getJson(`/transactions?${query.toString()}`, signal), 'sheet')
+  return {
+    month: text(answer, 'month'),
+    closed: flag(answer, 'closed'),
+    transactions: list(answer['transactions'], 'transactions', parseTransaction),
+    count: whole(answer, 'count'),
+    summary: parseSummary(answer['summary']),
+    spending: parseSpending(answer['spending']),
+    balance: list(answer['balance'], 'balance', parseBalance),
+  }
+}
+
+/** Creates an entry. */
+export async function createTransaction(entry: Entry): Promise<void> {
+  await sendJson('POST', '/transactions', entryBody(entry))
+}
+
+/** Replaces an entry. */
+export async function updateTransaction(change: {
+  readonly id: string
+  readonly entry: Entry
+}): Promise<void> {
+  await sendJson('PUT', `/transactions/${change.id}`, entryBody(change.entry))
+}
+
+/** Deletes an entry. */
+export async function deleteTransaction(id: string): Promise<void> {
+  await sendJson('DELETE', `/transactions/${id}`)
+}
+
+/** Writes an entry as the services read it. */
+export function entryBody(entry: Entry): Json {
+  return { ...movementBody(entry), date: entry.date }
+}
+
+/** Writes a movement as the services read it. */
+export function movementBody(movement: Movement): Json {
+  return {
+    description: movement.description,
+    category: movement.category,
+    direction: movement.direction,
+    amount_cents: movement.amountCents,
+    note: movement.note,
+  }
+}
+
+/** Validates the totals of a period. */
+export function parseSummary(value: unknown): Summary {
+  const source = record(value, 'summary')
+  return {
+    incomeCents: whole(source, 'income_cents'),
+    expenseCents: whole(source, 'expense_cents'),
+    balanceCents: whole(source, 'balance_cents'),
+    spendingRateBp: whole(source, 'spending_rate_bp'),
+  }
+}
+
+/** Validates what went to each category. */
+export function parseSpending(value: unknown): readonly Spent[] {
+  return list(value, 'spending', (item) => {
+    const source = record(item, 'spent')
+    return {
+      category: text(source, 'category'),
+      totalCents: whole(source, 'total_cents'),
+      shareBp: whole(source, 'share_bp'),
+    }
+  })
+}
+
+/** Validates what a person typed about money that moves. */
+export function parseMovement(source: Json): Movement {
+  return {
+    description: text(source, 'description'),
+    category: text(source, 'category'),
+    direction: oneOf(source, 'direction', DIRECTIONS),
+    amountCents: whole(source, 'amount_cents'),
+    note: text(source, 'note'),
+  }
+}
+
+function parseTransaction(value: unknown): Transaction {
+  const source = record(value, 'transaction')
+  return {
+    ...parseMovement(source),
+    id: text(source, 'id'),
+    date: text(source, 'date'),
+    installment: optional(source, 'installment', parseInstallment),
+  }
+}
+
+function parseInstallment(source: Json, name: string): Installment {
+  const installment = record(source[name], name)
+  return {
+    planId: text(installment, 'plan_id'),
+    number: whole(installment, 'number'),
+    count: whole(installment, 'count'),
+  }
+}
+
+function parseBalance(value: unknown): BalancePoint {
+  const source = record(value, 'balance')
+  return { date: text(source, 'date'), balanceCents: whole(source, 'balance_cents') }
+}

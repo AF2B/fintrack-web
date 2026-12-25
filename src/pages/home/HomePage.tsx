@@ -1,7 +1,81 @@
-import { HOME_TEXTS } from '../../constants/home'
-import { PageTitle } from '../shared/PageTitle'
+import { useState } from 'react'
 
-/** Entries of a month. */
+import { ENTRY_TEXTS } from '../../constants/entries'
+import { HOME_TEXTS } from '../../constants/home'
+import { type Category, useCategories } from '../../hooks/useCategories'
+import { type MonthSelection, useMonth } from '../../hooks/useMonth'
+import { type Sheet, useSheet } from '../../hooks/useTransactions'
+import { Button } from '../shared/Button'
+import { Loaded } from '../shared/Loaded'
+import { MonthPicker } from '../shared/MonthPicker'
+import { PageTitle } from '../shared/PageTitle'
+import { EntryDialog } from './EntryDialog'
+import styles from './HomePage.module.css'
+import { MonthSummary } from './MonthSummary'
+import { SpendingPanel } from './SpendingPanel'
+import { TransactionsPanel } from './TransactionsPanel'
+
+/** Entries of a month, and where the money went. */
 export function HomePage() {
-  return <PageTitle>{HOME_TEXTS.title}</PageTitle>
+  const month = useMonth()
+  return <Loaded remote={month}>{(selection) => <MonthPage selection={selection} />}</Loaded>
+}
+
+function MonthPage({ selection }: { readonly selection: MonthSelection }) {
+  const [isAdding, setIsAdding] = useState(false)
+  const categories = useCategories()
+  const sheet = useSheet(selection.month)
+  return (
+    <>
+      <PageTitle
+        actions={
+          <>
+            <MonthPicker selection={selection} />
+            <Button kind="primary" onClick={() => setIsAdding(true)}>
+              {ENTRY_TEXTS.add}
+            </Button>
+          </>
+        }
+      >
+        {HOME_TEXTS.title}
+      </PageTitle>
+      <Loaded remote={categories}>
+        {(list) => (
+          <>
+            <Loaded remote={sheet}>{(data) => <Month sheet={data} categories={list} />}</Loaded>
+            {isAdding && (
+              <EntryDialog
+                month={selection.month}
+                categories={list}
+                onClose={() => setIsAdding(false)}
+              />
+            )}
+          </>
+        )}
+      </Loaded>
+    </>
+  )
+}
+
+function Month({
+  sheet,
+  categories,
+}: {
+  readonly sheet: Sheet
+  readonly categories: readonly Category[]
+}) {
+  return (
+    <>
+      {sheet.closed && <p className={styles.closed}>{HOME_TEXTS.closed}</p>}
+      <MonthSummary summary={sheet.summary} />
+      <SpendingPanel spending={sheet.spending} categories={categories} />
+      {/* The key forgets the filter of another month. */}
+      <TransactionsPanel
+        key={sheet.month}
+        month={sheet.month}
+        closed={sheet.closed}
+        categories={categories}
+      />
+    </>
+  )
 }
