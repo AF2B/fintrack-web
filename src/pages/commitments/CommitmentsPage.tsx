@@ -35,7 +35,8 @@ function Commitments({
         {COMMITMENT_TEXTS.title}
       </PageTitle>
       <PlansPanel month={selection.month} categories={categories} />
-      <RecurringPanel month={selection.month} categories={categories} />
+      {/* The key forgets the result of another month. */}
+      <RecurringPanel key={selection.month} month={selection.month} categories={categories} />
     </>
   )
 }

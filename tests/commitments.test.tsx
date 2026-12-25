@@ -1,16 +1,20 @@
 import { screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import { COMMITMENT_TEXTS } from '../src/constants/commitments'
 import { FIELD_LABELS, FORM_TEXTS } from '../src/constants/fields'
+import { HOME_TEXTS } from '../src/constants/home'
 import { PATHS } from '../src/constants/paths'
 import { ERROR_TEXTS } from '../src/constants/remote'
+import { useMonthChoice } from '../src/hooks/useMonth'
 import { renderApp } from './renderApp'
 import { COMMITMENTS, PLANS, RECURRING } from './samples'
 import { problem, stubServer } from './server'
 
 const NO_CONTENT = new Response(null, { status: 204 })
+
+beforeEach(() => useMonthChoice.setState(useMonthChoice.getInitialState()))
 
 describe('installments', () => {
   it('shows what is left to pay', async () => {
@@ -100,6 +104,17 @@ describe('recurring', () => {
     await userEvent.click(screen.getByRole('button', { name: COMMITMENT_TEXTS.applyAll }))
     expect(await screen.findByText(COMMITMENT_TEXTS.applied(0))).toBeVisible()
     expect(sent.filter(({ method }) => method === 'POST')).toHaveLength(2)
+  })
+
+  it('forgets the result when another month is chosen', async () => {
+    stubServer({ ...COMMITMENTS, 'POST /recurring/apply?month=2026-04': { created: 1 } })
+    renderApp(PATHS.commitments)
+    await userEvent.click(await screen.findByRole('button', { name: COMMITMENT_TEXTS.applyAll }))
+    expect(await screen.findByText(COMMITMENT_TEXTS.applied(1))).toBeVisible()
+
+    await userEvent.selectOptions(screen.getByLabelText(HOME_TEXTS.month), 'março de 2026')
+
+    expect(screen.queryByText(COMMITMENT_TEXTS.applied(1))).not.toBeInTheDocument()
   })
 
   it('explains why a closed month takes nothing', async () => {
