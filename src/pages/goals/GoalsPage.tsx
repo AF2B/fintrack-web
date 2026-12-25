@@ -7,14 +7,16 @@ import { Button } from '../shared/Button'
 import { DownloadButton } from '../shared/DownloadButton'
 import { PageTitle } from '../shared/PageTitle'
 import { UploadDialog } from '../shared/UploadDialog'
+import { BudgetsPanel } from './BudgetsPanel'
 import { GoalsPanel } from './GoalsPanel'
 
-/** What a person saves for. */
+/** What a person saves for, and how much each category can take. */
 export function GoalsPage() {
   return (
     <>
       <PageTitle actions={<Files />}>{GOAL_TEXTS.title}</PageTitle>
       <GoalsPanel />
+      <BudgetsPanel />
     </>
   )
 }

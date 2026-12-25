@@ -55,12 +55,38 @@ export const EMPTY_SHEET = {
   balance: [],
 }
 
+const [HOUSING, LEISURE] = CATEGORIES
+
+export const BUDGETS = {
+  month: '2026-04',
+  budgets: [
+    {
+      category: HOUSING,
+      limit_cents: 140_000,
+      spent_cents: 150_000,
+      remaining_cents: -10_000,
+      used_bp: 10_714,
+      status: 'over',
+    },
+    {
+      category: LEISURE,
+      limit_cents: 0,
+      spent_cents: 0,
+      remaining_cents: 0,
+      used_bp: 0,
+      status: 'none',
+    },
+  ],
+}
+
 /** What the page of entries asks for. */
 export const HOME = {
   'GET /months': { current: '2026-04', months: ['2026-04', '2026-03'] },
   'GET /categories': CATEGORIES,
   'GET /transactions?month=2026-04': SHEET,
   'GET /transactions?month=2026-03': EMPTY_SHEET,
+  'GET /budgets/2026-04': BUDGETS,
+  'GET /budgets/2026-03': { ...BUDGETS, budgets: BUDGETS.budgets.slice(1) },
 }
 
 export const PLANS = {

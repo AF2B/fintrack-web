@@ -12,6 +12,7 @@ import { PageTitle } from '../shared/PageTitle'
 import { EntryDialog } from './EntryDialog'
 import styles from './HomePage.module.css'
 import { MonthSummary } from './MonthSummary'
+import { PressurePanel } from './PressurePanel'
 import { SpendingPanel } from './SpendingPanel'
 import { TransactionsPanel } from './TransactionsPanel'
 
@@ -69,6 +70,7 @@ function Month({
       {sheet.closed && <p className={styles.closed}>{HOME_TEXTS.closed}</p>}
       <MonthSummary summary={sheet.summary} />
       <SpendingPanel spending={sheet.spending} categories={categories} />
+      <PressurePanel month={sheet.month} />
       {/* The key forgets the filter of another month. */}
       <TransactionsPanel
         key={sheet.month}

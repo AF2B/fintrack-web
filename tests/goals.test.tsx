@@ -7,10 +7,14 @@ import { FIELD_LABELS, FIELD_PROBLEMS, FORM_TEXTS } from '../src/constants/field
 import { GOAL_STATUS_LABELS, GOAL_TEXTS } from '../src/constants/goals'
 import { PATHS } from '../src/constants/paths'
 import { renderApp } from './renderApp'
-import { GOALS, TRIP } from './samples'
+import { BUDGETS, GOALS, HOME, TRIP } from './samples'
 import { problem, stubServer } from './server'
 
-const PAGE = { 'GET /goals': GOALS }
+const PAGE = {
+  'GET /goals': GOALS,
+  'GET /months': HOME['GET /months'],
+  'GET /budgets/2026-04': BUDGETS,
+}
 
 describe('goals', () => {
   it('shows how each one is going', async () => {
@@ -28,7 +32,7 @@ describe('goals', () => {
 
   it('needs no deadline nor monthly amount', async () => {
     const open = { ...TRIP, deadline: null, projected_month: null, monthly_cents: 0 }
-    stubServer({ 'GET /goals': { ...GOALS, goals: [open] } })
+    stubServer({ ...PAGE, 'GET /goals': { ...GOALS, goals: [open] } })
     renderApp(PATHS.goals)
 
     const card = await screen.findByRole('article', { name: 'Viagem' })
@@ -39,7 +43,7 @@ describe('goals', () => {
 
   it('takes no money once it is completed', async () => {
     const done = { ...TRIP, status: 'completed', remaining_cents: 0 }
-    stubServer({ 'GET /goals': { ...GOALS, goals: [done] } })
+    stubServer({ ...PAGE, 'GET /goals': { ...GOALS, goals: [done] } })
     renderApp(PATHS.goals)
 
     expect(await screen.findByRole('article', { name: 'Viagem' })).toBeVisible()

@@ -1,0 +1,24 @@
+import type { BudgetStatus } from '../hooks/useBudgets'
+
+/** Name of each status of a budget. */
+export const BUDGET_STATUS_LABELS: Readonly<Record<BudgetStatus, string>> = {
+  none: 'Sem limite',
+  ok: 'Dentro do limite',
+  warning: 'Perto do limite',
+  over: 'Acima do limite',
+}
+
+/** Texts of the budgets. */
+export const BUDGET_TEXTS = {
+  title: 'Envelopes do mês',
+  limit: 'Limite',
+  spent: 'Gasto',
+  available: 'Disponível',
+  used: 'Usado',
+  noLimit: '—',
+  set: 'Definir',
+  setTitle: (category: string) => `Limite de ${category}`,
+  removeNote: 'Deixe vazio para tirar o limite.',
+  pressure: 'Orçamentos sob pressão',
+  usage: (spent: string, limit: string, share: string) => `${spent} de ${limit} · ${share}`,
+} as const
