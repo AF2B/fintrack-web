@@ -38,6 +38,28 @@ describe('upcoming expenses', () => {
     )
   })
 
+  it('puts the statement of a card among them, by day, with what is left', async () => {
+    const statement = {
+      account: 'card',
+      name: 'Cartão',
+      due_on: '2026-04-01',
+      remaining_cents: 30_000,
+    }
+    stubServer({
+      ...HOME,
+      'GET /transactions/upcoming': { ...UPCOMING, statements: [statement] },
+    })
+    renderApp('/')
+
+    const panel = await screen.findByRole('region', { name: FORECAST_TEXTS.upcoming })
+    const link = await within(panel).findByRole('link', {
+      name: FORECAST_TEXTS.statementOf('Cartão'),
+    })
+    expect(link).toHaveAttribute('href', '/contas')
+    const [, first] = within(panel).getAllByRole('row')
+    expect(first).toHaveAccessibleName(/^01\/04\/2026 Fatura · Cartão R\$\s300,00$/)
+  })
+
   it('stay out of another month, and of a page without any', async () => {
     const sent = stubServer({ ...HOME, 'GET /transactions/upcoming': UPCOMING })
     renderApp('/')

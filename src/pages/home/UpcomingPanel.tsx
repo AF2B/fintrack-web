@@ -1,25 +1,28 @@
+import { Link } from '@tanstack/react-router'
+
 import { FIELD_LABELS } from '../../constants/fields'
 import { FORECAST_TEXTS } from '../../constants/forecast'
-import { type UpcomingExpense, useUpcoming } from '../../hooks/useForecast'
+import { PATHS } from '../../constants/paths'
+import { type Upcoming, useUpcoming } from '../../hooks/useForecast'
 import { formatCents, formatDate } from '../../lib/format'
 import { Loaded } from '../shared/Loaded'
 import { Panel } from '../shared/Panel'
 import table from '../shared/Table.module.css'
 import styles from './UpcomingPanel.module.css'
 
-/** Expenses of the next days. Silent when there is none. */
+/** What there is to pay in the next days. Silent when there is nothing. */
 export function UpcomingPanel() {
   const upcoming = useUpcoming()
-  if (upcoming.status === 'success' && upcoming.data.expenses.length === 0) {
+  if (upcoming.status === 'success' && toLines(upcoming.data).length === 0) {
     return null
   }
   return (
     <Panel title={FORECAST_TEXTS.upcoming}>
       <Loaded remote={upcoming}>
-        {({ days, expenses }) => (
+        {(data) => (
           <>
-            <p className={styles.explanation}>{FORECAST_TEXTS.upcomingExplanation(days)}</p>
-            <UpcomingTable expenses={expenses} />
+            <p className={styles.explanation}>{FORECAST_TEXTS.upcomingExplanation(data.days)}</p>
+            <UpcomingTable lines={toLines(data)} />
           </>
         )}
       </Loaded>
@@ -27,7 +30,18 @@ export function UpcomingPanel() {
   )
 }
 
-function UpcomingTable({ expenses }: { readonly expenses: readonly UpcomingExpense[] }) {
+/** Anything that has a day to be paid. */
+type Line = {
+  readonly key: string
+  readonly date: string
+  readonly amountCents: number
+  readonly description: string
+  /** The person pays it in the page of accounts. */
+  readonly isStatement: boolean
+  readonly isRecorded: boolean
+}
+
+function UpcomingTable({ lines }: { readonly lines: readonly Line[] }) {
   return (
     <div className={table.frame}>
       <table className={table.table}>
@@ -41,13 +55,11 @@ function UpcomingTable({ expenses }: { readonly expenses: readonly UpcomingExpen
           </tr>
         </thead>
         <tbody>
-          {expenses.map(({ description, date, amountCents, isRecorded }, index) => (
-            // Two expenses can be equal, and no line keeps anything.
-            // oxlint-disable-next-line react/no-array-index-key
-            <tr key={`${date} ${description} ${index}`}>
+          {lines.map(({ key, date, amountCents, description, isStatement, isRecorded }) => (
+            <tr key={key}>
               <td className={table.date}>{formatDate(date)}</td>
               <td>
-                {description}
+                {isStatement ? <Link to={PATHS.accounts}>{description}</Link> : description}
                 {!isRecorded && <span className={table.detail}>{FORECAST_TEXTS.notRecorded}</span>}
               </td>
               <td className={table.number}>{formatCents(amountCents)}</td>
@@ -57,4 +69,25 @@ function UpcomingTable({ expenses }: { readonly expenses: readonly UpcomingExpen
       </table>
     </div>
   )
+}
+
+/** Puts the expenses and the statements together, by day. */
+function toLines({ expenses, statements }: Upcoming): readonly Line[] {
+  const lines = [
+    ...statements.map(({ account, name, dueOn, remainingCents }) => ({
+      key: `${account} ${dueOn}`,
+      date: dueOn,
+      amountCents: remainingCents,
+      description: FORECAST_TEXTS.statementOf(name),
+      isStatement: true,
+      isRecorded: true,
+    })),
+    // Two expenses can be equal: only the place tells them apart.
+    ...expenses.map((expense, index) => ({
+      ...expense,
+      key: `${index} ${expense.date}`,
+      isStatement: false,
+    })),
+  ]
+  return lines.toSorted((left, right) => left.date.localeCompare(right.date))
 }
