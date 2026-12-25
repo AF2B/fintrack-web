@@ -21,6 +21,7 @@ export const ERROR_TEXTS: Readonly<Record<string, string>> = {
   month_closed: 'O mês está fechado. Reabra o mês para mudar.',
   duplicate: 'Já existe um item igual.',
   nothing_ahead: 'Não há parcela futura neste parcelamento.',
+  unreadable_backup: 'O arquivo não é um backup do FinTrack.',
   too_large: 'O arquivo é grande demais.',
   goal_completed: 'A meta já chegou ao alvo.',
   ledger_unavailable: 'Os lançamentos não puderam ser lidos agora. Tente de novo.',

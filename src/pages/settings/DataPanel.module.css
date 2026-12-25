@@ -9,6 +9,10 @@
   font-size: 0.875rem;
 }
 
+.line + .line {
+  border-top: 0;
+}
+
 .line p {
   flex: 1 1 20rem;
   margin: 0;
