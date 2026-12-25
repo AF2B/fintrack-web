@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
 import { ERROR_TEXTS, REMOTE_TEXTS } from '../constants/remote'
 import { ApiError } from '../lib/api/client'
@@ -22,12 +22,19 @@ export type Remote<T> =
  *
  * @param key - identifies the value in the cache
  * @param load - reads it
+ * @param whileLoading - what to show when the key changes: `previous` keeps the last
+ *   value on the screen, so that a list being filtered does not blink
  */
 export function useRemote<T>(
   key: readonly string[],
   load: (signal: AbortSignal) => Promise<T>,
+  whileLoading: 'nothing' | 'previous' = 'nothing',
 ): Remote<T> {
-  const query = useQuery({ queryKey: key, queryFn: ({ signal }) => load(signal) })
+  const query = useQuery({
+    queryKey: key,
+    queryFn: ({ signal }) => load(signal),
+    ...(whileLoading === 'previous' && { placeholderData: keepPreviousData }),
+  })
 
   switch (query.status) {
     case 'pending':

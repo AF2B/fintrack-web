@@ -1,0 +1,20 @@
+.note {
+  padding: 1rem;
+  border: 1px solid hsl(var(--destructive));
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+}
+
+.note p {
+  margin: 0;
+}
+
+.note button {
+  margin-top: 1rem;
+}
+
+.requestId {
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
