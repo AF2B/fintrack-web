@@ -15,6 +15,7 @@ export const ERROR_TEXTS: Readonly<Record<string, string>> = {
   invalid_value: 'Confira os campos marcados.',
   month_closed: 'O mês está fechado. Reabra o mês para mudar.',
   duplicate: 'Já existe um item igual.',
+  nothing_ahead: 'Não há parcela futura neste parcelamento.',
   too_large: 'O arquivo é grande demais.',
   service_unavailable: 'Um dos serviços não respondeu. Tente de novo em instantes.',
   unavailable: 'O serviço está ocupado. Tente de novo em instantes.',

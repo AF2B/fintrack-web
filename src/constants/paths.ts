@@ -1,6 +1,7 @@
 /** Every address of the site. */
 export const PATHS = {
   home: '/',
+  commitments: '/compromissos',
   settings: '/ajustes',
 } as const
 

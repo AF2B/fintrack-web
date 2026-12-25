@@ -29,7 +29,7 @@ export function Field({
   children,
 }: {
   readonly name: FieldName
-  readonly label?: string
+  readonly label?: string | undefined
   readonly invalid: readonly string[]
   readonly children: (control: ControlProps) => ReactNode
 }) {

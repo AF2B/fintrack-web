@@ -51,6 +51,13 @@
   color: hsl(var(--muted-foreground));
 }
 
+.detail {
+  display: block;
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
 .empty {
   margin: 0;
   padding: 1.5rem;
