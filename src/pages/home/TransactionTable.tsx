@@ -1,12 +1,11 @@
 import { DIRECTION_LABELS, DIRECTION_SIGNS, ENTRY_TEXTS } from '../../constants/entries'
 import { FIELD_LABELS, FORM_TEXTS } from '../../constants/fields'
 import { RECEIPT_TEXTS } from '../../constants/receipts'
-import { useAccountNames } from '../../hooks/useAccounts'
 import type { Category } from '../../hooks/useCategories'
 import type { Change } from '../../hooks/useChange'
 import type { Transaction } from '../../hooks/useTransactions'
 import { formatCents, formatDate } from '../../lib/format'
-import { accountName } from '../shared/accountName'
+import { AccountDetail } from '../shared/AccountDetail'
 import { Button } from '../shared/Button'
 import { categoryLabel } from '../shared/categoryLabel'
 import { ConfirmButton } from '../shared/ConfirmButton'
@@ -43,7 +42,6 @@ export function TransactionTable({
   readonly onEdit: (transaction: Transaction) => void
   readonly onProve: (transaction: Transaction) => void
 }) {
-  const accounts = useAccountNames()
   const isAllMarked = transactions.every(({ id }) => selected.has(id))
   const mark = (id: string, isMarked: boolean) => {
     const next = new Set(selected)
@@ -110,11 +108,7 @@ export function TransactionTable({
                 </td>
                 <td>
                   {categoryLabel(categories, transaction.category)}
-                  {transaction.account !== '' && (
-                    <span className={table.detail}>
-                      {accountName(accounts, transaction.account)}
-                    </span>
-                  )}
+                  <AccountDetail id={transaction.account} />
                 </td>
                 <td className={table.muted}>{DIRECTION_LABELS[transaction.direction]}</td>
                 <td className={table.number}>

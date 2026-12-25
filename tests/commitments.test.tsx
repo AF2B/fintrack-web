@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import { ACCOUNT_TEXTS } from '../src/constants/accounts'
 import { COMMITMENT_TEXTS } from '../src/constants/commitments'
 import { FIELD_LABELS, FORM_TEXTS } from '../src/constants/fields'
 import { HOME_TEXTS } from '../src/constants/home'
@@ -26,6 +27,35 @@ describe('installments', () => {
     expect(row).toHaveTextContent('maio de 2026')
     expect(row).toHaveTextContent(/R\$\s666,67/)
     expect(screen.getByLabelText(COMMITMENT_TEXTS.totals)).toHaveTextContent('Próximos 3 meses')
+  })
+
+  it('names the account of a plan and of a recurring entry', async () => {
+    const card = { id: 'card', name: 'Cartão', initial_cents: 0, removed: false, balance_cents: 0 }
+    const [plan] = PLANS.plans
+    const [item] = RECURRING
+    stubServer({
+      ...COMMITMENTS,
+      'GET /accounts': [card],
+      'GET /installment-plans': { ...PLANS, plans: [{ ...plan, account: 'card' }] },
+      'GET /recurring': [{ ...item, account: 'card' }],
+    })
+    renderApp(PATHS.commitments)
+
+    expect(await screen.findByRole('row', { name: /Curso.*Cartão/ })).toBeVisible()
+    expect(await screen.findByRole('row', { name: /Internet.*Cartão/ })).toBeVisible()
+  })
+
+  it('does not call an account removed when the accounts could not be read', async () => {
+    const [plan] = PLANS.plans
+    stubServer({
+      ...COMMITMENTS,
+      'GET /accounts': problem(500, 'internal'),
+      'GET /installment-plans': { ...PLANS, plans: [{ ...plan, account: 'card' }] },
+    })
+    renderApp(PATHS.commitments)
+
+    expect(await screen.findByRole('row', { name: /Curso/ })).toBeVisible()
+    expect(screen.queryByText(ACCOUNT_TEXTS.unknown)).not.toBeInTheDocument()
   })
 
   it('splits a purchase', async () => {

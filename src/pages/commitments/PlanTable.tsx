@@ -9,6 +9,7 @@ import {
   useSettlePlan,
 } from '../../hooks/useInstallments'
 import { formatCents, formatMonth } from '../../lib/format'
+import { AccountDetail } from '../shared/AccountDetail'
 import { categoryLabel } from '../shared/categoryLabel'
 import { ConfirmButton } from '../shared/ConfirmButton'
 import table from '../shared/Table.module.css'
@@ -42,7 +43,10 @@ export function PlanTable({
           {plans.map((plan) => (
             <tr key={plan.id}>
               <td>{plan.description}</td>
-              <td>{categoryLabel(categories, plan.category)}</td>
+              <td>
+                {categoryLabel(categories, plan.category)}
+                <AccountDetail id={plan.account} />
+              </td>
               <td className={table.muted}>{COMMITMENT_TEXTS.paid(plan.paidCount, plan.count)}</td>
               <td>
                 {formatCents(plan.nextAmountCents)}
