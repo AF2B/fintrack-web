@@ -14,6 +14,37 @@ make run    # http://localhost:5173
 8080; [fintrack](https://github.com/AF2B/fintrack) starts every service at once.
 `make` lists every target; `make ci` is what the pipeline runs.
 
+## Architecture
+
+Each layer only talks to the next one. A page never calls `lib/api`, and never has a
+loose text.
+
+```mermaid
+flowchart TD
+  router["router<br/>address"] --> pages["pages<br/>what is on the screen"]
+  pages --> constants["constants<br/>every text"]
+  pages --> hooks["hooks<br/>data and state"]
+  hooks --> api["lib/api<br/>requests and validation"]
+  api -->|/api| gateway[fintrack-gateway]
+```
+
+What is on the server lives in TanStack Query. Zustand keeps only the month being
+shown, which every page shares.
+
+What happens when a person changes something:
+
+```mermaid
+flowchart TD
+  submit([Person saves a form]) --> read{{"Can the amount be read?"}}
+  read -->|no| field[The field says what to type]
+  read -->|yes| send["Sends it. Something new has a key,<br/>the same on every attempt"]
+  send --> answer{{"Did the server accept it?"}}
+  answer -->|yes| reload[Reloads what is on the screen]
+  reload --> close([Closes the window, the focus returns])
+  answer -->|no| explain["Explains the error code<br/>and marks the refused fields"]
+  explain --> submit
+```
+
 ## Container
 
 `make image` builds the site and puts it behind nginx, which also sends `/api` to
