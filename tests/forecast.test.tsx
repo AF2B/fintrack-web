@@ -1,0 +1,51 @@
+import { screen, within } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
+import { beforeEach, describe, expect, it } from 'vitest'
+
+import { ENTRY_TEXTS } from '../src/constants/entries'
+import { FORECAST_TEXTS } from '../src/constants/forecast'
+import { HOME_TEXTS } from '../src/constants/home'
+import { PATHS } from '../src/constants/paths'
+import { useMonthChoice } from '../src/hooks/useMonth'
+import { renderApp } from './renderApp'
+import { COMMITMENTS, HOME, UPCOMING } from './samples'
+import { stubServer } from './server'
+
+beforeEach(() => useMonthChoice.setState(useMonthChoice.getInitialState()))
+
+describe('forecast', () => {
+  it('shows the balance that each month ends with', async () => {
+    stubServer(COMMITMENTS)
+    renderApp(PATHS.commitments)
+
+    const panel = await screen.findByRole('region', { name: FORECAST_TEXTS.title })
+    const row = await within(panel).findByRole('row', { name: /abril de 2026/ })
+    expect(row).toHaveTextContent(/R\$\s5\.000,00.*R\$\s1\.500,00.*R\$\s4\.500,00/)
+  })
+})
+
+describe('upcoming expenses', () => {
+  it('tells which ones are not recorded yet', async () => {
+    stubServer({ ...HOME, 'GET /transactions/upcoming': UPCOMING })
+    renderApp('/')
+
+    const panel = await screen.findByRole('region', { name: FORECAST_TEXTS.upcoming })
+    expect(await within(panel).findByRole('row', { name: /Aluguel/ })).not.toHaveTextContent(
+      FORECAST_TEXTS.notRecorded,
+    )
+    expect(within(panel).getByRole('row', { name: /Internet/ })).toHaveTextContent(
+      FORECAST_TEXTS.notRecorded,
+    )
+  })
+
+  it('stay out of another month, and of a page without any', async () => {
+    const sent = stubServer({ ...HOME, 'GET /transactions/upcoming': UPCOMING })
+    renderApp('/')
+    await screen.findByRole('region', { name: FORECAST_TEXTS.upcoming })
+    await userEvent.selectOptions(screen.getByLabelText(HOME_TEXTS.month), '2026-03')
+
+    expect(await screen.findByText(ENTRY_TEXTS.empty)).toBeVisible()
+    expect(screen.queryByRole('region', { name: FORECAST_TEXTS.upcoming })).not.toBeInTheDocument()
+    expect(sent.filter(({ path }) => path === '/transactions/upcoming')).toHaveLength(1)
+  })
+})

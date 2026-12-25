@@ -4,6 +4,7 @@ import { type MonthSelection, useMonth } from '../../hooks/useMonth'
 import { Loaded } from '../shared/Loaded'
 import { MonthPicker } from '../shared/MonthPicker'
 import { PageTitle } from '../shared/PageTitle'
+import { ForecastPanel } from './ForecastPanel'
 import { PlansPanel } from './PlansPanel'
 import { RecurringPanel } from './RecurringPanel'
 
@@ -37,6 +38,7 @@ function Commitments({
       <PlansPanel month={selection.month} categories={categories} />
       {/* The key forgets the result of another month. */}
       <RecurringPanel key={selection.month} month={selection.month} categories={categories} />
+      <ForecastPanel />
     </>
   )
 }

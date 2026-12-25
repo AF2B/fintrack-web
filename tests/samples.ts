@@ -80,12 +80,29 @@ export const BUDGETS = {
   ],
 }
 
+export const UPCOMING = {
+  days: 7,
+  expenses: [
+    { ...RENT, recorded: true },
+    { ...RENT, description: 'Internet', amount_cents: 12_000, date: '2026-04-08', recorded: false },
+  ],
+}
+
+export const FORECAST = {
+  starting_cents: 100_000,
+  months: [
+    { month: '2026-04', summary: SHEET.summary, accumulated_cents: 450_000 },
+    { month: '2026-05', summary: EMPTY_SHEET.summary, accumulated_cents: 450_000 },
+  ],
+}
+
 /** What the page of entries asks for. */
 export const HOME = {
   'GET /months': { current: '2026-04', months: ['2026-04', '2026-03'] },
   'GET /categories': CATEGORIES,
   'GET /transactions?month=2026-04': SHEET,
   'GET /transactions?month=2026-03': EMPTY_SHEET,
+  'GET /transactions/upcoming': { ...UPCOMING, expenses: [] },
   'GET /budgets/2026-04': BUDGETS,
   'GET /budgets/2026-03': { ...BUDGETS, budgets: BUDGETS.budgets.slice(1) },
 }
@@ -129,6 +146,7 @@ export const COMMITMENTS = {
   'GET /categories': CATEGORIES,
   'GET /installment-plans': PLANS,
   'GET /recurring': RECURRING,
+  'GET /months/forecast': FORECAST,
 }
 
 export const TRIP = {
