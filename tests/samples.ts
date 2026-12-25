@@ -160,3 +160,46 @@ export const GOALS = {
     progress_bp: 1000,
   },
 }
+
+export const HISTORY = {
+  archives: [
+    {
+      id: 'closed',
+      name: '2026-02.xlsx',
+      origin: 'fechamento',
+      month: '2026-02',
+      registered_on: '2026-03-01',
+      summary: SHEET.summary,
+      count: 2,
+    },
+    {
+      id: 'file',
+      name: 'banco.xlsx',
+      origin: 'importacao',
+      month: null,
+      registered_on: '2026-03-02',
+      summary: SHEET.summary,
+      count: 2,
+    },
+  ],
+  months: [
+    {
+      month: '2026-01',
+      summary: { ...SHEET.summary, income_cents: 0, spending_rate_bp: 0 },
+      spending: [{ category: 'lazer', total_cents: 150_000, share_bp: 10_000 }],
+      accumulated_cents: -150_000,
+    },
+    {
+      month: '2026-02',
+      summary: SHEET.summary,
+      spending: SHEET.spending,
+      accumulated_cents: 200_000,
+    },
+  ],
+  summary: SHEET.summary,
+  spending: [
+    { category: 'lazer', total_cents: 150_000, share_bp: 5000 },
+    { category: 'moradia', total_cents: 150_000, share_bp: 5000 },
+  ],
+  count: 4,
+}

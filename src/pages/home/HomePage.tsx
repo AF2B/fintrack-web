@@ -11,6 +11,7 @@ import { MonthPicker } from '../shared/MonthPicker'
 import { PageTitle } from '../shared/PageTitle'
 import { EntryDialog } from './EntryDialog'
 import styles from './HomePage.module.css'
+import { MonthActions } from './MonthActions'
 import { MonthSummary } from './MonthSummary'
 import { PressurePanel } from './PressurePanel'
 import { SpendingPanel } from './SpendingPanel'
@@ -69,6 +70,7 @@ function Month({
     <>
       {sheet.closed && <p className={styles.closed}>{HOME_TEXTS.closed}</p>}
       <MonthSummary summary={sheet.summary} />
+      <MonthActions sheet={sheet} />
       <SpendingPanel spending={sheet.spending} categories={categories} />
       <PressurePanel month={sheet.month} />
       {/* The key forgets the filter of another month. */}
