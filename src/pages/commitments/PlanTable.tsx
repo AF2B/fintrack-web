@@ -63,7 +63,8 @@ export function PlanTable({
   )
 }
 
-function PlanActions({ plan: { id, description } }: { readonly plan: Plan }) {
+function PlanActions({ plan }: { readonly plan: Plan }) {
+  const { id, description } = plan
   const anticipate = useAnticipatePlan()
   const settle = useSettlePlan()
   const remove = useDeletePlan()
@@ -77,7 +78,7 @@ function PlanActions({ plan: { id, description } }: { readonly plan: Plan }) {
         question={COMMITMENT_TEXTS.anticipateQuestion(description)}
         confirm={COMMITMENT_TEXTS.anticipate}
         change={anticipate}
-        input={id}
+        input={plan}
       />
       <ConfirmButton
         kind="quiet"

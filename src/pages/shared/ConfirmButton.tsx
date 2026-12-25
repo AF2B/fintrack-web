@@ -11,7 +11,7 @@ import { FailureNote } from './FailureNote'
  * Button of a change that asks before it happens.
  *
  * @param props.change - what happens once a person confirms
- * @param props.input - what the change is about
+ * @param props.input - what the change is about, as it was when the question opened
  * @param props.question - what is about to happen, and whether it can be undone
  * @param props.confirm - text of the button that goes ahead
  */
@@ -34,17 +34,18 @@ export function ConfirmButton<Input, Output>({
   readonly change: Change<Input, Output>
   readonly input: Input
 }) {
-  const [isOpen, setIsOpen] = useState(false)
+  // The screen may be refreshed behind the question, but not what was asked.
+  const [asked, setAsked] = useState<{ readonly input: Input }>()
   const close = () => {
     change.reset()
-    setIsOpen(false)
+    setAsked(undefined)
   }
   return (
     <>
-      <Button kind={kind} aria-label={accessibleLabel} onClick={() => setIsOpen(true)}>
+      <Button kind={kind} aria-label={accessibleLabel} onClick={() => setAsked({ input })}>
         {label}
       </Button>
-      {isOpen && (
+      {asked !== undefined && (
         <Dialog title={title} onClose={close}>
           <p className={styles.question}>{question}</p>
           {change.failure !== undefined && <FailureNote failure={change.failure} />}
@@ -53,7 +54,7 @@ export function ConfirmButton<Input, Output>({
             <Button
               kind="danger"
               disabled={change.isRunning}
-              onClick={() => change.run(input, close)}
+              onClick={() => change.run(asked.input, close)}
             >
               {confirm}
             </Button>
