@@ -50,3 +50,19 @@ describe('categories', () => {
     expect(sent.at(-1)?.body).toEqual({ label: 'Lazer', icon: '' })
   })
 })
+
+describe('data', () => {
+  it('clears the open months only after a confirmation', async () => {
+    const sent = stubServer({
+      'GET /categories': CATEGORIES,
+      'DELETE /transactions': new Response(null, { status: 204 }),
+    })
+    renderApp(PATHS.settings)
+
+    await userEvent.click(await screen.findByRole('button', { name: SETTINGS_TEXTS.clear }))
+    expect(sent.some(({ method }) => method === 'DELETE')).toBe(false)
+
+    await userEvent.click(screen.getByRole('button', { name: SETTINGS_TEXTS.clearConfirm }))
+    expect(sent).toContainEqual({ method: 'DELETE', path: '/transactions', body: undefined })
+  })
+})
