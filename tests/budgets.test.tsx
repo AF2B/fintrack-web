@@ -6,10 +6,11 @@ import { BUDGET_STATUS_LABELS, BUDGET_TEXTS } from '../src/constants/budgets'
 import { FIELD_LABELS, FORM_TEXTS } from '../src/constants/fields'
 import { HOME_TEXTS } from '../src/constants/home'
 import { PATHS } from '../src/constants/paths'
+import { ERROR_TEXTS } from '../src/constants/remote'
 import { useMonthChoice } from '../src/hooks/useMonth'
 import { renderApp } from './renderApp'
 import { GOALS, HOME } from './samples'
-import { stubServer } from './server'
+import { problem, stubServer } from './server'
 
 beforeEach(() => useMonthChoice.setState(useMonthChoice.getInitialState()))
 
@@ -48,6 +49,25 @@ describe('budgets', () => {
     await userEvent.click(screen.getByRole('button', { name: FORM_TEXTS.save }))
 
     expect(sent.find(({ method }) => method === 'PUT')?.body).toEqual({ limit_cents: cents })
+  })
+
+  it('repeats the limits of an earlier month, or says that there are none', async () => {
+    let answer = new Response(null, { status: 204 })
+    const sent = stubServer({
+      ...HOME,
+      'GET /goals': GOALS,
+      'POST /budgets/2026-04/copy': () => answer,
+    })
+    renderApp(PATHS.goals)
+
+    const copy = await screen.findByRole('button', { name: BUDGET_TEXTS.copy })
+    await userEvent.click(copy)
+    expect(sent.at(-1)?.path).not.toBe('/budgets/2026-04/copy') // reloaded after it
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    answer = problem(409, 'nothing_to_copy')
+    await userEvent.click(copy)
+    expect(await screen.findByRole('alert')).toHaveTextContent(ERROR_TEXTS['nothing_to_copy'] ?? '')
   })
 
   it('is on the first page only while under pressure', async () => {
