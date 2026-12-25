@@ -1,6 +1,8 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
+import { FALLBACK_TEXTS } from '../src/constants/fallback'
 import { HOME_TEXTS } from '../src/constants/home'
 import { LAYOUT_TEXTS, MENU, SIGN_OUT_ADDRESS } from '../src/constants/layout'
 import { renderApp } from './renderApp'
@@ -15,6 +17,25 @@ describe('frame', () => {
     const menu = await screen.findByRole('navigation', { name: LAYOUT_TEXTS.navigation })
     expect(within(menu).getAllByRole('link')).toHaveLength(MENU.length)
     expect(within(menu).getByRole('link', { current: 'page' })).toHaveTextContent(HOME_TEXTS.title)
+  })
+
+  it.each([
+    ...MENU.map(({ path, label }) => ({ address: path as string, title: label })),
+    { address: '/nope', title: FALLBACK_TEXTS.notFoundTitle },
+  ])('names the tab of $address', async ({ address, title }) => {
+    stubServer({})
+    renderApp(address)
+
+    await waitFor(() => expect(document.title).toBe(`${title} · FinTrack`))
+  })
+
+  it('names the tab again when the page changes', async () => {
+    stubServer({})
+    renderApp('/')
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Metas' }))
+
+    await waitFor(() => expect(document.title).toBe('Metas · FinTrack'))
   })
 
   it('shows who is signed in and how to leave', async () => {
