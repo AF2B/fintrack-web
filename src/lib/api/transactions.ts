@@ -114,6 +114,11 @@ export async function deleteTransaction(id: string): Promise<void> {
   await sendJson('DELETE', `/transactions/${id}`)
 }
 
+/** Takes back an entry that was deleted a moment ago. */
+export async function restoreTransaction(id: string): Promise<void> {
+  await sendJson('POST', `/transactions/${id}/restore`)
+}
+
 /** Deletes every entry of the months that are still open. */
 export async function clearTransactions(): Promise<void> {
   await sendJson('DELETE', '/transactions')

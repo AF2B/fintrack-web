@@ -282,4 +282,37 @@ describe('entry', () => {
 
     await waitFor(() => expect(screen.getByText(ENTRY_TEXTS.empty)).toBeVisible())
   })
+
+  it('comes back after it is deleted, even when it was the last one', async () => {
+    let isDeleted = false
+    let answer = problem(409, 'month_closed')
+    stubServer({
+      ...HOME,
+      'GET /transactions?month=2026-04': () =>
+        isDeleted ? { ...EMPTY_SHEET, month: '2026-04' } : SHEET,
+      'DELETE /transactions/rent': () => {
+        isDeleted = true
+        return new Response(null, { status: 204 })
+      },
+      'POST /transactions/rent/restore': () => {
+        isDeleted = !answer.ok
+        return answer
+      },
+    })
+    renderApp('/')
+    await userEvent.click(await screen.findByRole('button', { name: 'Excluir Aluguel' }))
+    const dialog = screen.getByRole('dialog', { name: ENTRY_TEXTS.deleteTitle })
+    await userEvent.click(within(dialog).getByRole('button', { name: FORM_TEXTS.delete }))
+
+    const undo = await screen.findByRole('button', { name: ENTRY_TEXTS.undo })
+    expect(screen.getByText(ENTRY_TEXTS.deleted('Aluguel'))).toBeVisible()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await userEvent.click(undo)
+    expect(await screen.findByRole('alert')).toHaveTextContent(ERROR_TEXTS['month_closed'] ?? '')
+
+    answer = new Response(null, { status: 204 })
+    await userEvent.click(undo)
+    expect(await screen.findByRole('button', { name: 'Excluir Aluguel' })).toBeVisible()
+    expect(undo).not.toBeInTheDocument()
+  })
 })

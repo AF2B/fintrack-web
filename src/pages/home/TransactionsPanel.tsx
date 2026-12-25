@@ -6,6 +6,7 @@ import {
   type Filter,
   NO_FILTER,
   type Transaction,
+  useDeleteTransaction,
   useFilteredSheet,
 } from '../../hooks/useTransactions'
 import { Loaded } from '../shared/Loaded'
@@ -14,6 +15,7 @@ import table from '../shared/Table.module.css'
 import { EntryDialog } from './EntryDialog'
 import { FilterBar } from './FilterBar'
 import { TransactionTable } from './TransactionTable'
+import { UndoNote } from './UndoNote'
 
 /**
  * Entries of a month, with a filter.
@@ -31,11 +33,22 @@ export function TransactionsPanel({
 }) {
   const [filter, setFilter] = useState<Filter>(NO_FILTER)
   const [edited, setEdited] = useState<Transaction>()
+  const [deleted, setDeleted] = useState<Transaction>()
+  // Lives here because the table is gone once the last entry is.
+  const remove = useDeleteTransaction()
+  const removeAndTell = (transaction: Transaction, onDone?: () => void) =>
+    remove.run(transaction.id, () => {
+      setDeleted(transaction)
+      onDone?.()
+    })
   // Typing stays fast while the list follows behind.
   const sheet = useFilteredSheet(month, useDeferredValue(filter))
 
   return (
     <Panel title={ENTRY_TEXTS.title}>
+      {deleted !== undefined && (
+        <UndoNote key={deleted.id} deleted={deleted} onDone={() => setDeleted(undefined)} />
+      )}
       <FilterBar filter={filter} categories={categories} onChange={setFilter} />
       <Loaded remote={sheet}>
         {(data) =>
@@ -49,6 +62,7 @@ export function TransactionsPanel({
               count={data.count}
               categories={categories}
               closed={closed}
+              remove={{ ...remove, run: removeAndTell }}
               onEdit={setEdited}
             />
           )

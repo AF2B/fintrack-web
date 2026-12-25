@@ -8,6 +8,7 @@ import {
   fetchSheet,
   type Filter,
   type Movement,
+  restoreTransaction,
   type Sheet,
   type Spent,
   type Summary,
@@ -54,6 +55,9 @@ export const useUpdateTransaction = () => useChange(updateTransaction)
 
 /** Deletes an entry. */
 export const useDeleteTransaction = () => useChange(deleteTransaction)
+
+/** Takes back an entry that was deleted a moment ago. */
+export const useRestoreTransaction = () => useChange(restoreTransaction)
 
 /** Deletes every entry of the months that are still open. */
 export const useClearTransactions = () => useChange(clearTransactions)

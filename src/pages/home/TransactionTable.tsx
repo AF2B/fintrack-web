@@ -1,7 +1,8 @@
 import { DIRECTION_LABELS, DIRECTION_SIGNS, ENTRY_TEXTS } from '../../constants/entries'
 import { FIELD_LABELS, FORM_TEXTS } from '../../constants/fields'
 import type { Category } from '../../hooks/useCategories'
-import { type Transaction, useDeleteTransaction } from '../../hooks/useTransactions'
+import type { Change } from '../../hooks/useChange'
+import type { Transaction } from '../../hooks/useTransactions'
 import { formatCents, formatDate } from '../../lib/format'
 import { Button } from '../shared/Button'
 import { categoryLabel } from '../shared/categoryLabel'
@@ -9,21 +10,26 @@ import { ConfirmButton } from '../shared/ConfirmButton'
 import table from '../shared/Table.module.css'
 import styles from './TransactionTable.module.css'
 
-/** Entries, one per line. */
+/**
+ * Entries, one per line.
+ *
+ * @param props.remove - deletes an entry, once a person confirms
+ */
 export function TransactionTable({
   transactions,
   count,
   categories,
   closed,
+  remove,
   onEdit,
 }: {
   readonly transactions: readonly Transaction[]
   readonly count: number
   readonly categories: readonly Category[]
   readonly closed: boolean
+  readonly remove: Change<Transaction>
   readonly onEdit: (transaction: Transaction) => void
 }) {
-  const remove = useDeleteTransaction()
   return (
     <>
       <div className={table.frame}>
@@ -73,7 +79,7 @@ export function TransactionTable({
                       question={ENTRY_TEXTS.deleteQuestion(transaction.description)}
                       confirm={FORM_TEXTS.delete}
                       change={remove}
-                      input={transaction.id}
+                      input={transaction}
                     />
                   </td>
                 )}
