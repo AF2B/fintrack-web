@@ -1,0 +1,104 @@
+import { useState } from 'react'
+
+import { BUDGET_STATUS_LABELS, BUDGET_TEXTS } from '../../constants/budgets'
+import { ENTRY_TEXTS } from '../../constants/entries'
+import { FIELD_LABELS } from '../../constants/fields'
+import { type Budget, useBudgets } from '../../hooks/useBudgets'
+import { type MonthSelection, useMonth } from '../../hooks/useMonth'
+import { formatCents, formatShare } from '../../lib/format'
+import { Button } from '../shared/Button'
+import { Loaded } from '../shared/Loaded'
+import { MonthPicker } from '../shared/MonthPicker'
+import { Panel } from '../shared/Panel'
+import table from '../shared/Table.module.css'
+import { BudgetDialog } from './BudgetDialog'
+import styles from './BudgetsPanel.module.css'
+
+/** Limit of every category in a month, and what is left. */
+export function BudgetsPanel() {
+  const month = useMonth()
+  return <Loaded remote={month}>{(selection) => <Budgets selection={selection} />}</Loaded>
+}
+
+function Budgets({ selection }: { readonly selection: MonthSelection }) {
+  const budgets = useBudgets(selection.month)
+  const [edited, setEdited] = useState<Budget>()
+  return (
+    <Panel title={BUDGET_TEXTS.title} actions={<MonthPicker selection={selection} />}>
+      <Loaded remote={budgets}>
+        {(list) => <BudgetTable budgets={list} onEdit={setEdited} />}
+      </Loaded>
+      {edited !== undefined && (
+        <BudgetDialog
+          month={selection.month}
+          budget={edited}
+          onClose={() => setEdited(undefined)}
+        />
+      )}
+    </Panel>
+  )
+}
+
+function BudgetTable({
+  budgets,
+  onEdit,
+}: {
+  readonly budgets: readonly Budget[]
+  readonly onEdit: (budget: Budget) => void
+}) {
+  return (
+    <div className={table.frame}>
+      <table className={table.table}>
+        <thead>
+          <tr>
+            <th scope="col">{FIELD_LABELS.category}</th>
+            <th scope="col" className={table.number}>
+              {BUDGET_TEXTS.limit}
+            </th>
+            <th scope="col" className={table.number}>
+              {BUDGET_TEXTS.spent}
+            </th>
+            <th scope="col" className={table.number}>
+              {BUDGET_TEXTS.available}
+            </th>
+            <th scope="col" className={table.number}>
+              {BUDGET_TEXTS.used}
+            </th>
+            <th scope="col" className={table.actions}>
+              {ENTRY_TEXTS.actions}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {budgets.map((budget) => (
+            <BudgetRow key={budget.category.id} budget={budget} onEdit={() => onEdit(budget)} />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function BudgetRow({ budget, onEdit }: { readonly budget: Budget; readonly onEdit: () => void }) {
+  const { category, status } = budget
+  const limited = (value: string) => (status === 'none' ? BUDGET_TEXTS.noLimit : value)
+  return (
+    <tr>
+      <td>
+        {`${category.icon} ${category.label}`}
+        <span className={status === 'over' ? styles.over : table.detail}>
+          {BUDGET_STATUS_LABELS[status]}
+        </span>
+      </td>
+      <td className={table.number}>{limited(formatCents(budget.limitCents))}</td>
+      <td className={table.number}>{formatCents(budget.spentCents)}</td>
+      <td className={table.number}>{limited(formatCents(budget.remainingCents))}</td>
+      <td className={table.number}>{limited(formatShare(budget.usedBp))}</td>
+      <td className={table.actions}>
+        <Button kind="quiet" aria-label={`${BUDGET_TEXTS.set} ${category.label}`} onClick={onEdit}>
+          {BUDGET_TEXTS.set}
+        </Button>
+      </td>
+    </tr>
+  )
+}

@@ -8,6 +8,7 @@ export const FIELD_LABELS = {
   note: 'Nota',
   installments: 'Parcelas',
   day: 'Dia do mês',
+  limit_cents: 'Limite do mês',
   label: 'Nome',
   name: 'Nome',
   kind: 'Tipo',
@@ -25,6 +26,7 @@ export type FieldName = keyof typeof FIELD_LABELS
 export const FIELD_PROBLEMS: Readonly<Partial<Record<FieldName, string>>> = {
   amount_cents: 'Digite um valor acima de zero, como 1.234,56.',
   target_cents: 'Digite um valor acima de zero, como 1.234,56.',
+  limit_cents: 'Digite um valor, como 1.234,56.',
   saved_cents: 'Digite um valor até o alvo.',
   monthly_cents: 'Digite um valor até o que o prazo pede.',
   deadline: 'Escolha o mês atual ou um futuro.',
