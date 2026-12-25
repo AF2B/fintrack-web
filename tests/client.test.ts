@@ -41,7 +41,11 @@ describe('client', () => {
     })
 
     await expect(getJson('/page', signal)).rejects.toThrow(InvalidResponseError)
-    await expect(getJson('/proxy', signal)).rejects.toMatchObject({ status: 502, fields: [] })
+    await expect(getJson('/proxy', signal)).rejects.toMatchObject({
+      status: 502,
+      code: 'service_unavailable',
+      fields: [],
+    })
   })
 })
 
