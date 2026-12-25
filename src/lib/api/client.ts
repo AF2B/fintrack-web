@@ -52,6 +52,11 @@ export class ApiError extends Error {
   }
 }
 
+/** File that changed after a person chose it: the browser refuses to read it. */
+export class ChangedFileError extends Error {
+  override readonly name = 'ChangedFileError'
+}
+
 /** Answer that does not have the agreed format. */
 export class InvalidResponseError extends Error {
   override readonly name = 'InvalidResponseError'
@@ -79,6 +84,7 @@ export async function getJson(path: string, signal: AbortSignal): Promise<unknow
  * @param key - names the request: the server creates once what is sent twice
  * @returns the answer, or `undefined` when the server has nothing to say
  * @throws {@link ApiError} when the status is not a success
+ * @throws {@link ChangedFileError} when a file is not the chosen one anymore
  */
 export async function sendJson(
   method: 'POST' | 'PUT' | 'DELETE',
@@ -86,6 +92,7 @@ export async function sendJson(
   body?: unknown,
   key?: string,
 ): Promise<unknown> {
+  await checkFiles(body)
   const { headers, ...encoded } = encode(body)
   const response = await request(path, {
     method,
@@ -103,6 +110,18 @@ export async function sendJson(
  */
 export async function getFile(path: string): Promise<Blob> {
   return (await request(path, {})).blob()
+}
+
+/** Tells a file that cannot be read from a server that does not answer. */
+async function checkFiles(body: unknown): Promise<void> {
+  const values = body instanceof FormData ? [...body.values()] : [body]
+  try {
+    await Promise.all(
+      values.filter((value) => value instanceof Blob).map((file) => file.slice(0, 1).arrayBuffer()),
+    )
+  } catch (error) {
+    throw new ChangedFileError('a file cannot be read', { cause: error })
+  }
 }
 
 function encode(body: unknown): { body?: BodyInit; headers?: Record<string, string> } {

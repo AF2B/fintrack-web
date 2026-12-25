@@ -51,6 +51,11 @@ export function UploadDialog<Output>({
         accept={accept}
         multiple={multiple}
         className={styles.input}
+        onClick={(event) => {
+          // The same file, now corrected, only counts as a change after an empty field.
+          event.currentTarget.value = ''
+          setFiles([])
+        }}
         onChange={(event) => {
           change.reset()
           setFiles([...(event.target.files ?? [])])

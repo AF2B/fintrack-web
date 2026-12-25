@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { ERROR_TEXTS, REMOTE_TEXTS } from '../constants/remote'
-import { ApiError, type FileLine } from '../lib/api/client'
+import { ApiError, ChangedFileError, type FileLine } from '../lib/api/client'
 
 /** Something that went wrong, ready to be read by a person. */
 export type Failure = {
@@ -60,7 +60,9 @@ export function useRemote<T>(
 /** Explains an error to a person. */
 export function toFailure(error: Error): Failure {
   if (!(error instanceof ApiError)) {
-    return { message: REMOTE_TEXTS.unknownError, requestId: undefined, fields: [], lines: [] }
+    const message =
+      error instanceof ChangedFileError ? REMOTE_TEXTS.changedFile : REMOTE_TEXTS.unknownError
+    return { message, requestId: undefined, fields: [], lines: [] }
   }
   return {
     message:

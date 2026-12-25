@@ -4,6 +4,7 @@ export const REMOTE_TEXTS = {
   retry: 'Tentar de novo',
   requestId: 'Código do atendimento:',
   refusedFile: 'O arquivo tem problemas, e nada foi gravado.',
+  changedFile: 'O arquivo mudou depois de escolhido. Escolha o arquivo de novo.',
   refusedLines: 'Corrija e envie de novo:',
   refusedLine: (source: string, line: number, column: string) =>
     [source, line === 0 ? '' : `linha ${line}`, column].filter((part) => part !== '').join(' · '),
