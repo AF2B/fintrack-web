@@ -17,6 +17,10 @@ export const FIELD_LABELS = {
   monthly_cents: 'Aporte mensal',
   deadline: 'Prazo',
   icon: 'Ícone',
+  account: 'Conta',
+  initial_cents: 'Valor inicial',
+  from: 'De',
+  to: 'Para',
 } as const
 
 /** Field of a form. */
@@ -27,6 +31,8 @@ export const FIELD_PROBLEMS: Readonly<Partial<Record<FieldName, string>>> = {
   amount_cents: 'Digite um valor de 0,01 até 1 bilhão, como 1.234,56.',
   target_cents: 'Digite um valor de 0,01 até 1 bilhão, como 1.234,56.',
   limit_cents: 'Digite um valor, como 1.234,56.',
+  initial_cents: 'Digite um valor, como 1.234,56 ou -1.234,56.',
+  to: 'Escolha uma conta diferente da primeira.',
   saved_cents: 'Digite um valor até o alvo.',
   monthly_cents: 'Digite um valor até o que o prazo pede.',
   deadline: 'Escolha o mês atual ou um futuro.',

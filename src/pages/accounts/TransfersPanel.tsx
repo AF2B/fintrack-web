@@ -1,0 +1,77 @@
+import { ACCOUNT_TEXTS } from '../../constants/accounts'
+import { ENTRY_TEXTS } from '../../constants/entries'
+import { FIELD_LABELS, FORM_TEXTS } from '../../constants/fields'
+import { type Account, useDeleteTransfer, useTransfers } from '../../hooks/useAccounts'
+import { formatCents, formatDate } from '../../lib/format'
+import { accountName } from '../shared/accountName'
+import { ConfirmButton } from '../shared/ConfirmButton'
+import { Loaded } from '../shared/Loaded'
+import { Panel } from '../shared/Panel'
+import table from '../shared/Table.module.css'
+
+/**
+ * Latest transfers, one per line.
+ *
+ * @param props.accounts - every account, the removed ones included
+ */
+export function TransfersPanel({ accounts }: { readonly accounts: readonly Account[] }) {
+  const transfers = useTransfers()
+  const remove = useDeleteTransfer()
+  return (
+    <Panel title={ACCOUNT_TEXTS.transfers}>
+      <Loaded remote={transfers}>
+        {(list) =>
+          list.length === 0 ? (
+            <p className={table.empty}>{ACCOUNT_TEXTS.noTransfers}</p>
+          ) : (
+            <div className={table.frame}>
+              <table className={table.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">{FIELD_LABELS.date}</th>
+                    <th scope="col">{FIELD_LABELS.from}</th>
+                    <th scope="col">{FIELD_LABELS.to}</th>
+                    <th scope="col" className={table.number}>
+                      {FIELD_LABELS.amount_cents}
+                    </th>
+                    <th scope="col" className={table.actions}>
+                      {ENTRY_TEXTS.actions}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.map(({ id, date, from, to, amountCents, note }) => {
+                    const names = [accountName(accounts, from), accountName(accounts, to)] as const
+                    return (
+                      <tr key={id}>
+                        <td className={table.date}>{formatDate(date)}</td>
+                        <td>
+                          {names[0]}
+                          {note !== '' && <span className={table.detail}>{note}</span>}
+                        </td>
+                        <td>{names[1]}</td>
+                        <td className={table.number}>{formatCents(amountCents)}</td>
+                        <td className={table.actions}>
+                          <ConfirmButton
+                            kind="quiet"
+                            label={FORM_TEXTS.delete}
+                            accessibleLabel={`${FORM_TEXTS.delete} ${ACCOUNT_TEXTS.route(...names)}, ${formatDate(date)}`}
+                            title={ACCOUNT_TEXTS.deleteTransferTitle}
+                            question={ACCOUNT_TEXTS.deleteTransferQuestion(...names)}
+                            confirm={FORM_TEXTS.delete}
+                            change={remove}
+                            input={id}
+                          />
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )
+        }
+      </Loaded>
+    </Panel>
+  )
+}

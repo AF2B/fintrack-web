@@ -1,4 +1,5 @@
 import {
+  assignTransactions,
   clearTransactions,
   createTransaction,
   deleteTransactions,
@@ -30,6 +31,7 @@ const FIRST_DATE = '1900-01-01'
 export const NO_FILTER: Filter = {
   search: '',
   tag: '',
+  account: '',
   category: '',
   direction: '',
   from: '',
@@ -64,6 +66,9 @@ export const useUpdateTransaction = () => useChange(updateTransaction)
 
 /** Moves entries to a category. */
 export const useMoveTransactions = () => useChange(moveTransactions)
+
+/** Moves entries to an account, or out of any. */
+export const useAssignTransactions = () => useChange(assignTransactions)
 
 /** Deletes entries. */
 export const useDeleteTransactions = () => useChange(deleteTransactions)

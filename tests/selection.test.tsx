@@ -23,7 +23,7 @@ describe('several entries', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: /Marcar Salário/ }))
     const move = screen.getByRole('button', { name: ENTRY_TEXTS.move })
     expect(move).toBeDisabled()
-    await userEvent.selectOptions(screen.getByLabelText(ENTRY_TEXTS.newCategory), 'lazer')
+    await userEvent.selectOptions(screen.getByLabelText(ENTRY_TEXTS.moveTo), 'category:lazer')
     await userEvent.click(move)
 
     await waitFor(() => expect(move).not.toBeInTheDocument())

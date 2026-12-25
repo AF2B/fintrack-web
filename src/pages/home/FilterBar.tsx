@@ -1,5 +1,7 @@
+import { ACCOUNT_TEXTS } from '../../constants/accounts'
 import { DIRECTION_LABELS, ENTRY_TEXTS } from '../../constants/entries'
 import { FIELD_LABELS } from '../../constants/fields'
+import { useAccountNames } from '../../hooks/useAccounts'
 import type { Category } from '../../hooks/useCategories'
 import { DIRECTIONS, type Filter, NO_FILTER } from '../../hooks/useTransactions'
 import { Button } from '../shared/Button'
@@ -16,6 +18,7 @@ export function FilterBar({
   readonly categories: readonly Category[]
   readonly onChange: (filter: Filter) => void
 }) {
+  const accounts = useAccountNames()
   const isFiltering = Object.values(filter).some((value) => value !== '')
   return (
     <search aria-label={ENTRY_TEXTS.filter} className={styles.bar}>
@@ -42,6 +45,22 @@ export function FilterBar({
           ))}
         </select>
       </label>
+      {accounts.length > 0 && (
+        <label>
+          {FIELD_LABELS.account}
+          <select
+            value={filter.account}
+            onChange={(event) => onChange({ ...filter, account: event.target.value })}
+          >
+            <option value="">{ACCOUNT_TEXTS.all}</option>
+            {accounts.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label>
         {FIELD_LABELS.direction}
         <select

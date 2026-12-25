@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react'
 import { DIRECTION_LABELS, ENTRY_LIMITS, ENTRY_TEXTS } from '../../constants/entries'
 import type { Category } from '../../hooks/useCategories'
 import { DIRECTIONS, type Direction, type Movement } from '../../hooks/useTransactions'
+import { AccountField } from './AccountField'
 import { AmountField } from './AmountField'
 import { categoryLabel, isOnlyIncome, selectableCategories } from './categoryLabel'
 import { Field } from './Form'
@@ -90,6 +91,7 @@ export function EntryFields({
           </select>
         )}
       </Field>
+      <AccountField initial={initial?.account ?? ''} invalid={invalid} />
       {children}
       <Field name="note" invalid={invalid}>
         {(control) => (
