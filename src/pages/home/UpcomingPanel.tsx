@@ -38,6 +38,7 @@ type Line = {
   readonly description: string
   /** The person pays it in the page of accounts. */
   readonly isStatement: boolean
+  readonly isOverdue: boolean
   readonly isRecorded: boolean
 }
 
@@ -55,16 +56,25 @@ function UpcomingTable({ lines }: { readonly lines: readonly Line[] }) {
           </tr>
         </thead>
         <tbody>
-          {lines.map(({ key, date, amountCents, description, isStatement, isRecorded }) => (
-            <tr key={key}>
-              <td className={table.date}>{formatDate(date)}</td>
-              <td>
-                {isStatement ? <Link to={PATHS.accounts}>{description}</Link> : description}
-                {!isRecorded && <span className={table.detail}>{FORECAST_TEXTS.notRecorded}</span>}
-              </td>
-              <td className={table.number}>{formatCents(amountCents)}</td>
-            </tr>
-          ))}
+          {lines.map(
+            ({ key, date, amountCents, description, isStatement, isOverdue, isRecorded }) => (
+              <tr key={key}>
+                <td className={table.date}>{formatDate(date)}</td>
+                <td>
+                  {isStatement ? <Link to={PATHS.accounts}>{description}</Link> : description}
+                  {isOverdue && (
+                    <span className={`${table.detail} ${styles.overdue}`}>
+                      {FORECAST_TEXTS.overdue}
+                    </span>
+                  )}
+                  {!isRecorded && (
+                    <span className={table.detail}>{FORECAST_TEXTS.notRecorded}</span>
+                  )}
+                </td>
+                <td className={table.number}>{formatCents(amountCents)}</td>
+              </tr>
+            ),
+          )}
         </tbody>
       </table>
     </div>
@@ -74,12 +84,13 @@ function UpcomingTable({ lines }: { readonly lines: readonly Line[] }) {
 /** Puts the expenses and the statements together, by day. */
 function toLines({ expenses, statements }: Upcoming): readonly Line[] {
   const lines = [
-    ...statements.map(({ account, name, dueOn, remainingCents }) => ({
+    ...statements.map(({ account, name, dueOn, remainingCents, isOverdue }) => ({
       key: `${account} ${dueOn}`,
       date: dueOn,
       amountCents: remainingCents,
       description: FORECAST_TEXTS.statementOf(name),
       isStatement: true,
+      isOverdue,
       isRecorded: true,
     })),
     // Two expenses can be equal: only the place tells them apart.
@@ -87,6 +98,7 @@ function toLines({ expenses, statements }: Upcoming): readonly Line[] {
       ...expense,
       key: `${index} ${expense.date}`,
       isStatement: false,
+      isOverdue: false,
     })),
   ]
   return lines.toSorted((left, right) => left.date.localeCompare(right.date))
