@@ -1,11 +1,11 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { FILE_TEXTS } from '../src/constants/files'
 import { FIELD_LABELS, FORM_TEXTS } from '../src/constants/fields'
 import { PATHS } from '../src/constants/paths'
-import { ERROR_TEXTS } from '../src/constants/remote'
+import { ERROR_TEXTS, REMOTE_TEXTS } from '../src/constants/remote'
 import { SETTINGS_TEXTS } from '../src/constants/settings'
 import { renderApp } from './renderApp'
 import { CATEGORIES } from './samples'
@@ -71,6 +71,41 @@ describe('data', () => {
 
 describe('backup', () => {
   const OLD_BACKUP = new File(['{:format 1}'], 'fintrack.edn')
+
+  it('asks for a file again when it changed after it was chosen', async () => {
+    const changed = new File(['{:format 1}'], 'fintrack.edn')
+    // What a browser does: it refuses to read a file that is not the chosen one anymore.
+    vi.spyOn(changed, 'slice').mockImplementation(() => {
+      const part = new Blob()
+      part.arrayBuffer = () => Promise.reject(new DOMException('changed', 'NotReadableError'))
+      return part
+    })
+    const sent = stubServer({})
+    renderApp(PATHS.settings)
+
+    await userEvent.click(await screen.findByRole('button', { name: SETTINGS_TEXTS.restore }))
+    const field = screen.getByLabelText(FILE_TEXTS.file)
+    await userEvent.upload(field, changed)
+    await userEvent.click(screen.getByRole('button', { name: SETTINGS_TEXTS.restoreConfirm }))
+
+    const alert = await within(screen.getByRole('dialog')).findByRole('alert')
+    expect(alert).toHaveTextContent(REMOTE_TEXTS.changedFile)
+    expect(sent.filter(({ method }) => method !== 'GET')).toEqual([])
+  })
+
+  it('forgets the file when a person goes to choose again', async () => {
+    stubServer({})
+    renderApp(PATHS.settings)
+
+    await userEvent.click(await screen.findByRole('button', { name: SETTINGS_TEXTS.restore }))
+    const field = screen.getByLabelText<HTMLInputElement>(FILE_TEXTS.file)
+    await userEvent.upload(field, OLD_BACKUP)
+    await userEvent.click(field)
+
+    // The browser reports nothing when the same file is chosen twice in a row.
+    expect(field.files).toHaveLength(0)
+    expect(screen.getByRole('button', { name: SETTINGS_TEXTS.restoreConfirm })).toBeDisabled()
+  })
 
   it('replaces everything, and tells what was left out', async () => {
     const sent = stubServer({
