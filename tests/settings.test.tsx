@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -84,6 +84,20 @@ describe('backup', () => {
 
     expect(await screen.findByText(SETTINGS_TEXTS.restored(2))).toBeVisible()
     expect(sent.find(({ method }) => method === 'PUT')?.body).toBe(OLD_BACKUP)
+  })
+
+  it('stays open when a person gives up on choosing a file', async () => {
+    stubServer({ 'GET /categories': CATEGORIES })
+    renderApp(PATHS.settings)
+
+    await userEvent.click(await screen.findByRole('button', { name: SETTINGS_TEXTS.restore }))
+    const dialog = screen.getByRole('dialog')
+    // The browser tells the file field, and the event goes up to the dialog.
+    fireEvent(screen.getByLabelText(FILE_TEXTS.file), new Event('cancel', { bubbles: true }))
+    expect(dialog).toBeInTheDocument()
+
+    fireEvent(dialog, new Event('cancel', { cancelable: true }))
+    expect(dialog).not.toBeInTheDocument()
   })
 
   it('refuses a file that is not a backup', async () => {
