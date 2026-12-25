@@ -3,6 +3,7 @@ export const CATEGORY_LIMITS = { label: 40, icon: 16 } as const
 
 /** Texts of the settings. */
 export const SETTINGS_TEXTS = {
+  familyNote: 'Esta é a conta da família. Apagar ou restaurar aqui muda os dados de todos.',
   title: 'Ajustes',
   categories: 'Categorias',
   addCategory: 'Nova categoria',
@@ -17,10 +18,11 @@ export const SETTINGS_TEXTS = {
   data: 'Dados',
   backup: 'Fazer backup',
   backupName: 'fintrack-backup.json',
-  backupNote: 'Guarda em um arquivo todos os lançamentos, o histórico, as metas e os envelopes.',
+  backupNote:
+    'Guarda em um arquivo tudo: lançamentos, comprovantes, contas, histórico, metas e envelopes.',
   restore: 'Restaurar backup',
   restoreNote:
-    'Troca TODOS os dados atuais pelos do arquivo: lançamentos, histórico, metas e envelopes. Não dá para desfazer. Aceita também os backups das versões antigas.',
+    'Troca TODOS os dados atuais pelos do arquivo: lançamentos, comprovantes, contas, histórico, metas e envelopes. O que o arquivo não tem é apagado. Não dá para desfazer. Aceita também os backups das versões antigas.',
   restoreConfirm: 'Trocar tudo',
   restored: (skipped: number) =>
     skipped === 0

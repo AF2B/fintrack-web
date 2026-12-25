@@ -4,6 +4,7 @@ import { PATHS, type Path } from './paths'
 export const LAYOUT_TEXTS = {
   navigation: 'Páginas',
   signOut: 'Sair',
+  family: 'Conta da família',
 } as const
 
 /** Name of a tab of the browser, with what tells the tabs apart first. */

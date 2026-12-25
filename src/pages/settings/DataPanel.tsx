@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react'
 import { FILE_KINDS } from '../../constants/files'
 import { SETTINGS_TEXTS } from '../../constants/settings'
 import { BACKUP_PATH, useRestoreBackup } from '../../hooks/useBackup'
+import { useSession } from '../../hooks/useSession'
 import { useClearTransactions } from '../../hooks/useTransactions'
 import { Button } from '../shared/Button'
 import { ConfirmButton } from '../shared/ConfirmButton'
@@ -14,8 +15,11 @@ import styles from './DataPanel.module.css'
 /** What a person does with the data as a whole. */
 export function DataPanel() {
   const clear = useClearTransactions()
+  const session = useSession()
+  const isShared = session.status === 'success' && session.data.shared
   return (
     <Panel title={SETTINGS_TEXTS.data}>
+      {isShared && <p>{SETTINGS_TEXTS.familyNote}</p>}
       <Line note={SETTINGS_TEXTS.backupNote}>
         <DownloadButton
           label={SETTINGS_TEXTS.backup}

@@ -42,6 +42,7 @@ function Person() {
   return (
     <div className={styles.person}>
       <span>{session.data.email}</span>
+      {session.data.shared && <span>{LAYOUT_TEXTS.family}</span>}
       <a href={SIGN_OUT_ADDRESS}>{LAYOUT_TEXTS.signOut}</a>
     </div>
   )
