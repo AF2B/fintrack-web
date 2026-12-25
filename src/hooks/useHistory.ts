@@ -11,12 +11,13 @@ import {
   monthFilePath,
   type MonthHistory,
   reopenMonth,
+  type YearHistory,
 } from '../lib/api/history'
 import { useChange } from './useChange'
 import { type Remote, useRemote } from './useRemote'
 
 export { HISTORY_FILE_PATH, monthFilePath }
-export type { Archive, ArchiveOrigin, History, MonthHistory }
+export type { Archive, ArchiveOrigin, History, MonthHistory, YearHistory }
 
 /** Loads everything that was archived. */
 export function useHistory(): Remote<History> {
