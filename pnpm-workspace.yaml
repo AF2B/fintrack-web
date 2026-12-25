@@ -1,0 +1,3 @@
+# Install scripts run code from the package: allow one only when it is needed.
+allowBuilds:
+  esbuild: false # the binary comes from an optional dependency

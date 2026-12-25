@@ -1,0 +1,60 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "oxc"],
+  "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css", "@testing-library/**"] }],
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["tailwindcss", "tailwindcss/*", "@emotion/*", "styled-components"],
+            "message": "Style with plain CSS or CSS Modules."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/pages/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["**/lib/api/**"], "message": "A page reads data through a hook." },
+              {
+                "group": ["tailwindcss", "tailwindcss/*", "@emotion/*", "styled-components"],
+                "message": "Style with plain CSS or CSS Modules."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/lib/api/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/hooks/**", "**/pages/**", "**/router/**"],
+                "message": "The API layer knows no hook, page or route."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "ignorePatterns": ["dist", "storybook-static"]
+}

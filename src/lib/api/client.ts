@@ -1,0 +1,117 @@
+import { isRecord } from './decode'
+
+const BASE_PATH = '/api'
+const JSON_TYPE = 'application/json'
+const REQUEST_ID_HEADER = 'X-Request-ID'
+const NO_CONTENT = 204
+
+/** What the server says about a request it refused, in the RFC 9457 format. */
+type Problem = {
+  /** Stable code of the error, such as `month_closed`. */
+  readonly code: string | undefined
+  /** Names of the invalid fields. */
+  readonly fields: readonly string[]
+}
+
+/** Error answered by the server. */
+export class ApiError extends Error {
+  override readonly name = 'ApiError'
+  readonly status: number
+  /** Identifier that finds the request in the server logs. */
+  readonly requestId: string | undefined
+  readonly code: string | undefined
+  readonly fields: readonly string[]
+
+  constructor(status: number, requestId: string | undefined, problem: Problem) {
+    super(`the server answered ${status}`)
+    this.status = status
+    this.requestId = requestId
+    this.code = problem.code
+    this.fields = problem.fields
+  }
+}
+
+/** Answer that does not have the agreed format. */
+export class InvalidResponseError extends Error {
+  override readonly name = 'InvalidResponseError'
+}
+
+/**
+ * Reads a JSON resource.
+ *
+ * @param path - address after `/api`, such as `/categories`
+ * @param signal - cancels the request
+ * @returns the body, still not validated: the caller turns it into a type
+ * @throws {@link ApiError} when the status is not a success
+ * @throws {@link InvalidResponseError} when the body is not JSON
+ */
+export async function getJson(path: string, signal: AbortSignal): Promise<unknown> {
+  return readJson(path, await request(path, { signal }))
+}
+
+/**
+ * Sends a change.
+ *
+ * @param method - what to do with the resource
+ * @param path - address after `/api`
+ * @param body - value to send as JSON; a `FormData` or a file goes as it is
+ * @returns the answer, or `undefined` when the server has nothing to say
+ * @throws {@link ApiError} when the status is not a success
+ */
+export async function sendJson(
+  method: 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  body?: unknown,
+): Promise<unknown> {
+  const response = await request(path, { method, ...encode(body) })
+  return response.status === NO_CONTENT || isEmpty(response) ? undefined : readJson(path, response)
+}
+
+function encode(body: unknown): RequestInit {
+  if (body === undefined) {
+    return {}
+  }
+  if (body instanceof FormData || body instanceof Blob) {
+    return { body }
+  }
+  return { body: JSON.stringify(body), headers: { 'Content-Type': JSON_TYPE } }
+}
+
+async function request(path: string, init: RequestInit): Promise<Response> {
+  const response = await fetch(`${BASE_PATH}${path}`, init)
+  if (!response.ok) {
+    throw new ApiError(
+      response.status,
+      response.headers.get(REQUEST_ID_HEADER) ?? undefined,
+      await readProblem(response),
+    )
+  }
+  return response
+}
+
+function isEmpty(response: Response): boolean {
+  return response.headers.get('Content-Type')?.includes(JSON_TYPE) !== true
+}
+
+async function readJson(path: string, response: Response): Promise<unknown> {
+  try {
+    return await response.json()
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      throw new InvalidResponseError(`${path}: the body is not JSON`, { cause: error })
+    }
+    throw error
+  }
+}
+
+/** Reads why a request was refused. A proxy may answer without a reason. */
+async function readProblem(response: Response): Promise<Problem> {
+  const body: unknown = await response.json().catch(() => undefined)
+  if (!isRecord(body)) {
+    return { code: undefined, fields: [] }
+  }
+  return {
+    code: typeof body['code'] === 'string' ? body['code'] : undefined,
+    fields: Array.isArray(body['fields']) ? body['fields'].map(String) : [],
+  }
+}

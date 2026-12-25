@@ -1,0 +1,17 @@
+/** Texts of what comes from the server, on any page. */
+export const REMOTE_TEXTS = {
+  loading: 'Carregando…',
+  retry: 'Tentar de novo',
+  requestId: 'Código do atendimento:',
+  unknownError: 'Não foi possível falar com o servidor. Tente de novo.',
+} as const
+
+/** What each error code of the services means to a person. */
+export const ERROR_TEXTS: Readonly<Record<string, string>> = {
+  unauthenticated: 'Sua sessão terminou. Recarregue a página para entrar de novo.',
+  cross_origin: 'O pedido veio de outro site e foi recusado.',
+  not_found: 'O item não existe mais. Recarregue a página.',
+  too_large: 'O arquivo é grande demais.',
+  service_unavailable: 'Um dos serviços não respondeu. Tente de novo em instantes.',
+  unavailable: 'O serviço está ocupado. Tente de novo em instantes.',
+}

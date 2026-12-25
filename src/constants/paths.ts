@@ -1,0 +1,7 @@
+/** Every address of the site. */
+export const PATHS = {
+  home: '/',
+} as const
+
+/** Address of a page. */
+export type Path = (typeof PATHS)[keyof typeof PATHS]
