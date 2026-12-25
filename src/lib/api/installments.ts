@@ -54,9 +54,17 @@ export async function settlePlan(id: string): Promise<void> {
   await sendJson('POST', `/installment-plans/${id}/settle`)
 }
 
-/** Pays today the next installment of a plan. */
-export async function anticipatePlan(id: string): Promise<void> {
-  await sendJson('POST', `/installment-plans/${id}/anticipate`)
+/**
+ * Pays today the next installment of a plan.
+ *
+ * @param plan - plan as it is on the screen: the server refuses when it has another
+ * number of installments left, so trying again never pays a second one
+ */
+export async function anticipatePlan(plan: Pick<Plan, 'id' | 'remainingCount'>): Promise<void> {
+  await sendJson(
+    'POST',
+    `/installment-plans/${plan.id}/anticipate?remaining=${plan.remainingCount}`,
+  )
 }
 
 /** Deletes a plan, with its installments. */

@@ -23,6 +23,7 @@ export const ERROR_TEXTS: Readonly<Record<string, string>> = {
   already_sent:
     'O envio anterior já tinha sido gravado, com outros dados. Feche e confira antes de enviar de novo.',
   goal_changed: 'O valor guardado mudou depois que você abriu a meta. Feche e abra de novo.',
+  plan_changed: 'O parcelamento mudou depois que você abriu esta tela. Feche e confira.',
   nothing_ahead: 'Não há parcela futura neste parcelamento.',
   unreadable_backup: 'O arquivo não é um backup do FinTrack.',
   too_large: 'O arquivo é grande demais.',

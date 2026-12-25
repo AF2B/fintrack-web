@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -55,7 +55,7 @@ describe('installments', () => {
   })
 
   it.each([
-    { action: COMMITMENT_TEXTS.anticipate, method: 'POST', path: '/anticipate' },
+    { action: COMMITMENT_TEXTS.anticipate, method: 'POST', path: '/anticipate?remaining=2' },
     { action: COMMITMENT_TEXTS.settle, method: 'POST', path: '/settle' },
     { action: FORM_TEXTS.delete, method: 'DELETE', path: '' },
   ])('asks before: $action', async ({ action, method, path }) => {
@@ -69,6 +69,33 @@ describe('installments', () => {
     await userEvent.click(dialog.getByRole('button', { name: action }))
 
     expect(sent).toContainEqual({ method, path: address, body: undefined })
+  })
+
+  it('anticipates again only what was on the screen', async () => {
+    let plans: object = PLANS
+    const sent = stubServer({
+      ...COMMITMENTS,
+      'GET /installment-plans': () => plans,
+      'POST /installment-plans/course/anticipate?remaining=2': () => {
+        // It was recorded, but the answer got lost.
+        plans = { ...PLANS, plans: [{ ...PLANS.plans[0], paid_count: 2, remaining_count: 1 }] }
+        return problem(502, 'service_unavailable')
+      },
+    })
+    renderApp(PATHS.commitments)
+    const name = `${COMMITMENT_TEXTS.anticipate} Curso`
+    await userEvent.click(await screen.findByRole('button', { name }))
+    const dialog = within(screen.getByRole('dialog'))
+    const confirm = dialog.getByRole('button', { name: COMMITMENT_TEXTS.anticipate })
+
+    await userEvent.click(confirm)
+    expect(await screen.findByText('2 de 3 pagas')).toBeInTheDocument()
+    await userEvent.click(confirm)
+
+    await waitFor(() => {
+      const paths = sent.filter(({ method }) => method === 'POST').map(({ path }) => path)
+      expect(paths).toEqual(Array(2).fill('/installment-plans/course/anticipate?remaining=2'))
+    })
   })
 
   it('says when there is nothing ahead', async () => {
