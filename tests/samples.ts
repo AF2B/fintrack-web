@@ -83,9 +83,23 @@ export const PLANS = {
   soon_months: 3,
 }
 
+export const RECURRING = [
+  {
+    id: 'internet',
+    description: 'Internet',
+    category: 'moradia',
+    direction: 'saida',
+    amount_cents: 12_000,
+    note: '',
+    day: 5,
+    last_month: null,
+  },
+]
+
 /** What the page of commitments asks for. */
 export const COMMITMENTS = {
   'GET /months': HOME['GET /months'],
   'GET /categories': CATEGORIES,
   'GET /installment-plans': PLANS,
+  'GET /recurring': RECURRING,
 }

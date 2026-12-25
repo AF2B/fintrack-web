@@ -1,6 +1,9 @@
 /** How many times a purchase can be split. */
 export const INSTALLMENT_LIMITS = { min: 2, max: 120 } as const
 
+/** Days that a recurring entry can have. */
+export const DAY_LIMITS = { min: 1, max: 31 } as const
+
 /** Texts of what is already promised for the next months. */
 export const COMMITMENT_TEXTS = {
   title: 'Compromissos',
@@ -26,4 +29,20 @@ export const COMMITMENT_TEXTS = {
   deletePlanTitle: 'Excluir parcelamento',
   deletePlanQuestion: (description: string) =>
     `Excluir “${description}” e as suas parcelas? Não dá para desfazer.`,
+  recurring: 'Recorrentes',
+  addRecurring: 'Novo recorrente',
+  editRecurring: 'Editar recorrente',
+  noRecurring: 'Nenhum lançamento recorrente.',
+  day: (day: number) => `Dia ${day}`,
+  lastMonth: 'Último mês',
+  never: 'Nunca',
+  apply: 'Lançar',
+  applyAll: 'Lançar todos no mês',
+  applied: (count: number) =>
+    count === 0
+      ? 'O mês já tinha todos os recorrentes.'
+      : `${count} ${count === 1 ? 'lançamento criado' : 'lançamentos criados'}.`,
+  deleteRecurringTitle: 'Excluir recorrente',
+  deleteRecurringQuestion: (description: string) =>
+    `Excluir “${description}”? Os lançamentos já criados continuam.`,
 } as const
