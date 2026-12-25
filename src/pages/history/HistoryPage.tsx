@@ -10,6 +10,7 @@ import {
   useHistory,
   useImportArchives,
 } from '../../hooks/useHistory'
+import { HISTORY_REPORT_PATH } from '../../hooks/useReports'
 import { formatCents } from '../../lib/format'
 import { Bars } from '../shared/Bars'
 import { Button } from '../shared/Button'
@@ -57,6 +58,11 @@ function Files() {
         label={FILE_TEXTS.exportSheet}
         path={HISTORY_FILE_PATH}
         name={HISTORY_TEXTS.fileName}
+      />
+      <DownloadButton
+        label={FILE_TEXTS.report}
+        path={HISTORY_REPORT_PATH}
+        name={HISTORY_TEXTS.reportName}
       />
       {isImporting && (
         <UploadDialog

@@ -24,6 +24,8 @@ export const HISTORY_TEXTS = {
   importNote:
     'Os lançamentos entram no histórico, sem mudar os meses em aberto. Se um arquivo tiver problema, nenhum é gravado.',
   fileName: 'historico.xlsx',
+  reportName: 'fintrack-historico.pdf',
+  monthReportName: (month: string) => `fintrack-${month}.pdf`,
   monthFileName: (month: string) => `${month}.xlsx`,
   deleteTitle: 'Remover arquivo',
   deleteQuestion: (name: string) =>

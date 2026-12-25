@@ -6,6 +6,7 @@ import { FILE_TEXTS } from '../src/constants/files'
 import { FIELD_LABELS, FIELD_PROBLEMS, FORM_TEXTS } from '../src/constants/fields'
 import { GOAL_STATUS_LABELS, GOAL_TEXTS } from '../src/constants/goals'
 import { PATHS } from '../src/constants/paths'
+import { watchSavedFiles } from './files'
 import { renderApp } from './renderApp'
 import { BUDGETS, GOALS, HOME, TRIP } from './samples'
 import { problem, stubServer } from './server'
@@ -132,13 +133,7 @@ describe('file', () => {
   it('is saved with its name, or says why not', async () => {
     let answer = new Response('sheet')
     stubServer({ ...PAGE, 'GET /goals/file': () => answer })
-    vi.stubGlobal('URL', { createObjectURL: () => 'blob:file', revokeObjectURL: () => undefined })
-    const names: string[] = []
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function click(
-      this: HTMLAnchorElement,
-    ) {
-      names.push(this.download)
-    })
+    const names = watchSavedFiles()
     renderApp(PATHS.goals)
 
     const button = await screen.findByRole('button', { name: FILE_TEXTS.exportSheet })

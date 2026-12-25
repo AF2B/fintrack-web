@@ -1,6 +1,7 @@
 import { FILE_TEXTS } from '../../constants/files'
 import { HISTORY_TEXTS } from '../../constants/history'
 import { monthFilePath, useCloseMonth, useReopenMonth } from '../../hooks/useHistory'
+import { monthReportPath } from '../../hooks/useReports'
 import type { Sheet } from '../../hooks/useTransactions'
 import { formatMonth } from '../../lib/format'
 import { ConfirmButton } from '../shared/ConfirmButton'
@@ -40,6 +41,11 @@ export function MonthActions({ sheet }: { readonly sheet: Sheet }) {
         label={FILE_TEXTS.exportSheet}
         path={monthFilePath(sheet.month)}
         name={HISTORY_TEXTS.monthFileName(sheet.month)}
+      />
+      <DownloadButton
+        label={FILE_TEXTS.report}
+        path={monthReportPath(sheet.month)}
+        name={HISTORY_TEXTS.monthReportName(sheet.month)}
       />
     </div>
   )
