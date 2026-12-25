@@ -1,5 +1,5 @@
 import { getJson, sendJson } from './client'
-import { list, record, text, whole } from './decode'
+import { list, record, text, whole, optional } from './decode'
 import { type Entry, entryBody } from './transactions'
 
 /** Purchase split over months, with something still to pay. */
@@ -14,6 +14,8 @@ export type Plan = {
   readonly remainingCents: number
   readonly nextMonth: string
   readonly nextAmountCents: number
+  /** Account of the next installment. An empty text is no account. */
+  readonly account: string
 }
 
 /** Every open plan, and what they add up to. */
@@ -85,5 +87,6 @@ function parsePlan(value: unknown): Plan {
     remainingCents: whole(source, 'remaining_cents'),
     nextMonth: text(source, 'next_month'),
     nextAmountCents: whole(source, 'next_amount_cents'),
+    account: optional(source, 'account', text) ?? '',
   }
 }

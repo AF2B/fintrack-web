@@ -4,6 +4,7 @@ import { FIELD_LABELS, FORM_TEXTS } from '../../constants/fields'
 import type { Category } from '../../hooks/useCategories'
 import { type Recurring, useDeleteRecurring } from '../../hooks/useRecurring'
 import { formatCents, formatMonth } from '../../lib/format'
+import { AccountDetail } from '../shared/AccountDetail'
 import { Button } from '../shared/Button'
 import { categoryLabel } from '../shared/categoryLabel'
 import { ConfirmButton } from '../shared/ConfirmButton'
@@ -48,7 +49,10 @@ export function RecurringTable({
                 {item.description}
                 {item.note !== '' && <span className={table.detail}>{item.note}</span>}
               </td>
-              <td>{categoryLabel(categories, item.category)}</td>
+              <td>
+                {categoryLabel(categories, item.category)}
+                <AccountDetail id={item.account} />
+              </td>
               <td className={table.muted}>{COMMITMENT_TEXTS.day(item.day)}</td>
               <td className={table.muted}>
                 {item.lastMonth === undefined
