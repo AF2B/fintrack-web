@@ -11,6 +11,7 @@ export const FILE_TEXTS = {
 
 /** Files that the services read. */
 export const FILE_KINDS = {
-  sheet: '.xlsx,.xlsm,.xls,.csv,.tsv,.txt',
+  sheet: '.xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt',
+  statement: '.ofx,.xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt',
   backup: '.json,.edn',
 } as const
