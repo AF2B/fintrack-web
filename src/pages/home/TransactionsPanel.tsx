@@ -46,9 +46,6 @@ export function TransactionsPanel({
 
   return (
     <Panel title={ENTRY_TEXTS.title}>
-      {deleted !== undefined && (
-        <UndoNote key={deleted.id} deleted={deleted} onDone={() => setDeleted(undefined)} />
-      )}
       <FilterBar filter={filter} categories={categories} onChange={setFilter} />
       <Loaded remote={sheet}>
         {(data) =>
@@ -68,6 +65,9 @@ export function TransactionsPanel({
           )
         }
       </Loaded>
+      {deleted !== undefined && (
+        <UndoNote key={deleted.id} deleted={deleted} onDone={() => setDeleted(undefined)} />
+      )}
       {edited !== undefined && (
         <EntryDialog
           month={month}

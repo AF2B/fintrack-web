@@ -6,6 +6,7 @@
   background: hsl(var(--popover));
   color: hsl(var(--popover-foreground));
   font-size: 1rem;
+  text-align: left; /* a dialog may open from a cell that aligns to the right */
 }
 
 .normal {

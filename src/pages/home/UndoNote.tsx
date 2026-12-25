@@ -14,14 +14,14 @@ export function UndoNote({
 }) {
   const restore = useRestoreTransaction()
   return (
-    <>
-      <div className={styles.note}>
+    <div className={styles.note}>
+      <div className={styles.row}>
         <output>{ENTRY_TEXTS.deleted(deleted.description)}</output>
         <Button disabled={restore.isRunning} onClick={() => restore.run(deleted.id, onDone)}>
           {ENTRY_TEXTS.undo}
         </Button>
       </div>
       {restore.failure !== undefined && <FailureNote failure={restore.failure} />}
-    </>
+    </div>
   )
 }
