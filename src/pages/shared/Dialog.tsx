@@ -32,6 +32,10 @@ export function Dialog({
       aria-labelledby={titleId}
       className={styles.dialog}
       onCancel={(event) => {
+        // A file field sends the same event when nothing is chosen.
+        if (event.target !== event.currentTarget) {
+          return
+        }
         event.preventDefault()
         onClose()
       }}
