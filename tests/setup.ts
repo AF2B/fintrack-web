@@ -5,4 +5,12 @@ import { afterEach } from 'vitest'
 // jsdom has no scrolling, and the router scrolls to the top on navigation.
 window.scrollTo = () => undefined
 
+// jsdom knows the dialog element, but not how to open it.
+HTMLDialogElement.prototype.showModal = function showModal() {
+  this.open = true
+}
+HTMLDialogElement.prototype.close = function close() {
+  this.open = false
+}
+
 afterEach(cleanup)

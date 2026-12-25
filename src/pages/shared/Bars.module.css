@@ -1,0 +1,36 @@
+.bars {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+}
+
+.value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  grid-column: 1 / -1;
+  height: 0.5rem;
+  background: hsl(var(--muted));
+}
+
+.bar,
+.over {
+  display: block;
+  height: 100%;
+  background: hsl(var(--accent));
+}
+
+.over {
+  background: hsl(var(--destructive));
+}
