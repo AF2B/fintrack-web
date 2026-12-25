@@ -40,6 +40,7 @@ export const SHEET = {
     spending_rate_bp: 3000,
   },
   spending: [{ category: 'moradia', total_cents: 150_000, share_bp: 10_000 }],
+  tags: [{ tag: 'férias', count: 1, income_cents: 0, expense_cents: 150_000 }],
   balance: [
     { date: '2026-04-05', balance_cents: 500_000 },
     { date: '2026-04-06', balance_cents: 350_000 },
@@ -53,6 +54,7 @@ export const EMPTY_SHEET = {
   count: 0,
   summary: { income_cents: 0, expense_cents: 0, balance_cents: 0, spending_rate_bp: 0 },
   spending: [],
+  tags: [],
   balance: [],
 }
 

@@ -13,6 +13,7 @@ import {
   type Sheet,
   type Spent,
   type Summary,
+  type TagTotal,
   type Transaction,
   updateTransaction,
 } from '../lib/api/transactions'
@@ -20,13 +21,20 @@ import { useChange } from './useChange'
 import { type Remote, useRemote } from './useRemote'
 
 export { DIRECTIONS }
-export type { Direction, Entry, Filter, Movement, Sheet, Spent, Summary, Transaction }
+export type { Direction, Entry, Filter, Movement, Sheet, Spent, Summary, TagTotal, Transaction }
 
 /** First date that the server accepts. */
 const FIRST_DATE = '1900-01-01'
 
 /** Filter that lists every entry. */
-export const NO_FILTER: Filter = { search: '', category: '', direction: '', from: '', to: '' }
+export const NO_FILTER: Filter = {
+  search: '',
+  tag: '',
+  category: '',
+  direction: '',
+  from: '',
+  to: '',
+}
 
 /** Loads a month. */
 export function useSheet(month: string): Remote<Sheet> {

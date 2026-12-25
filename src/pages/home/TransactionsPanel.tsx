@@ -16,6 +16,7 @@ import table from '../shared/Table.module.css'
 import { EntryDialog } from './EntryDialog'
 import { FilterBar } from './FilterBar'
 import { type CategoryChange, SelectionBar } from './SelectionBar'
+import { TagBar } from './TagBar'
 import { TransactionTable } from './TransactionTable'
 import { UndoNote } from './UndoNote'
 
@@ -62,6 +63,13 @@ export function TransactionsPanel({
   return (
     <Panel title={ENTRY_TEXTS.title}>
       <FilterBar filter={filter} categories={categories} onChange={setFilter} />
+      {sheet.status === 'success' && (
+        <TagBar
+          tags={sheet.data.tags}
+          chosen={filter.tag}
+          onChoose={(tag) => setFilter({ ...filter, tag })}
+        />
+      )}
       <Loaded remote={sheet}>
         {(data) =>
           data.transactions.length === 0 ? (
