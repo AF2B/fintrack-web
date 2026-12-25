@@ -32,6 +32,21 @@ describe('history', () => {
     expect(screen.getByRole('img', { name: HISTORY_TEXTS.accumulated })).toBeVisible()
   })
 
+  it('compares the years once there are two', async () => {
+    let history: object = HISTORY
+    stubServer({ ...PAGE, 'GET /archives': () => history })
+    const { unmount } = renderApp(PATHS.history)
+    await screen.findByRole('region', { name: HISTORY_TEXTS.months })
+    expect(screen.queryByRole('region', { name: HISTORY_TEXTS.years })).not.toBeInTheDocument()
+    unmount()
+
+    const [year] = HISTORY.years
+    history = { ...HISTORY, years: [{ ...year, year: 2025, month_count: 12 }, year] }
+    renderApp(PATHS.history)
+    const years = within(await screen.findByRole('region', { name: HISTORY_TEXTS.years }))
+    expect(years.getByRole('row', { name: /^2025 12/ })).toHaveTextContent(/R\$\s750,00$/)
+  })
+
   it('removes an imported file, and never a closed month', async () => {
     const sent = stubServer({ ...PAGE, 'DELETE /archives/file': noContent })
     renderApp(PATHS.history)

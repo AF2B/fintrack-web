@@ -29,10 +29,21 @@ export type MonthHistory = {
   readonly accumulatedCents: number
 }
 
+/** Year of the comparison. */
+export type YearHistory = {
+  readonly year: number
+  /** Months of the year that are in the history. */
+  readonly monthCount: number
+  readonly summary: Summary
+  readonly monthlyIncomeCents: number
+  readonly monthlyExpenseCents: number
+}
+
 /** Everything that a person archived. */
 export type History = {
   readonly archives: readonly Archive[]
   readonly months: readonly MonthHistory[]
+  readonly years: readonly YearHistory[]
   readonly summary: Summary
   readonly spending: readonly Spent[]
   readonly count: number
@@ -50,6 +61,7 @@ export async function fetchHistory(signal: AbortSignal): Promise<History> {
   return {
     archives: list(source['archives'], 'archives', parseArchive),
     months: list(source['months'], 'months', parseMonth),
+    years: list(source['years'], 'years', parseYear),
     summary: parseSummary(source['summary']),
     spending: parseSpending(source['spending']),
     count: whole(source, 'count'),
@@ -101,5 +113,16 @@ function parseMonth(value: unknown): MonthHistory {
     summary: parseSummary(source['summary']),
     spending: parseSpending(source['spending']),
     accumulatedCents: whole(source, 'accumulated_cents'),
+  }
+}
+
+function parseYear(value: unknown): YearHistory {
+  const source = record(value, 'year')
+  return {
+    year: whole(source, 'year'),
+    monthCount: whole(source, 'month_count'),
+    summary: parseSummary(source['summary']),
+    monthlyIncomeCents: whole(source, 'monthly_income_cents'),
+    monthlyExpenseCents: whole(source, 'monthly_expense_cents'),
   }
 }

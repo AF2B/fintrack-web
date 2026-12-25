@@ -25,6 +25,7 @@ import { UploadDialog } from '../shared/UploadDialog'
 import { ArchivesPanel } from './ArchivesPanel'
 import { MonthsPanel } from './MonthsPanel'
 import { SpendingByMonthPanel } from './SpendingByMonthPanel'
+import { YearsPanel } from './YearsPanel'
 
 /** Closed months and imported files, side by side. */
 export function HistoryPage() {
@@ -101,6 +102,7 @@ function Comparison({
         ]}
       />
       <MonthsPanel months={history.months} />
+      {history.years.length > 1 && <YearsPanel years={history.years} />}
       {history.spending.length > 0 && (
         <>
           <Panel title={HISTORY_TEXTS.spending}>

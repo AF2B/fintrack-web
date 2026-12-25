@@ -215,6 +215,15 @@ export const HISTORY = {
       accumulated_cents: 200_000,
     },
   ],
+  years: [
+    {
+      year: 2026,
+      month_count: 2,
+      summary: SHEET.summary,
+      monthly_income_cents: 250_000,
+      monthly_expense_cents: 75_000,
+    },
+  ],
   summary: SHEET.summary,
   spending: [
     { category: 'lazer', total_cents: 150_000, share_bp: 5000 },
