@@ -1,9 +1,7 @@
 import { getJson, sendJson } from './client'
 import { list, oneOf, optional, record, text, whole } from './decode'
+import { filesForm } from './files'
 import { parseSpending, parseSummary, type Spent, type Summary } from './transactions'
-
-/** Name of the field that carries the files. */
-const FILES_FIELD = 'files'
 
 const ORIGINS = ['fechamento', 'importacao'] as const
 
@@ -60,11 +58,7 @@ export async function fetchHistory(signal: AbortSignal): Promise<History> {
 
 /** Archives files: all of them, or none. */
 export async function importArchives(files: readonly File[]): Promise<void> {
-  const form = new FormData()
-  for (const file of files) {
-    form.append(FILES_FIELD, file)
-  }
-  await sendJson('POST', '/archives', form)
+  await sendJson('POST', '/archives', filesForm(files))
 }
 
 /** Deletes an imported file, with its entries. */

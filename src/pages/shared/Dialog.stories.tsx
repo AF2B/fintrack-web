@@ -12,3 +12,5 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Open: Story = {}
+
+export const Wide: Story = { args: { size: 'wide' } }

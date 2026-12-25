@@ -1,0 +1,64 @@
+import { BATCH_TEXTS } from '../../constants/batch'
+import { DIRECTION_SIGNS } from '../../constants/entries'
+import type { Category } from '../../hooks/useCategories'
+import { formatCents, formatDate } from '../../lib/format'
+import { categoryLabel, selectableCategories } from '../shared/categoryLabel'
+import table from '../shared/Table.module.css'
+import type { Line } from './ReviewDialog'
+import styles from './ReviewDialog.module.css'
+
+/** Entry of a file: whether to record it, and in which category. */
+export function ReviewRow({
+  line: { entry, isChosen },
+  categories,
+  onChoose,
+  onCategory,
+}: {
+  readonly line: Line
+  readonly categories: readonly Category[]
+  readonly onChoose: (isChosen: boolean) => void
+  readonly onCategory: (category: string) => void
+}) {
+  const date = formatDate(entry.date)
+  return (
+    <tr className={isChosen ? undefined : styles.left}>
+      <td>
+        <input
+          type="checkbox"
+          className={styles.check}
+          aria-label={BATCH_TEXTS.choose(entry.description, date)}
+          checked={isChosen}
+          disabled={entry.closed}
+          onChange={(event) => onChoose(event.target.checked)}
+        />
+      </td>
+      <td className={table.date}>{date}</td>
+      <td>
+        {entry.description}
+        {entry.closed && <span className={table.detail}>{BATCH_TEXTS.closedMonth}</span>}
+        {entry.repeats !== undefined && (
+          <span className={table.detail}>{BATCH_TEXTS.repeats(entry.repeats)}</span>
+        )}
+        {entry.note !== '' && <span className={table.detail}>{entry.note}</span>}
+      </td>
+      <td>
+        <select
+          className={styles.category}
+          aria-label={BATCH_TEXTS.categoryOf(entry.description, date)}
+          value={entry.category}
+          disabled={entry.closed}
+          onChange={(event) => onCategory(event.target.value)}
+        >
+          {selectableCategories(categories, entry.category).map(({ id }) => (
+            <option key={id} value={id}>
+              {categoryLabel(categories, id)}
+            </option>
+          ))}
+        </select>
+      </td>
+      <td className={table.number}>
+        {DIRECTION_SIGNS[entry.direction]} {formatCents(entry.amountCents)}
+      </td>
+    </tr>
+  )
+}

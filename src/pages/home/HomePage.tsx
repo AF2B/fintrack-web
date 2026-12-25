@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { BATCH_TEXTS } from '../../constants/batch'
 import { ENTRY_TEXTS } from '../../constants/entries'
 import { HOME_TEXTS } from '../../constants/home'
 import { type Category, useCategories } from '../../hooks/useCategories'
@@ -11,6 +12,7 @@ import { MonthPicker } from '../shared/MonthPicker'
 import { PageTitle } from '../shared/PageTitle'
 import { EntryDialog } from './EntryDialog'
 import styles from './HomePage.module.css'
+import { ImportEntries } from './ImportEntries'
 import { MonthActions } from './MonthActions'
 import { MonthSummary } from './MonthSummary'
 import { PressurePanel } from './PressurePanel'
@@ -25,6 +27,7 @@ export function HomePage() {
 
 function MonthPage({ selection }: { readonly selection: MonthSelection }) {
   const [isAdding, setIsAdding] = useState(false)
+  const [isImporting, setIsImporting] = useState(false)
   const categories = useCategories()
   const sheet = useSheet(selection.month)
   return (
@@ -33,6 +36,7 @@ function MonthPage({ selection }: { readonly selection: MonthSelection }) {
         actions={
           <>
             <MonthPicker selection={selection} />
+            <Button onClick={() => setIsImporting(true)}>{BATCH_TEXTS.import}</Button>
             <Button kind="primary" onClick={() => setIsAdding(true)}>
               {ENTRY_TEXTS.add}
             </Button>
@@ -51,6 +55,9 @@ function MonthPage({ selection }: { readonly selection: MonthSelection }) {
                 categories={list}
                 onClose={() => setIsAdding(false)}
               />
+            )}
+            {isImporting && (
+              <ImportEntries categories={list} onClose={() => setIsImporting(false)} />
             )}
           </>
         )}
