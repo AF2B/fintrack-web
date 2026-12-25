@@ -7,7 +7,7 @@ import { FIELD_LABELS, FORM_TEXTS } from '../src/constants/fields'
 import { PATHS } from '../src/constants/paths'
 import { ERROR_TEXTS } from '../src/constants/remote'
 import { renderApp } from './renderApp'
-import { COMMITMENTS, PLANS } from './samples'
+import { COMMITMENTS, PLANS, RECURRING } from './samples'
 import { problem, stubServer } from './server'
 
 const NO_CONTENT = new Response(null, { status: 204 })
@@ -77,5 +77,93 @@ describe('installments', () => {
     const dialog = within(screen.getByRole('dialog'))
     await userEvent.click(dialog.getByRole('button', { name: COMMITMENT_TEXTS.settle }))
     expect(await dialog.findByRole('alert')).toHaveTextContent(ERROR_TEXTS['nothing_ahead'] ?? '')
+  })
+})
+
+describe('recurring', () => {
+  it('creates the entries of the month, and says when there was nothing to create', async () => {
+    let created = 1
+    const sent = stubServer({
+      ...COMMITMENTS,
+      'POST /recurring/internet/apply?month=2026-04': () => ({ created }),
+      'POST /recurring/apply?month=2026-04': () => ({ created }),
+    })
+    renderApp(PATHS.commitments)
+
+    const row = await screen.findByRole('row', { name: /Internet/ })
+    expect(row).toHaveTextContent('Dia 5')
+    expect(row).toHaveTextContent(COMMITMENT_TEXTS.never)
+    await userEvent.click(screen.getByRole('button', { name: 'Lançar Internet' }))
+    expect(await screen.findByText(COMMITMENT_TEXTS.applied(1))).toBeVisible()
+
+    created = 0
+    await userEvent.click(screen.getByRole('button', { name: COMMITMENT_TEXTS.applyAll }))
+    expect(await screen.findByText(COMMITMENT_TEXTS.applied(0))).toBeVisible()
+    expect(sent.filter(({ method }) => method === 'POST')).toHaveLength(2)
+  })
+
+  it('explains why a closed month takes nothing', async () => {
+    stubServer({
+      ...COMMITMENTS,
+      'POST /recurring/apply?month=2026-04': problem(409, 'month_closed'),
+    })
+    renderApp(PATHS.commitments)
+
+    await userEvent.click(await screen.findByRole('button', { name: COMMITMENT_TEXTS.applyAll }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(ERROR_TEXTS['month_closed'] ?? '')
+  })
+
+  it.each([
+    { button: COMMITMENT_TEXTS.addRecurring, method: 'POST', path: '/recurring', prior: '' },
+    {
+      button: 'Editar Internet',
+      method: 'PUT',
+      path: '/recurring/internet',
+      prior: 'Internet',
+    },
+  ])('is saved: $button', async ({ button, method, path, prior }) => {
+    const sent = stubServer({ ...COMMITMENTS, [`${method} ${path}`]: RECURRING[0] })
+    renderApp(PATHS.commitments)
+
+    await userEvent.click(await screen.findByRole('button', { name: button }))
+    const dialog = within(screen.getByRole('dialog'))
+    const description = dialog.getByLabelText(FIELD_LABELS.description)
+    expect(description).toHaveValue(prior)
+    await userEvent.clear(description)
+    await userEvent.type(description, 'Fibra')
+    const amount = dialog.getByLabelText(FIELD_LABELS.amount_cents)
+    await userEvent.clear(amount)
+    await userEvent.type(amount, '99,90')
+    const day = dialog.getByLabelText(FIELD_LABELS.day)
+    await userEvent.clear(day)
+    await userEvent.type(day, '31')
+    await userEvent.click(dialog.getByRole('button', { name: FORM_TEXTS.save }))
+
+    expect(sent.find((request) => request.method === method)).toEqual({
+      method,
+      path,
+      body: {
+        description: 'Fibra',
+        category: 'moradia',
+        direction: 'saida',
+        amount_cents: 9990,
+        note: '',
+        day: 31,
+      },
+    })
+  })
+
+  it('is deleted after a confirmation', async () => {
+    const sent = stubServer({ ...COMMITMENTS, 'DELETE /recurring/internet': NO_CONTENT })
+    renderApp(PATHS.commitments)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Excluir Internet' }))
+    const dialog = within(screen.getByRole('dialog'))
+    await userEvent.click(dialog.getByRole('button', { name: FORM_TEXTS.delete }))
+    expect(sent).toContainEqual({
+      method: 'DELETE',
+      path: '/recurring/internet',
+      body: undefined,
+    })
   })
 })
