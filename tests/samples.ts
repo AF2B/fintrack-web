@@ -3,6 +3,7 @@
 export const CATEGORIES = [
   { id: 'moradia', label: 'Moradia', icon: '🏠', removed: false },
   { id: 'lazer', label: 'Lazer', icon: '🎮', removed: false },
+  { id: 'salario', label: 'Salário', icon: '💰', income: true, removed: false },
   { id: 'custom-1', label: 'Antiga', icon: '🏷️', removed: true },
 ]
 

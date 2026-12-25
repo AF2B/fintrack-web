@@ -11,6 +11,8 @@ export type Category = {
   readonly icon: string
   /** A removed category still names old entries, but takes no new one. */
   readonly removed: boolean
+  /** Only for money that comes in, such as a salary. */
+  readonly income: boolean
   /** Created by a person, who can remove it. */
   readonly custom: boolean
 }
@@ -42,5 +44,6 @@ function parseCategory(value: unknown): Category {
     label: text(source, 'label'),
     icon: text(source, 'icon'),
     removed: flag(source, 'removed'),
+    income: source['income'] === true, // the ledger leaves it out when it is false
   }
 }

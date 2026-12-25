@@ -28,7 +28,7 @@ export const GOAL_TEXTS = {
   edit: 'Editar meta',
   importTitle: 'Importar metas e envelopes',
   importNote:
-    'Uma meta com o mesmo nome e um envelope do mesmo mês e categoria são substituídos. O resto continua.',
+    'Excel (.xlsx, .xls) ou CSV: metas precisam de nome e valor alvo; envelopes, de categoria, mês e limite. Uma meta com o mesmo nome e um envelope do mesmo mês e categoria são substituídos. O resto continua.',
   fileName: 'metas.xlsx',
   empty: 'Nenhuma meta criada.',
   totals: 'Total das metas',

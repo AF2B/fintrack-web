@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 
 import { DIRECTION_LABELS, ENTRY_LIMITS } from '../../constants/entries'
 import type { Category } from '../../hooks/useCategories'
-import { DIRECTIONS, type Movement } from '../../hooks/useTransactions'
+import { DIRECTIONS, type Direction, type Movement } from '../../hooks/useTransactions'
 import { AmountField } from './AmountField'
-import { categoryLabel, selectableCategories } from './categoryLabel'
+import { categoryLabel, isOnlyIncome, selectableCategories } from './categoryLabel'
 import { Field } from './Form'
 
 /**
@@ -27,6 +27,19 @@ export function EntryFields({
   readonly invalid: readonly string[]
   readonly children: ReactNode
 }) {
+  const options = selectableCategories(categories, initial?.category)
+  const [category, setCategory] = useState(initial?.category ?? options[0]?.id)
+  const [direction, setDirection] = useState<Direction>(initial?.direction ?? DIRECTIONS[0])
+
+  const chooseCategory = (id: string) => {
+    const isIncome = isOnlyIncome(categories, id)
+    // A salary comes in. Any other choice of the person stays as it is.
+    if (isIncome !== isOnlyIncome(categories, category)) {
+      setDirection(isIncome ? 'entrada' : 'saida')
+    }
+    setCategory(id)
+  }
+
   return (
     <>
       <Field name="description" invalid={invalid}>
@@ -47,10 +60,16 @@ export function EntryFields({
       />
       <Field name="direction" invalid={invalid}>
         {(control) => (
-          <select {...control} defaultValue={initial?.direction}>
-            {DIRECTIONS.map((direction) => (
-              <option key={direction} value={direction}>
-                {DIRECTION_LABELS[direction]}
+          <select
+            {...control}
+            value={direction}
+            onChange={(event) =>
+              setDirection(DIRECTIONS.find((code) => code === event.target.value) ?? direction)
+            }
+          >
+            {DIRECTIONS.map((code) => (
+              <option key={code} value={code}>
+                {DIRECTION_LABELS[code]}
               </option>
             ))}
           </select>
@@ -58,8 +77,12 @@ export function EntryFields({
       </Field>
       <Field name="category" invalid={invalid}>
         {(control) => (
-          <select {...control} defaultValue={initial?.category}>
-            {selectableCategories(categories, initial?.category).map(({ id }) => (
+          <select
+            {...control}
+            value={category}
+            onChange={(event) => chooseCategory(event.target.value)}
+          >
+            {options.map(({ id }) => (
               <option key={id} value={id}>
                 {categoryLabel(categories, id)}
               </option>

@@ -5,9 +5,12 @@ export const FILE_TEXTS = {
   sending: 'Enviando…',
   file: 'Arquivo',
   exportSheet: 'Exportar Excel',
-  importSheet: 'Importar Excel',
+  importSheet: 'Importar planilha',
   report: 'Relatório PDF',
 } as const
 
 /** Files that the services read. */
-export const FILE_KINDS = { sheet: '.xlsx', backup: '.json,.edn' } as const
+export const FILE_KINDS = {
+  sheet: '.xlsx,.xlsm,.xls,.csv,.tsv,.txt',
+  backup: '.json,.edn',
+} as const
