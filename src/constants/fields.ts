@@ -24,8 +24,8 @@ export type FieldName = keyof typeof FIELD_LABELS
 
 /** What to do about a refused field, where the name alone does not tell. */
 export const FIELD_PROBLEMS: Readonly<Partial<Record<FieldName, string>>> = {
-  amount_cents: 'Digite um valor acima de zero, como 1.234,56.',
-  target_cents: 'Digite um valor acima de zero, como 1.234,56.',
+  amount_cents: 'Digite um valor de 0,01 até 1 bilhão, como 1.234,56.',
+  target_cents: 'Digite um valor de 0,01 até 1 bilhão, como 1.234,56.',
   limit_cents: 'Digite um valor, como 1.234,56.',
   saved_cents: 'Digite um valor até o alvo.',
   monthly_cents: 'Digite um valor até o que o prazo pede.',

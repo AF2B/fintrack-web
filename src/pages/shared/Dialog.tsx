@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef } from 'react'
+import { type ReactNode, useId, useLayoutEffect, useRef } from 'react'
 
 import styles from './Dialog.module.css'
 
@@ -19,8 +19,10 @@ export function Dialog({
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
-  // Only showModal keeps the keyboard inside and the page behind out of reach.
-  useEffect(() => {
+  // Only showModal keeps the keyboard inside and the page behind out of reach. A
+  // layout effect closes the window while it is still on the page: the browser then
+  // gives the focus back to the button that opened it.
+  useLayoutEffect(() => {
     const element = dialog.current
     element?.showModal()
     return () => element?.close()

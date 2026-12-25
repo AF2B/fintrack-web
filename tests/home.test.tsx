@@ -193,6 +193,18 @@ describe('entry', () => {
     expect(second?.key).toBe(first?.key)
   })
 
+  it('gives the focus back to the button when a person gives up', async () => {
+    stubServer(HOME)
+    renderApp('/')
+    const add = await screen.findByRole('button', { name: ENTRY_TEXTS.add })
+
+    await userEvent.click(add)
+    await userEvent.click(screen.getByRole('button', { name: FORM_TEXTS.cancel }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(add).toHaveFocus()
+  })
+
   it('offers no removed category, unless the entry already has it', async () => {
     const old = { ...RENT, category: 'custom-1' }
     stubServer({ ...HOME, 'GET /transactions?month=2026-04': { ...SHEET, transactions: [old] } })
