@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { ERROR_TEXTS, REMOTE_TEXTS } from '../constants/remote'
 import { ApiError, type FileLine } from '../lib/api/client'
@@ -13,11 +13,19 @@ export type Failure = {
   readonly lines: readonly FileLine[]
 }
 
+/** A request that failed, and how to repeat it. */
+export type FailedLoad = { readonly failure: Failure; readonly retry: () => void }
+
 /** What a page knows about a value of the server at one moment. */
 export type Remote<T> =
   | { readonly status: 'loading' }
-  | { readonly status: 'error'; readonly failure: Failure; readonly retry: () => void }
-  | { readonly status: 'success'; readonly data: T }
+  | ({ readonly status: 'error' } & FailedLoad)
+  | {
+      readonly status: 'success'
+      readonly data: T
+      /** Why `data` may be old: it was here, and the last refresh failed. */
+      readonly failedRefresh: FailedLoad | undefined
+    }
 
 /**
  * Loads a value of the server and keeps it up to date.
@@ -32,26 +40,21 @@ export function useRemote<T>(
   load: (signal: AbortSignal) => Promise<T>,
   whileLoading: 'nothing' | 'previous' = 'nothing',
 ): Remote<T> {
+  const client = useQueryClient()
   const query = useQuery({
     queryKey: key,
     queryFn: ({ signal }) => load(signal),
     ...(whileLoading === 'previous' && { placeholderData: keepPreviousData }),
   })
 
-  switch (query.status) {
-    case 'pending':
-      return { status: 'loading' }
-    case 'error':
-      return {
-        status: 'error',
-        failure: toFailure(query.error),
-        retry: () => void query.refetch(),
-      }
-    case 'success':
-      return { status: 'success', data: query.data }
-    default:
-      return query satisfies never
+  // One click repeats everything that failed: the cause is usually the same.
+  const retry = () =>
+    void client.refetchQueries({ type: 'active', predicate: ({ state }) => state.error !== null })
+  const failed = query.error === null ? undefined : { failure: toFailure(query.error), retry }
+  if (query.data !== undefined) {
+    return { status: 'success', data: query.data, failedRefresh: failed }
   }
+  return failed === undefined ? { status: 'loading' } : { status: 'error', ...failed }
 }
 
 /** Explains an error to a person. */
