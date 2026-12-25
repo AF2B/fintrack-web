@@ -16,6 +16,7 @@ export const BUDGET_TEXTS = {
   available: 'Disponível',
   used: 'Usado',
   noLimit: '—',
+  copy: 'Copiar limites anteriores',
   set: 'Definir',
   setTitle: (category: string) => `Limite de ${category}`,
   removeNote: 'Deixe vazio para tirar o limite.',

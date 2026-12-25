@@ -3,10 +3,11 @@ import { useState } from 'react'
 import { BUDGET_STATUS_LABELS, BUDGET_TEXTS } from '../../constants/budgets'
 import { ENTRY_TEXTS } from '../../constants/entries'
 import { FIELD_LABELS } from '../../constants/fields'
-import { type Budget, useBudgets } from '../../hooks/useBudgets'
+import { type Budget, useBudgets, useCopyBudgets } from '../../hooks/useBudgets'
 import { type MonthSelection, useMonth } from '../../hooks/useMonth'
 import { formatCents, formatShare } from '../../lib/format'
 import { Button } from '../shared/Button'
+import { FailureNote } from '../shared/FailureNote'
 import { Loaded } from '../shared/Loaded'
 import { MonthPicker } from '../shared/MonthPicker'
 import { Panel } from '../shared/Panel'
@@ -17,14 +18,30 @@ import styles from './BudgetsPanel.module.css'
 /** Limit of every category in a month, and what is left. */
 export function BudgetsPanel() {
   const month = useMonth()
-  return <Loaded remote={month}>{(selection) => <Budgets selection={selection} />}</Loaded>
+  return (
+    <Loaded remote={month}>
+      {(selection) => <Budgets key={selection.month} selection={selection} />}
+    </Loaded>
+  )
 }
 
 function Budgets({ selection }: { readonly selection: MonthSelection }) {
   const budgets = useBudgets(selection.month)
+  const copy = useCopyBudgets()
   const [edited, setEdited] = useState<Budget>()
   return (
-    <Panel title={BUDGET_TEXTS.title} actions={<MonthPicker selection={selection} />}>
+    <Panel
+      title={BUDGET_TEXTS.title}
+      actions={
+        <>
+          <MonthPicker selection={selection} />
+          <Button disabled={copy.isRunning} onClick={() => copy.run(selection.month)}>
+            {BUDGET_TEXTS.copy}
+          </Button>
+        </>
+      }
+    >
+      {copy.failure !== undefined && <FailureNote failure={copy.failure} />}
       <Loaded remote={budgets}>
         {(list) => <BudgetTable budgets={list} onEdit={setEdited} />}
       </Loaded>

@@ -36,6 +36,11 @@ export async function setBudget({ month, category, limitCents }: BudgetLimit): P
   await sendJson('PUT', `/budgets/${month}/${category}`, { limit_cents: limitCents })
 }
 
+/** Gives a month the limits of the last month before it that has any. */
+export async function copyBudgets(month: string): Promise<void> {
+  await sendJson('POST', `/budgets/${month}/copy`)
+}
+
 function parseBudget(value: unknown): Budget {
   const source = record(value, 'budget')
   const category = record(source['category'], 'category')
