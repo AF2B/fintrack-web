@@ -1,5 +1,8 @@
-import { getJson } from './client'
+import { getJson, sendJson } from './client'
 import { flag, list, record, text } from './decode'
+
+/** How the identifier of a category created by a person starts. */
+const CUSTOM_PREFIX = 'custom-'
 
 /** Category of an entry. */
 export type Category = {
@@ -8,17 +11,34 @@ export type Category = {
   readonly icon: string
   /** A removed category still names old entries, but takes no new one. */
   readonly removed: boolean
+  /** Created by a person, who can remove it. */
+  readonly custom: boolean
 }
+
+/** What a person types about a category. An empty icon gets the usual one. */
+export type CategoryInput = { readonly label: string; readonly icon: string }
 
 /** Reads every category, the removed ones included. */
 export async function fetchCategories(signal: AbortSignal): Promise<readonly Category[]> {
   return list(await getJson('/categories', signal), 'categories', parseCategory)
 }
 
+/** Creates a category. */
+export async function createCategory(input: CategoryInput): Promise<void> {
+  await sendJson('POST', '/categories', input)
+}
+
+/** Takes a category out of the new entries. The old ones keep it. */
+export async function removeCategory(id: string): Promise<void> {
+  await sendJson('DELETE', `/categories/${id}`)
+}
+
 function parseCategory(value: unknown): Category {
   const source = record(value, 'category')
+  const id = text(source, 'id')
   return {
-    id: text(source, 'id'),
+    id,
+    custom: id.startsWith(CUSTOM_PREFIX),
     label: text(source, 'label'),
     icon: text(source, 'icon'),
     removed: flag(source, 'removed'),

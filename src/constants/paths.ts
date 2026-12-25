@@ -1,6 +1,7 @@
 /** Every address of the site. */
 export const PATHS = {
   home: '/',
+  settings: '/ajustes',
 } as const
 
 /** Address of a page. */

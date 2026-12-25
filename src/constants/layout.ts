@@ -12,4 +12,5 @@ export const SIGN_OUT_ADDRESS = '/oauth2/sign_out'
 /** Pages of the menu, in order. */
 export const MENU: readonly { readonly path: Path; readonly label: string }[] = [
   { path: PATHS.home, label: 'Planilha' },
+  { path: PATHS.settings, label: 'Ajustes' },
 ]
