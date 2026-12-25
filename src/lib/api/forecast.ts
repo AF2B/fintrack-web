@@ -1,5 +1,5 @@
 import { getJson } from './client'
-import { flag, list, record, text, whole } from './decode'
+import { flag, list, optional, record, text, whole } from './decode'
 import { parseSummary, type Summary } from './transactions'
 
 /** Month of a forecast. */
@@ -25,6 +25,8 @@ export type StatementDue = {
   readonly name: string
   readonly dueOn: string
   readonly remainingCents: number
+  /** The due day has passed, and it was not paid. */
+  readonly isOverdue: boolean
 }
 
 /** What there is to pay in the next days, and how many days these are. */
@@ -77,5 +79,6 @@ function parseStatement(value: unknown): StatementDue {
     name: text(source, 'name'),
     dueOn: text(source, 'due_on'),
     remainingCents: whole(source, 'remaining_cents'),
+    isOverdue: optional(source, 'overdue', flag) ?? false,
   }
 }

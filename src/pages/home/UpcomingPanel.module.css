@@ -3,3 +3,7 @@
   color: hsl(var(--muted-foreground));
   font-size: 0.875rem;
 }
+
+.overdue {
+  color: hsl(var(--destructive));
+}

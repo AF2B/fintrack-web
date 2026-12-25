@@ -8,5 +8,6 @@ export const FORECAST_TEXTS = {
   upcoming: 'Contas a vencer',
   upcomingExplanation: (days: number) => `De hoje até daqui a ${days} dias.`,
   statementOf: (name: string) => `Fatura · ${name}`,
+  overdue: 'Vencida',
   notRecorded: 'Recorrente ainda não lançado',
 } as const

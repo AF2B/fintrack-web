@@ -60,6 +60,24 @@ describe('upcoming expenses', () => {
     expect(first).toHaveAccessibleName(/^01\/04\/2026 Fatura · Cartão R\$\s300,00$/)
   })
 
+  it('warns about a statement that was not paid in time', async () => {
+    const statement = {
+      account: 'card',
+      name: 'Cartão',
+      due_on: '2026-03-28',
+      remaining_cents: 30_000,
+      overdue: true,
+    }
+    stubServer({
+      ...HOME,
+      'GET /transactions/upcoming': { days: 7, expenses: [], statements: [statement] },
+    })
+    renderApp('/')
+
+    const panel = await screen.findByRole('region', { name: FORECAST_TEXTS.upcoming })
+    expect(await within(panel).findByText(FORECAST_TEXTS.overdue)).toBeVisible()
+  })
+
   it('stay out of another month, and of a page without any', async () => {
     const sent = stubServer({ ...HOME, 'GET /transactions/upcoming': UPCOMING })
     renderApp('/')
