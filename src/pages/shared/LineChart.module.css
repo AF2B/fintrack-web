@@ -1,0 +1,131 @@
+.figure {
+  margin: 0;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 0.5rem 0.75rem;
+}
+
+.scale {
+  position: relative;
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.scale span {
+  position: absolute;
+  right: 0;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.plot {
+  position: relative;
+  height: 16rem;
+  touch-action: pan-y;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.zero,
+.line {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.zero {
+  stroke: hsl(var(--border));
+  stroke-width: 1px;
+}
+
+.line {
+  stroke: hsl(var(--accent));
+  stroke-width: 2px;
+}
+
+.dot {
+  position: absolute;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 2px solid hsl(var(--background));
+  background: hsl(var(--accent));
+  transform: translate(-50%, -50%);
+}
+
+.cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: hsl(var(--muted-foreground));
+}
+
+.tipLeft,
+.tipRight {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--popover));
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tipLeft {
+  transform: translateX(calc(-100% - 0.75rem));
+}
+
+.tipRight {
+  transform: translateX(0.75rem);
+}
+
+.tipLeft strong,
+.tipRight strong {
+  display: block;
+  color: hsl(var(--foreground));
+  font-size: 0.875rem;
+}
+
+.moments {
+  display: flex;
+  grid-column: 2;
+  justify-content: space-between;
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.details {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+
+.details summary {
+  margin-bottom: 0.5rem;
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+@media (max-width: 40rem) {
+  .chart {
+    grid-template-columns: 6.5rem 1fr;
+  }
+
+  .scale {
+    font-size: 0.625rem;
+  }
+}

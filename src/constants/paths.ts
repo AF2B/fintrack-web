@@ -2,6 +2,7 @@
 export const PATHS = {
   home: '/',
   commitments: '/compromissos',
+  charts: '/graficos',
   settings: '/ajustes',
 } as const
 
