@@ -68,7 +68,7 @@ function Files() {
         <UploadDialog
           title={HISTORY_TEXTS.importTitle}
           note={HISTORY_TEXTS.importNote}
-          accept={FILE_KINDS.sheet}
+          accept={FILE_KINDS.statement}
           multiple
           change={upload}
           onDone={close}

@@ -21,7 +21,7 @@ export function ImportEntries({
     <UploadDialog
       title={BATCH_TEXTS.title}
       note={BATCH_TEXTS.note}
-      accept={FILE_KINDS.sheet}
+      accept={FILE_KINDS.statement}
       confirm={BATCH_TEXTS.review}
       multiple
       change={review}
