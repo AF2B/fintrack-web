@@ -1,4 +1,4 @@
-import { isRecord } from './decode'
+import { isRecord, type Json } from './decode'
 
 const BASE_PATH = '/api'
 const JSON_TYPE = 'application/json'
@@ -11,6 +11,16 @@ type Problem = {
   readonly code: string | undefined
   /** Names of the invalid fields. */
   readonly fields: readonly string[]
+  /** Places of a file that have something wrong. */
+  readonly lines: readonly FileLine[]
+}
+
+/** Place of a file that was refused. The server never repeats what is there. */
+export type FileLine = {
+  /** Name of the file, or of the sheet inside it. */
+  readonly source: string
+  readonly line: number
+  readonly column: string
 }
 
 /** Error answered by the server. */
@@ -21,6 +31,7 @@ export class ApiError extends Error {
   readonly requestId: string | undefined
   readonly code: string | undefined
   readonly fields: readonly string[]
+  readonly lines: readonly FileLine[]
 
   constructor(status: number, requestId: string | undefined, problem: Problem) {
     super(`the server answered ${status}`)
@@ -28,6 +39,7 @@ export class ApiError extends Error {
     this.requestId = requestId
     this.code = problem.code
     this.fields = problem.fields
+    this.lines = problem.lines
   }
 }
 
@@ -65,6 +77,16 @@ export async function sendJson(
 ): Promise<unknown> {
   const response = await request(path, { method, ...encode(body) })
   return response.status === NO_CONTENT || isEmpty(response) ? undefined : readJson(path, response)
+}
+
+/**
+ * Reads a file, to be saved by the browser.
+ *
+ * @param path - address after `/api`
+ * @throws {@link ApiError} when the status is not a success
+ */
+export async function getFile(path: string): Promise<Blob> {
+  return (await request(path, {})).blob()
 }
 
 function encode(body: unknown): RequestInit {
@@ -108,10 +130,19 @@ async function readJson(path: string, response: Response): Promise<unknown> {
 async function readProblem(response: Response): Promise<Problem> {
   const body: unknown = await response.json().catch(() => undefined)
   if (!isRecord(body)) {
-    return { code: undefined, fields: [] }
+    return { code: undefined, fields: [], lines: [] }
   }
   return {
     code: typeof body['code'] === 'string' ? body['code'] : undefined,
     fields: Array.isArray(body['fields']) ? body['fields'].map(String) : [],
+    lines: Array.isArray(body['lines']) ? body['lines'].filter(isRecord).map(toFileLine) : [],
+  }
+}
+
+function toFileLine(line: Json): FileLine {
+  return {
+    source: String(line['file'] ?? line['sheet'] ?? ''),
+    line: Number(line['line'] ?? 0),
+    column: String(line['column'] ?? ''),
   }
 }

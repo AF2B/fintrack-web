@@ -33,8 +33,13 @@ export function stubServer(answers: Readonly<Record<string, Answer | (() => Answ
 }
 
 /** Answer of a refused request. */
-export function problem(status: number, code: string, fields?: readonly string[]): Response {
-  return Response.json({ code, fields }, { status, headers: { 'X-Request-ID': REQUEST_ID } })
+export function problem(
+  status: number,
+  code: string,
+  fields?: readonly string[],
+  lines?: readonly object[],
+): Response {
+  return Response.json({ code, fields, lines }, { status, headers: { 'X-Request-ID': REQUEST_ID } })
 }
 
 /** Identifier that every refused request carries in the tests. */

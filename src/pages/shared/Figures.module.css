@@ -2,12 +2,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
   gap: 1px;
-  margin: 0;
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--border));
+  margin: 1px;
 }
 
 .figure {
+  /* Neighbors share the line, and an empty place at the end of a row has none. */
+  outline: 1px solid hsl(var(--border));
   padding: 1.25rem;
   background: hsl(var(--card));
 }

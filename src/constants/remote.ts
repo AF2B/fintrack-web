@@ -3,6 +3,10 @@ export const REMOTE_TEXTS = {
   loading: 'Carregando…',
   retry: 'Tentar de novo',
   requestId: 'Código do atendimento:',
+  refusedFile: 'O arquivo tem problemas, e nada foi gravado.',
+  refusedLines: 'Corrija e envie de novo:',
+  refusedLine: (source: string, line: number, column: string) =>
+    [source, line === 0 ? '' : `linha ${line}`, column].filter((part) => part !== '').join(' · '),
   unknownError: 'Não foi possível falar com o servidor. Tente de novo.',
 } as const
 
@@ -17,6 +21,8 @@ export const ERROR_TEXTS: Readonly<Record<string, string>> = {
   duplicate: 'Já existe um item igual.',
   nothing_ahead: 'Não há parcela futura neste parcelamento.',
   too_large: 'O arquivo é grande demais.',
+  goal_completed: 'A meta já chegou ao alvo.',
+  ledger_unavailable: 'Os lançamentos não puderam ser lidos agora. Tente de novo.',
   service_unavailable: 'Um dos serviços não respondeu. Tente de novo em instantes.',
   unavailable: 'O serviço está ocupado. Tente de novo em instantes.',
 }

@@ -1,0 +1,41 @@
+.note {
+  margin: 0 0 1.5rem;
+  font-size: 0.875rem;
+}
+
+.label {
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  margin: 0.25rem 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid hsl(var(--input));
+  color: hsl(var(--foreground));
+  font-size: 0.875rem;
+}
+
+.input::file-selector-button {
+  margin-right: 1rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: transparent;
+  color: hsl(var(--foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}

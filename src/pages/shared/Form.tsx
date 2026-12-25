@@ -1,6 +1,6 @@
 import { type FormEvent, type ReactNode, useId } from 'react'
 
-import { FIELD_LABELS, type FieldName, FORM_TEXTS } from '../../constants/fields'
+import { FIELD_LABELS, FIELD_PROBLEMS, type FieldName, FORM_TEXTS } from '../../constants/fields'
 import type { Failure } from '../../hooks/useRemote'
 import { Button } from './Button'
 import { FailureNote } from './FailureNote'
@@ -47,7 +47,7 @@ export function Field({
       })}
       {isInvalid && (
         <span id={problemId} className={styles.problem}>
-          {FORM_TEXTS.invalidField}
+          {FIELD_PROBLEMS[name] ?? FORM_TEXTS.invalidField}
         </span>
       )}
     </div>

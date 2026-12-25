@@ -18,6 +18,7 @@ export function FailureNote({
   return (
     <div role="alert" className={styles.note}>
       <p>{failure.message}</p>
+      {failure.lines.length > 0 && <RefusedLines lines={failure.lines} />}
       {failure.requestId !== undefined && (
         <p className={styles.requestId}>
           {REMOTE_TEXTS.requestId} {failure.requestId}
@@ -25,5 +26,21 @@ export function FailureNote({
       )}
       {retry !== undefined && <Button onClick={retry}>{REMOTE_TEXTS.retry}</Button>}
     </div>
+  )
+}
+
+/** Every problem of a file at once, so that a person fixes them in one go. */
+function RefusedLines({ lines }: { readonly lines: Failure['lines'] }) {
+  return (
+    <>
+      <p>{REMOTE_TEXTS.refusedLines}</p>
+      <ul className={styles.lines}>
+        {lines.map(({ source, line, column }) => (
+          <li key={`${source}:${line}:${column}`}>
+            {REMOTE_TEXTS.refusedLine(source, line, column)}
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }

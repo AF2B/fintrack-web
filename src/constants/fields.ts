@@ -9,11 +9,26 @@ export const FIELD_LABELS = {
   installments: 'Parcelas',
   day: 'Dia do mês',
   label: 'Nome',
+  name: 'Nome',
+  kind: 'Tipo',
+  target_cents: 'Valor alvo',
+  saved_cents: 'Acumulado',
+  monthly_cents: 'Aporte mensal',
+  deadline: 'Prazo',
   icon: 'Ícone',
 } as const
 
 /** Field of a form. */
 export type FieldName = keyof typeof FIELD_LABELS
+
+/** What to do about a refused field, where the name alone does not tell. */
+export const FIELD_PROBLEMS: Readonly<Partial<Record<FieldName, string>>> = {
+  amount_cents: 'Digite um valor acima de zero, como 1.234,56.',
+  target_cents: 'Digite um valor acima de zero, como 1.234,56.',
+  saved_cents: 'Digite um valor até o alvo.',
+  monthly_cents: 'Digite um valor até o que o prazo pede.',
+  deadline: 'Escolha o mês atual ou um futuro.',
+}
 
 /** Texts of the forms. */
 export const FORM_TEXTS = {

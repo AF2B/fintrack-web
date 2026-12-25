@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
 import { ERROR_TEXTS, REMOTE_TEXTS } from '../constants/remote'
-import { ApiError } from '../lib/api/client'
+import { ApiError, type FileLine } from '../lib/api/client'
 
 /** Something that went wrong, ready to be read by a person. */
 export type Failure = {
@@ -9,6 +9,8 @@ export type Failure = {
   readonly requestId: string | undefined
   /** Names of the fields that the server refused. */
   readonly fields: readonly string[]
+  /** Places of a file that the server refused. */
+  readonly lines: readonly FileLine[]
 }
 
 /** What a page knows about a value of the server at one moment. */
@@ -55,11 +57,15 @@ export function useRemote<T>(
 /** Explains an error to a person. */
 export function toFailure(error: Error): Failure {
   if (!(error instanceof ApiError)) {
-    return { message: REMOTE_TEXTS.unknownError, requestId: undefined, fields: [] }
+    return { message: REMOTE_TEXTS.unknownError, requestId: undefined, fields: [], lines: [] }
   }
   return {
-    message: ERROR_TEXTS[error.code ?? ''] ?? REMOTE_TEXTS.unknownError,
+    message:
+      error.lines.length > 0
+        ? REMOTE_TEXTS.refusedFile
+        : (ERROR_TEXTS[error.code ?? ''] ?? REMOTE_TEXTS.unknownError),
     requestId: error.requestId,
     fields: error.fields,
+    lines: error.lines,
   }
 }
