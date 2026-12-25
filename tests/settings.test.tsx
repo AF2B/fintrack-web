@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
+import { FILE_TEXTS } from '../src/constants/files'
 import { FIELD_LABELS, FORM_TEXTS } from '../src/constants/fields'
 import { PATHS } from '../src/constants/paths'
 import { ERROR_TEXTS } from '../src/constants/remote'
@@ -64,5 +65,40 @@ describe('data', () => {
 
     await userEvent.click(screen.getByRole('button', { name: SETTINGS_TEXTS.clearConfirm }))
     expect(sent).toContainEqual({ method: 'DELETE', path: '/transactions', body: undefined })
+  })
+})
+
+describe('backup', () => {
+  const OLD_BACKUP = new File(['{:format 1}'], 'fintrack.edn')
+
+  it('replaces everything, and tells what was left out', async () => {
+    const sent = stubServer({
+      'GET /categories': CATEGORIES,
+      'PUT /backup': { skipped_drafts: 2 },
+    })
+    renderApp(PATHS.settings)
+
+    await userEvent.click(await screen.findByRole('button', { name: SETTINGS_TEXTS.restore }))
+    await userEvent.upload(screen.getByLabelText(FILE_TEXTS.file), OLD_BACKUP)
+    await userEvent.click(screen.getByRole('button', { name: SETTINGS_TEXTS.restoreConfirm }))
+
+    expect(await screen.findByText(SETTINGS_TEXTS.restored(2))).toBeVisible()
+    expect(sent.find(({ method }) => method === 'PUT')?.body).toBe(OLD_BACKUP)
+  })
+
+  it('refuses a file that is not a backup', async () => {
+    stubServer({
+      'GET /categories': CATEGORIES,
+      'PUT /backup': problem(422, 'unreadable_backup'),
+    })
+    renderApp(PATHS.settings)
+
+    await userEvent.click(await screen.findByRole('button', { name: SETTINGS_TEXTS.restore }))
+    await userEvent.upload(screen.getByLabelText(FILE_TEXTS.file), OLD_BACKUP)
+    await userEvent.click(screen.getByRole('button', { name: SETTINGS_TEXTS.restoreConfirm }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      ERROR_TEXTS['unreadable_backup'] ?? '',
+    )
   })
 })

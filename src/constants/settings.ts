@@ -15,6 +15,17 @@ export const SETTINGS_TEXTS = {
   removeCategoryQuestion: (label: string) =>
     `Remover “${label}”? Os lançamentos antigos continuam com ela.`,
   data: 'Dados',
+  backup: 'Fazer backup',
+  backupName: 'fintrack-backup.json',
+  backupNote: 'Guarda em um arquivo todos os lançamentos, o histórico, as metas e os envelopes.',
+  restore: 'Restaurar backup',
+  restoreNote:
+    'Troca TODOS os dados atuais pelos do arquivo: lançamentos, histórico, metas e envelopes. Não dá para desfazer. Aceita também os backups das versões antigas.',
+  restoreConfirm: 'Trocar tudo',
+  restored: (skipped: number) =>
+    skipped === 0
+      ? 'Backup restaurado.'
+      : `Backup restaurado. ${skipped} rascunho(s) sem dados completos ficaram de fora.`,
   clear: 'Limpar lançamentos',
   clearNote: 'Apaga os lançamentos dos meses abertos, parcelas incluídas. Meses fechados ficam.',
   clearQuestion:

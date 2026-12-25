@@ -13,6 +13,7 @@ import styles from './UploadDialog.module.css'
  *
  * @param props.note - what happens to the data that is already there
  * @param props.accept - kinds of file
+ * @param props.confirm - text of the button that goes ahead
  * @param props.multiple - accepts more than one file
  * @param props.change - what receives the files
  * @param props.onDone - called when the server accepts them
@@ -21,6 +22,7 @@ export function UploadDialog<Output>({
   title,
   note,
   accept,
+  confirm = FILE_TEXTS.send,
   multiple = false,
   change,
   onDone,
@@ -29,6 +31,7 @@ export function UploadDialog<Output>({
   readonly title: string
   readonly note: string
   readonly accept: string
+  readonly confirm?: string
   readonly multiple?: boolean
   readonly change: Change<readonly File[], Output>
   readonly onDone: (output: Output) => void
@@ -61,7 +64,7 @@ export function UploadDialog<Output>({
           disabled={files.length === 0 || change.isRunning}
           onClick={() => change.run(files, onDone)}
         >
-          {change.isRunning ? FILE_TEXTS.sending : FILE_TEXTS.send}
+          {change.isRunning ? FILE_TEXTS.sending : confirm}
         </Button>
       </div>
     </Dialog>

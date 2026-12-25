@@ -10,4 +10,4 @@ export const FILE_TEXTS = {
 } as const
 
 /** Files that the services read. */
-export const FILE_KINDS = { sheet: '.xlsx' } as const
+export const FILE_KINDS = { sheet: '.xlsx', backup: '.json,.edn' } as const
