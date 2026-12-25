@@ -17,6 +17,7 @@ export const ERROR_TEXTS: Readonly<Record<string, string>> = {
   not_found: 'O item não existe mais. Recarregue a página.',
   invalid_request: 'O pedido não foi entendido. Recarregue a página.',
   invalid_value: 'Confira os campos marcados.',
+  month_empty: 'O mês não tem lançamentos.',
   month_closed: 'O mês está fechado. Reabra o mês para mudar.',
   duplicate: 'Já existe um item igual.',
   nothing_ahead: 'Não há parcela futura neste parcelamento.',

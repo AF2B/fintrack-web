@@ -15,5 +15,6 @@ export const MENU: readonly { readonly path: Path; readonly label: string }[] = 
   { path: PATHS.commitments, label: 'Compromissos' },
   { path: PATHS.charts, label: 'Gráficos' },
   { path: PATHS.goals, label: 'Metas' },
+  { path: PATHS.history, label: 'Histórico' },
   { path: PATHS.settings, label: 'Ajustes' },
 ]

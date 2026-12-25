@@ -4,6 +4,7 @@ export const PATHS = {
   commitments: '/compromissos',
   charts: '/graficos',
   goals: '/metas',
+  history: '/historico',
   settings: '/ajustes',
 } as const
 

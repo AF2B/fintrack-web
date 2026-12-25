@@ -1,0 +1,42 @@
+import type { ArchiveOrigin } from '../hooks/useHistory'
+
+/** Name of each origin. */
+export const ORIGIN_LABELS: Readonly<Record<ArchiveOrigin, string>> = {
+  fechamento: 'Mês fechado',
+  importacao: 'Arquivo importado',
+}
+
+/** Texts of the history. */
+export const HISTORY_TEXTS = {
+  title: 'Histórico',
+  empty: 'Feche um mês ou importe um arquivo para comparar os períodos.',
+  totals: 'Total do histórico',
+  entries: 'Lançamentos',
+  accumulated: 'Saldo acumulado',
+  months: 'Mês a mês',
+  month: 'Mês',
+  spending: 'Gastos por categoria',
+  spendingByMonth: 'Gastos por categoria, mês a mês',
+  archives: 'Períodos arquivados',
+  period: 'Período',
+  registeredOn: 'Registrado em',
+  importTitle: 'Importar lançamentos',
+  importNote:
+    'Os lançamentos entram no histórico, sem mudar os meses em aberto. Se um arquivo tiver problema, nenhum é gravado.',
+  fileName: 'historico.xlsx',
+  monthFileName: (month: string) => `${month}.xlsx`,
+  deleteTitle: 'Remover arquivo',
+  deleteQuestion: (name: string) =>
+    `Remover “${name}” e os seus lançamentos? Não dá para desfazer.`,
+  remove: 'Remover',
+  clear: 'Limpar histórico',
+  clearQuestion:
+    'Apagar todos os meses fechados e arquivos importados, com os seus lançamentos? Não dá para desfazer.',
+  clearConfirm: 'Apagar tudo',
+  close: 'Fechar mês',
+  closeQuestion: (month: string) =>
+    `Fechar ${month}? Os lançamentos ficam só para leitura até reabrir o mês.`,
+  reopen: 'Reabrir mês',
+  reopenQuestion: (month: string) =>
+    `Reabrir ${month}? Os lançamentos voltam a poder mudar, e o mês sai do histórico.`,
+} as const
