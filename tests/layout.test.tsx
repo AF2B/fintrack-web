@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { FALLBACK_TEXTS } from '../src/constants/fallback'
 import { HOME_TEXTS } from '../src/constants/home'
+import { SETTINGS_TEXTS } from '../src/constants/settings'
 import { LAYOUT_TEXTS, MENU, SIGN_OUT_ADDRESS } from '../src/constants/layout'
 import { renderApp } from './renderApp'
 import { HOME } from './samples'
@@ -47,6 +48,14 @@ describe('frame', () => {
       'href',
       SIGN_OUT_ADDRESS,
     )
+  })
+
+  it('tells when a family shares the data, and warns before erasing them', async () => {
+    stubServer({ 'GET /session': { email: 'ana@example.com', shared: true } })
+    renderApp('/ajustes')
+
+    expect(await screen.findByText(LAYOUT_TEXTS.family)).toBeVisible()
+    expect(await screen.findByText(SETTINGS_TEXTS.familyNote)).toBeVisible()
   })
 
   it('hides the person where there is no login', async () => {
