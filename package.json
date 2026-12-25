@@ -1,0 +1,33 @@
+{
+  "name": "fintrack-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@12.15.0",
+  "dependencies": {
+    "@af2b/borba-design-system": "github:AF2B/borba-design-system#v1.0.2",
+    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-router": "^1.172.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^11.1.0",
+    "@storybook/react-vite": "^11.1.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "^31.3.0",
+    "oxlint": "^1.99.0",
+    "prettier": "^3.10.3",
+    "storybook": "^11.1.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

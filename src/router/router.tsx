@@ -1,0 +1,42 @@
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+  type RouterHistory,
+} from '@tanstack/react-router'
+
+import { PATHS } from '../constants/paths'
+import { Layout } from '../pages/layout/Layout'
+import { NotFoundPage } from '../pages/not-found/NotFoundPage'
+import { UnexpectedErrorPage } from '../pages/unexpected-error/UnexpectedErrorPage'
+
+const rootRoute = createRootRoute({ component: Layout })
+
+const homeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: PATHS.home,
+  component: lazyRouteComponent(() => import('../pages/home/HomePage'), 'HomePage'),
+})
+
+const routeTree = rootRoute.addChildren([homeRoute])
+
+/**
+ * Builds the router with every route of the site.
+ *
+ * @param history - browser history in the site, memory history in the tests
+ */
+export function createAppRouter(history: RouterHistory) {
+  return createRouter({
+    routeTree,
+    history,
+    defaultNotFoundComponent: NotFoundPage,
+    defaultErrorComponent: UnexpectedErrorPage,
+  })
+}
+
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: ReturnType<typeof createAppRouter>
+  }
+}

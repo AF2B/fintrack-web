@@ -1,0 +1,15 @@
+# Dependencies and build output
+/node_modules/
+/dist/
+/storybook-static/
+*.tsbuildinfo
+
+# Local configuration: values never belong in the repository
+.env
+.env.*
+!.env.example
+
+# Editors and operating system
+.idea/
+.vscode/
+.DS_Store
