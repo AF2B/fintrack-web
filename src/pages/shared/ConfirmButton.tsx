@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { FORM_TEXTS } from '../../constants/fields'
 import type { Change } from '../../hooks/useChange'
+import { useFocusHeir } from '../../hooks/useFocusHeir'
 import { Button, type ButtonKind } from './Button'
 import styles from './ConfirmButton.module.css'
 import { Dialog } from './Dialog'
@@ -36,12 +37,14 @@ export function ConfirmButton<Input, Output>({
 }) {
   // The screen may be refreshed behind the question, but not what was asked.
   const [asked, setAsked] = useState<{ readonly input: Input }>()
+  const place = useRef<HTMLSpanElement>(null)
+  useFocusHeir(place)
   const close = () => {
     change.reset()
     setAsked(undefined)
   }
   return (
-    <>
+    <span ref={place} className={styles.place}>
       <Button kind={kind} aria-label={accessibleLabel} onClick={() => setAsked({ input })}>
         {label}
       </Button>
@@ -61,6 +64,6 @@ export function ConfirmButton<Input, Output>({
           </div>
         </Dialog>
       )}
-    </>
+    </span>
   )
 }
