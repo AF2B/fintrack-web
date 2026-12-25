@@ -1,6 +1,6 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import { FILE_TEXTS } from '../src/constants/files'
 import { PATHS } from '../src/constants/paths'
@@ -36,6 +36,6 @@ describe('report', () => {
     renderApp(page)
 
     await userEvent.click(await screen.findByRole('button', { name: FILE_TEXTS.report }))
-    await vi.waitFor(() => expect(names).toEqual([name]))
+    await waitFor(() => expect(names).toEqual([name]))
   })
 })
