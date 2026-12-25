@@ -19,10 +19,20 @@ export type UpcomingExpense = {
   readonly isRecorded: boolean
 }
 
-/** Expenses of the next days, and how many days these are. */
+/** Statement of a credit card that still needs money. */
+export type StatementDue = {
+  readonly account: string
+  readonly name: string
+  readonly dueOn: string
+  readonly remainingCents: number
+}
+
+/** What there is to pay in the next days, and how many days these are. */
 export type Upcoming = {
   readonly days: number
+  /** Without the purchases of a card: only its statement is paid. */
   readonly expenses: readonly UpcomingExpense[]
+  readonly statements: readonly StatementDue[]
 }
 
 /** Reads the balance of the next months. */
@@ -37,6 +47,7 @@ export async function fetchUpcoming(signal: AbortSignal): Promise<Upcoming> {
   return {
     days: whole(source, 'days'),
     expenses: list(source['expenses'], 'expenses', parseExpense),
+    statements: list(source['statements'] ?? [], 'statements', parseStatement),
   }
 }
 
@@ -56,5 +67,15 @@ function parseExpense(value: unknown): UpcomingExpense {
     date: text(source, 'date'),
     amountCents: whole(source, 'amount_cents'),
     isRecorded: flag(source, 'recorded'),
+  }
+}
+
+function parseStatement(value: unknown): StatementDue {
+  const source = record(value, 'statement')
+  return {
+    account: text(source, 'account'),
+    name: text(source, 'name'),
+    dueOn: text(source, 'due_on'),
+    remainingCents: whole(source, 'remaining_cents'),
   }
 }

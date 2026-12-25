@@ -7,5 +7,6 @@ export const FORECAST_TEXTS = {
   final: 'Saldo final',
   upcoming: 'Contas a vencer',
   upcomingExplanation: (days: number) => `De hoje até daqui a ${days} dias.`,
+  statementOf: (name: string) => `Fatura · ${name}`,
   notRecorded: 'Recorrente ainda não lançado',
 } as const
