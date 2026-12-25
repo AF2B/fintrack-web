@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ENTRY_TEXTS } from '../src/constants/entries'
 import { FIELD_LABELS, FORM_TEXTS } from '../src/constants/fields'
@@ -12,6 +12,7 @@ import { EMPTY_SHEET, HOME, RENT, SHEET } from './samples'
 import { problem, REQUEST_ID, stubServer } from './server'
 
 beforeEach(() => useMonthChoice.setState(useMonthChoice.getInitialState()))
+afterEach(() => vi.useRealTimers())
 
 describe('month', () => {
   it('shows the totals and the entries', async () => {
@@ -61,6 +62,34 @@ describe('month', () => {
     answer = HOME['GET /months']
     await userEvent.click(screen.getByRole('button', { name: REMOTE_TEXTS.retry }))
     expect(await screen.findByRole('row', { name: /Aluguel/ })).toBeVisible()
+  })
+
+  it('keeps what is on the screen, and being typed, when a refresh fails', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    let isSignedIn = true
+    const orRefused = (answer: unknown) => () =>
+      isSignedIn ? answer : problem(401, 'unauthenticated')
+    stubServer(
+      Object.fromEntries(Object.entries(HOME).map(([path, body]) => [path, orRefused(body)])),
+    )
+    renderApp('/')
+    await screen.findByRole('row', { name: /Aluguel/ })
+    await userEvent.click(screen.getByRole('button', { name: ENTRY_TEXTS.add }))
+    await userEvent.type(screen.getByLabelText(FIELD_LABELS.description), 'Mercado')
+
+    // The person comes back to the page after the session ended.
+    isSignedIn = false
+    vi.advanceTimersByTime(60_000)
+    fireEvent(window, new Event('visibilitychange'))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(ERROR_TEXTS['unauthenticated'] ?? '')
+    expect(screen.getByLabelText(FIELD_LABELS.description)).toHaveValue('Mercado')
+    expect(screen.getByRole('row', { name: /Aluguel/ })).toBeVisible()
+
+    isSignedIn = true
+    await userEvent.click(within(alert).getByRole('button', { name: REMOTE_TEXTS.retry }))
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
   })
 })
 

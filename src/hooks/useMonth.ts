@@ -31,5 +31,5 @@ export function useMonth(): Remote<MonthSelection> {
   }
   const { current, months } = remote.data
   const month = chosen !== undefined && months.includes(chosen) ? chosen : current
-  return { status: 'success', data: { month, current, months } }
+  return { ...remote, data: { month, current, months } }
 }
