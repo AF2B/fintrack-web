@@ -68,7 +68,7 @@ describe('history', () => {
     renderApp(PATHS.history)
 
     await userEvent.click(await screen.findByRole('button', { name: FILE_TEXTS.importSheet }))
-    const files = [new File(['a'], 'a.xlsx'), new File(['b'], 'b.xlsx')]
+    const files = [new File(['a'], 'a.xlsx'), new File(['b'], 'b.xls'), new File(['c'], 'c.csv')]
     await userEvent.upload(screen.getByLabelText(FILE_TEXTS.file), files)
     await userEvent.click(screen.getByRole('button', { name: FILE_TEXTS.send }))
 

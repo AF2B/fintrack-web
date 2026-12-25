@@ -19,6 +19,7 @@
   border: 1px solid hsl(var(--input));
   color: hsl(var(--foreground));
   font-size: 0.875rem;
+  cursor: pointer;
 }
 
 .input::file-selector-button {
@@ -30,6 +31,7 @@
   color: hsl(var(--foreground));
   font-family: var(--font-mono);
   font-size: 0.75rem;
+  cursor: pointer; /* the button does not take the one of the field */
 }
 
 .buttons {

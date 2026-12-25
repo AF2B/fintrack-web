@@ -164,6 +164,24 @@ describe('entry', () => {
     })
   })
 
+  it('comes in when the category is only for income, until the person says otherwise', async () => {
+    stubServer(HOME)
+    renderApp('/')
+    await userEvent.click(await screen.findByRole('button', { name: ENTRY_TEXTS.add }))
+    const dialog = within(await screen.findByRole('dialog', { name: ENTRY_TEXTS.add }))
+    const category = dialog.getByLabelText(FIELD_LABELS.category)
+    const direction = dialog.getByLabelText(FIELD_LABELS.direction)
+
+    await userEvent.selectOptions(category, 'salario')
+    expect(direction).toHaveValue('entrada')
+    await userEvent.selectOptions(category, 'lazer')
+    expect(direction).toHaveValue('saida')
+
+    await userEvent.selectOptions(direction, 'entrada')
+    await userEvent.selectOptions(category, 'moradia')
+    expect(direction).toHaveValue('entrada')
+  })
+
   it('is sent again with the same key, and shows what the first attempt recorded', async () => {
     let sheet: object = SHEET
     const sent = stubServer({

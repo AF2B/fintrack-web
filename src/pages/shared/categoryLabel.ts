@@ -13,3 +13,8 @@ export function selectableCategories(
 ): readonly Category[] {
   return categories.filter((category) => !category.removed || category.id === current)
 }
+
+/** Tells whether a category is only for money that comes in. */
+export function isOnlyIncome(categories: readonly Category[], id: string | undefined): boolean {
+  return categories.some((category) => category.id === id && category.income)
+}
