@@ -20,7 +20,7 @@ describe('forecast', () => {
 
     const panel = await screen.findByRole('region', { name: FORECAST_TEXTS.title })
     const row = await within(panel).findByRole('row', { name: /abril de 2026/ })
-    expect(row).toHaveTextContent(/R\$\s5\.000,00.*R\$\s1\.500,00.*R\$\s4\.500,00/)
+    expect(row).toHaveTextContent(/R\$\s4\.500,00.*R\$\s5\.000,00.*R\$\s1\.500,00/)
   })
 })
 

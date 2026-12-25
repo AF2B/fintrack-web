@@ -25,14 +25,15 @@ function ForecastTable({ months }: { readonly months: readonly ForecastMonth[] }
         <thead>
           <tr>
             <th scope="col">{FORECAST_TEXTS.month}</th>
+            {/* First, so that a phone shows it without scrolling. */}
+            <th scope="col" className={table.number}>
+              {FORECAST_TEXTS.final}
+            </th>
             <th scope="col" className={table.number}>
               {HOME_TEXTS.income}
             </th>
             <th scope="col" className={table.number}>
               {HOME_TEXTS.expense}
-            </th>
-            <th scope="col" className={table.number}>
-              {FORECAST_TEXTS.final}
             </th>
           </tr>
         </thead>
@@ -40,9 +41,9 @@ function ForecastTable({ months }: { readonly months: readonly ForecastMonth[] }
           {months.map(({ month, summary, accumulatedCents }) => (
             <tr key={month}>
               <th scope="row">{formatMonth(month)}</th>
+              <td className={table.number}>{formatCents(accumulatedCents)}</td>
               <td className={table.number}>{formatCents(summary.incomeCents)}</td>
               <td className={table.number}>{formatCents(summary.expenseCents)}</td>
-              <td className={table.number}>{formatCents(accumulatedCents)}</td>
             </tr>
           ))}
         </tbody>
