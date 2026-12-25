@@ -3,6 +3,7 @@ import { isRecord, type Json } from './decode'
 const BASE_PATH = '/api'
 const JSON_TYPE = 'application/json'
 const REQUEST_ID_HEADER = 'X-Request-ID'
+const REQUEST_KEY_HEADER = 'Idempotency-Key'
 const NO_CONTENT = 204
 
 /** Code of a refusal that comes from a proxy, which knows no codes. */
@@ -75,6 +76,7 @@ export async function getJson(path: string, signal: AbortSignal): Promise<unknow
  * @param method - what to do with the resource
  * @param path - address after `/api`
  * @param body - value to send as JSON; a `FormData` or a file goes as it is
+ * @param key - names the request: the server creates once what is sent twice
  * @returns the answer, or `undefined` when the server has nothing to say
  * @throws {@link ApiError} when the status is not a success
  */
@@ -82,8 +84,14 @@ export async function sendJson(
   method: 'POST' | 'PUT' | 'DELETE',
   path: string,
   body?: unknown,
+  key?: string,
 ): Promise<unknown> {
-  const response = await request(path, { method, ...encode(body) })
+  const { headers, ...encoded } = encode(body)
+  const response = await request(path, {
+    method,
+    ...encoded,
+    headers: { ...headers, ...(key !== undefined && { [REQUEST_KEY_HEADER]: key }) },
+  })
   return response.status === NO_CONTENT || isEmpty(response) ? undefined : readJson(path, response)
 }
 
@@ -97,7 +105,7 @@ export async function getFile(path: string): Promise<Blob> {
   return (await request(path, {})).blob()
 }
 
-function encode(body: unknown): RequestInit {
+function encode(body: unknown): { body?: BodyInit; headers?: Record<string, string> } {
   if (body === undefined) {
     return {}
   }

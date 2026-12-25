@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { COMMITMENT_TEXTS, INSTALLMENT_LIMITS } from '../../constants/commitments'
 import type { Category } from '../../hooks/useCategories'
+import { useRequestKey } from '../../hooks/useChange'
 import { useCreatePlan } from '../../hooks/useInstallments'
 import { Dialog } from '../shared/Dialog'
 import { EntryFields } from '../shared/EntryFields'
@@ -22,6 +23,7 @@ export function PurchaseDialog({
   readonly categories: readonly Category[]
   readonly onClose: () => void
 }) {
+  const key = useRequestKey()
   const create = useCreatePlan()
   const [invalid, setInvalid] = useState<readonly string[]>([])
   const refused = [...invalid, ...(create.failure?.fields ?? [])]
@@ -31,7 +33,7 @@ export function PurchaseDialog({
     setInvalid(found)
     if (movement !== undefined) {
       const entry = { ...movement, date: readText(data, 'date') }
-      create.run({ entry, installments: Number(readText(data, 'installments')) }, onClose)
+      create.run({ key, entry, installments: Number(readText(data, 'installments')) }, onClose)
     }
   }
 

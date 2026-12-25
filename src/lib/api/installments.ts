@@ -26,7 +26,12 @@ export type Plans = {
 }
 
 /** Purchase to split, starting on the date of the entry. */
-export type Purchase = { readonly entry: Entry; readonly installments: number }
+export type Purchase = {
+  /** Names the request: sending it again creates nothing. */
+  readonly key: string
+  readonly entry: Entry
+  readonly installments: number
+}
 
 /** Reads the open plans. */
 export async function fetchPlans(signal: AbortSignal): Promise<Plans> {
@@ -40,8 +45,8 @@ export async function fetchPlans(signal: AbortSignal): Promise<Plans> {
 }
 
 /** Splits a purchase over months. */
-export async function createPlan({ entry, installments }: Purchase): Promise<void> {
-  await sendJson('POST', '/installment-plans', { ...entryBody(entry), installments })
+export async function createPlan({ key, entry, installments }: Purchase): Promise<void> {
+  await sendJson('POST', '/installment-plans', { ...entryBody(entry), installments }, key)
 }
 
 /** Pays today everything that is left of a plan. */

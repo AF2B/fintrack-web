@@ -6,6 +6,7 @@ import { FILE_TEXTS } from '../src/constants/files'
 import { FIELD_LABELS, FIELD_PROBLEMS, FORM_TEXTS } from '../src/constants/fields'
 import { GOAL_STATUS_LABELS, GOAL_TEXTS } from '../src/constants/goals'
 import { PATHS } from '../src/constants/paths'
+import { ERROR_TEXTS } from '../src/constants/remote'
 import { watchSavedFiles } from './files'
 import { renderApp } from './renderApp'
 import { BUDGETS, GOALS, HOME, TRIP } from './samples'
@@ -66,7 +67,9 @@ describe('goals', () => {
     await userEvent.clear(target)
     await userEvent.type(target, '10.000')
     await userEvent.click(dialog.getByRole('button', { name: FORM_TEXTS.save }))
-    expect(sent.find(({ method }) => method === 'POST')?.body).toEqual({
+    const created = sent.find(({ method }) => method === 'POST')
+    expect(created?.key).toBeDefined()
+    expect(created?.body).toEqual({
       name: 'Reserva',
       kind: 'reserva',
       target_cents: 1_000_000,
@@ -74,6 +77,34 @@ describe('goals', () => {
       monthly_cents: 0,
       deadline: null,
     })
+  })
+
+  it('tells which saved amount was seen, even after another one arrives', async () => {
+    let list = GOALS
+    const sent = stubServer({
+      ...PAGE,
+      'GET /goals': () => list,
+      'PUT /goals/trip': problem(409, 'goal_changed'),
+    })
+    renderApp(PATHS.goals)
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar Viagem' }))
+    const dialog = within(screen.getByRole('dialog'))
+    const save = dialog.getByRole('button', { name: FORM_TEXTS.save })
+
+    // Another tab puts money in the goal.
+    list = { ...GOALS, goals: [{ ...TRIP, saved_cents: 90_000 }] }
+    await userEvent.click(save)
+    expect(await dialog.findByRole('alert')).toHaveTextContent(ERROR_TEXTS['goal_changed'] ?? '-')
+    await vi.waitFor(() =>
+      expect(screen.getByRole('article', { name: 'Viagem' })).toHaveTextContent(/R\$\s900,00/),
+    )
+    await userEvent.click(save)
+
+    const bodies = sent.filter(({ method }) => method === 'PUT').map(({ body }) => body)
+    expect(bodies).toHaveLength(2)
+    for (const body of bodies) {
+      expect(body).toMatchObject({ saved_cents: 60_000, seen_saved_cents: 60_000 })
+    }
   })
 
   it('explains what is wrong with a plan', async () => {

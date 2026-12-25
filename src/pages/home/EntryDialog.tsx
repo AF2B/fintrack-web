@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { ENTRY_TEXTS } from '../../constants/entries'
 import type { Category } from '../../hooks/useCategories'
+import { useRequestKey } from '../../hooks/useChange'
 import { useMonthChoice } from '../../hooks/useMonth'
 import {
   type Entry,
@@ -32,6 +33,7 @@ export function EntryDialog({
   readonly categories: readonly Category[]
   readonly onClose: () => void
 }) {
+  const key = useRequestKey()
   const create = useCreateTransaction()
   const update = useUpdateTransaction()
   const choose = useMonthChoice((state) => state.choose)
@@ -52,7 +54,7 @@ export function EntryDialog({
       onClose()
     }
     if (transaction === undefined) {
-      create.run(entry, finish)
+      create.run({ key, entry }, finish)
     } else {
       update.run({ id: transaction.id, entry }, finish)
     }

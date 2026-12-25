@@ -50,6 +50,7 @@ describe('installments', () => {
     expect(sent.find(({ method }) => method === 'POST')).toMatchObject({
       path: '/installment-plans',
       body: { description: 'Curso', amount_cents: 100_000, installments: 3, date: '2026-04-01' },
+      key: expect.any(String) as string,
     })
   })
 
