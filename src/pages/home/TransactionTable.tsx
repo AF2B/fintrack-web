@@ -10,6 +10,7 @@ import { Button } from '../shared/Button'
 import { categoryLabel } from '../shared/categoryLabel'
 import { ConfirmButton } from '../shared/ConfirmButton'
 import table from '../shared/Table.module.css'
+import { identify } from './identify'
 import { ReceiptLink } from './ReceiptLink'
 import styles from './TransactionTable.module.css'
 
@@ -118,14 +119,14 @@ export function TransactionTable({
                   <td className={table.actions}>
                     <Button
                       kind="quiet"
-                      aria-label={`${FORM_TEXTS.edit} ${transaction.description}`}
+                      aria-label={`${FORM_TEXTS.edit} ${identify(transaction)}`}
                       onClick={() => onEdit(transaction)}
                     >
                       {FORM_TEXTS.edit}
                     </Button>
                     <Button
                       kind="quiet"
-                      aria-label={RECEIPT_TEXTS.of(transaction.description)}
+                      aria-label={RECEIPT_TEXTS.of(identify(transaction))}
                       onClick={() => onProve(transaction)}
                     >
                       {RECEIPT_TEXTS.title}
@@ -133,9 +134,13 @@ export function TransactionTable({
                     <ConfirmButton
                       kind="quiet"
                       label={FORM_TEXTS.delete}
-                      accessibleLabel={`${FORM_TEXTS.delete} ${transaction.description}`}
+                      accessibleLabel={`${FORM_TEXTS.delete} ${identify(transaction)}`}
                       title={ENTRY_TEXTS.deleteTitle}
-                      question={ENTRY_TEXTS.deleteQuestion(transaction.description)}
+                      question={ENTRY_TEXTS.deleteQuestion(
+                        transaction.description,
+                        formatDate(transaction.date),
+                        formatCents(transaction.amountCents),
+                      )}
                       confirm={FORM_TEXTS.delete}
                       change={remove}
                       input={[transaction]}

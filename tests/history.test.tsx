@@ -111,7 +111,7 @@ describe('month', () => {
     await userEvent.click(dialog.getByRole('button', { name: HISTORY_TEXTS.close }))
 
     expect(await screen.findByRole('button', { name: HISTORY_TEXTS.reopen })).toBeVisible()
-    expect(screen.queryByRole('button', { name: 'Editar Aluguel' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Editar Aluguel,/ })).not.toBeInTheDocument()
   })
 
   it('says why it cannot be closed', async () => {

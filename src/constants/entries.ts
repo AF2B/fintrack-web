@@ -18,7 +18,8 @@ export const ENTRY_TEXTS = {
   add: 'Novo lançamento',
   edit: 'Editar lançamento',
   deleteTitle: 'Excluir lançamento',
-  deleteQuestion: (description: string) => `Excluir “${description}”?`,
+  deleteQuestion: (description: string, date: string, amount: string) =>
+    `Excluir “${description}”, de ${date}, no valor de ${amount}?`,
   deleted: (description: string) => `“${description}” foi excluído.`,
   deletedMany: (count: number) => `${count} lançamentos excluídos.`,
   undo: 'Desfazer',

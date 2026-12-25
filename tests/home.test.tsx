@@ -138,6 +138,21 @@ describe('filter by date', () => {
 })
 
 describe('entry', () => {
+  it('names each action after one entry, even when two have the same description', async () => {
+    const again = { ...RENT, id: 'again', date: '2026-04-20' }
+    stubServer({
+      ...HOME,
+      'GET /transactions?month=2026-04': { ...SHEET, transactions: [RENT, again] },
+    })
+    renderApp('/')
+
+    const names = (await screen.findAllByRole('button', { name: /Aluguel/ })).map((button) =>
+      button.getAttribute('aria-label'),
+    )
+    expect(names).not.toHaveLength(0)
+    expect(new Set(names).size).toBe(names.length)
+  })
+
   it('is created in cents and opens its month', async () => {
     const sent = stubServer({ ...HOME, 'POST /transactions': RENT })
     renderApp('/')
@@ -233,7 +248,7 @@ describe('entry', () => {
     expect(adding.queryByRole('option', { name: /Antiga/ })).not.toBeInTheDocument()
     await userEvent.click(adding.getByRole('button', { name: FORM_TEXTS.cancel }))
 
-    await userEvent.click(screen.getByRole('button', { name: 'Editar Aluguel' }))
+    await userEvent.click(screen.getByRole('button', { name: /^Editar Aluguel,/ }))
     expect(
       within(screen.getByRole('dialog')).getByLabelText(FIELD_LABELS.category),
     ).toHaveDisplayValue(/Antiga/)
@@ -246,7 +261,7 @@ describe('entry', () => {
     })
     renderApp('/')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Editar Aluguel' }))
+    await userEvent.click(await screen.findByRole('button', { name: /^Editar Aluguel,/ }))
     const amount = screen.getByLabelText(FIELD_LABELS.amount_cents)
     expect(amount).toHaveValue('1.500,00')
     await userEvent.clear(amount)
@@ -275,7 +290,7 @@ describe('entry', () => {
     })
     renderApp('/')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Excluir Aluguel' }))
+    await userEvent.click(await screen.findByRole('button', { name: /^Excluir Aluguel,/ }))
     expect(sent.some(({ method }) => method === 'POST')).toBe(false)
     const dialog = screen.getByRole('dialog', { name: ENTRY_TEXTS.deleteTitle })
     await userEvent.click(within(dialog).getByRole('button', { name: FORM_TEXTS.delete }))
@@ -300,7 +315,7 @@ describe('entry', () => {
       },
     })
     renderApp('/')
-    await userEvent.click(await screen.findByRole('button', { name: 'Excluir Aluguel' }))
+    await userEvent.click(await screen.findByRole('button', { name: /^Excluir Aluguel,/ }))
     const dialog = screen.getByRole('dialog', { name: ENTRY_TEXTS.deleteTitle })
     await userEvent.click(within(dialog).getByRole('button', { name: FORM_TEXTS.delete }))
 
@@ -312,7 +327,7 @@ describe('entry', () => {
 
     answer = new Response(null, { status: 204 })
     await userEvent.click(undo)
-    expect(await screen.findByRole('button', { name: 'Excluir Aluguel' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: /^Excluir Aluguel,/ })).toBeVisible()
     expect(undo).not.toBeInTheDocument()
   })
 })

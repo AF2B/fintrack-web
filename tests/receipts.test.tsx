@@ -28,7 +28,7 @@ const refusal = (status: number, body: object) =>
   })
 
 async function openDialog() {
-  await userEvent.click(await screen.findByRole('button', { name: RECEIPT_TEXTS.of('Aluguel') }))
+  await userEvent.click(await screen.findByRole('button', { name: /^Comprovante de Aluguel,/ }))
   return screen.getByRole('dialog', { name: RECEIPT_TEXTS.title })
 }
 
@@ -45,7 +45,7 @@ describe('receipt of an entry', () => {
     renderApp('/')
 
     const dialog = await openDialog()
-    expect(screen.queryByRole('link', { name: RECEIPT_TEXTS.viewOf('Aluguel') })).toBeNull()
+    expect(screen.queryByRole('link', { name: /^Ver comprovante de Aluguel,/ })).toBeNull()
     await send(dialog, pdf())
     await waitFor(() => expect(dialog).not.toBeInTheDocument())
     expect(sent.some(({ method }) => method === 'PUT')).toBe(true)
@@ -55,7 +55,7 @@ describe('receipt of an entry', () => {
     stubServer(PROVED)
     renderApp('/')
 
-    const link = await screen.findByRole('link', { name: RECEIPT_TEXTS.viewOf('Aluguel') })
+    const link = await screen.findByRole('link', { name: /^Ver comprovante de Aluguel,/ })
     expect(link).toHaveAttribute('href', `/api${PATH}`)
     expect(link).toHaveAttribute('target', '_blank')
   })

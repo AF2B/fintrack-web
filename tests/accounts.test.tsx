@@ -176,7 +176,7 @@ describe('account of an entry', () => {
     const sent = stubServer({ ...answers, 'PUT /transactions/rent': noContent })
     renderApp('/')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Editar Aluguel' }))
+    await userEvent.click(await screen.findByRole('button', { name: /^Editar Aluguel,/ }))
     const dialog = screen.getByRole('dialog', { name: ENTRY_TEXTS.edit })
     expect(within(dialog).getByLabelText(FIELD_LABELS.account)).toHaveValue('bank')
     await userEvent.click(within(dialog).getByRole('button', { name: FORM_TEXTS.save }))
@@ -192,7 +192,7 @@ describe('account of an entry', () => {
     })
     renderApp('/')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Editar Aluguel' }))
+    await userEvent.click(await screen.findByRole('button', { name: /^Editar Aluguel,/ }))
     await userEvent.click(screen.getByRole('button', { name: FORM_TEXTS.save }))
     await waitFor(() =>
       expect(sent.find(({ method }) => method === 'PUT')?.body).toMatchObject({ account: 'bank' }),
