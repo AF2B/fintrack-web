@@ -14,6 +14,7 @@ export const REMOTE_TEXTS = {
 export const ERROR_TEXTS: Readonly<Record<string, string>> = {
   unauthenticated: 'Sua sessão terminou. Recarregue a página para entrar de novo.',
   cross_origin: 'O pedido veio de outro site e foi recusado.',
+  unknown_host: 'Neste computador, abra o FinTrack por localhost.',
   not_found: 'O item não existe mais. Recarregue a página.',
   invalid_request: 'O pedido não foi entendido. Recarregue a página.',
   invalid_value: 'Confira os campos marcados.',

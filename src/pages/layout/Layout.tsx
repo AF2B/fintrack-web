@@ -3,11 +3,13 @@ import { Link, Outlet } from '@tanstack/react-router'
 import { BRAND } from '../../constants/brand'
 import { LAYOUT_TEXTS, MENU, SIGN_OUT_ADDRESS } from '../../constants/layout'
 import { PATHS } from '../../constants/paths'
+import { usePageTitle } from '../../hooks/usePageTitle'
 import { useSession } from '../../hooks/useSession'
 import styles from './Layout.module.css'
 
 /** Frame around every page: the brand, the menu and who is signed in. */
 export function Layout() {
+  usePageTitle()
   return (
     <>
       <header className={styles.header}>

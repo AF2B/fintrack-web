@@ -6,6 +6,9 @@ export const LAYOUT_TEXTS = {
   signOut: 'Sair',
 } as const
 
+/** Name of a tab of the browser, with what tells the tabs apart first. */
+export const tabTitle = (page: string) => `${page} · FinTrack`
+
 /** Address that ends the session, answered by the login proxy. */
 export const SIGN_OUT_ADDRESS = '/oauth2/sign_out'
 
