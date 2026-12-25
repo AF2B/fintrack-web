@@ -9,6 +9,7 @@ upstream gateway {
 # The gateway answers for its own responses.
 map $uri $cache_control {
   ~^/assets/ "public, max-age=31536000, immutable";
+  ~^/fonts/  "public, max-age=86400";
   ~^/api/    "";
   default    "no-cache";
 }
@@ -21,7 +22,7 @@ server {
   client_max_body_size 32m;
 
   add_header Cache-Control $cache_control always;
-  add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" always;
+  add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" always;
   add_header Permissions-Policy "camera=(), geolocation=(), microphone=()" always;
   add_header Referrer-Policy no-referrer always;
   add_header X-Content-Type-Options nosniff always;

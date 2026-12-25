@@ -67,6 +67,9 @@ the gateway.
 | ----------------- | -------------- | ------------------------------------------------------------------------- |
 | `GATEWAY_ADDRESS` | `gateway:8080` | Host and port of the gateway. In Kubernetes, the full name of the service |
 
+`/fonts`, `/icons`, `/favicon.svg` and `/manifest.json` have fixed addresses and nothing
+personal: the login proxy may serve them to anyone.
+
 The image listens on 8080, answers `/healthz` and runs with a read-only disk and a
 writable `/tmp`. Only the login proxy may reach it: the gateway trusts the
 `X-Forwarded-Email` that arrives here.
