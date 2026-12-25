@@ -5,6 +5,11 @@
   margin: 1px;
 }
 
+/* Six numbers make two even rows of three, instead of leaving one alone. */
+.figures:has(> :nth-child(5)) {
+  grid-template-columns: repeat(auto-fit, minmax(max(13rem, 30%), 1fr));
+}
+
 .figure {
   /* Neighbors share the line, and an empty place at the end of a row has none. */
   outline: 1px solid hsl(var(--border));

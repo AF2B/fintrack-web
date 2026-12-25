@@ -33,7 +33,6 @@
   border-radius: var(--radius);
   background: hsl(var(--background));
   color: hsl(var(--foreground));
-  color-scheme: dark;
   font: inherit;
   font-size: 0.875rem;
 }
