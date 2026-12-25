@@ -1,4 +1,5 @@
 import {
+  clearTransactions,
   createTransaction,
   deleteTransaction,
   type Direction,
@@ -48,3 +49,6 @@ export const useUpdateTransaction = () => useChange(updateTransaction)
 
 /** Deletes an entry. */
 export const useDeleteTransaction = () => useChange(deleteTransaction)
+
+/** Deletes every entry of the months that are still open. */
+export const useClearTransactions = () => useChange(clearTransactions)

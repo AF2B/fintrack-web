@@ -111,6 +111,11 @@ export async function deleteTransaction(id: string): Promise<void> {
   await sendJson('DELETE', `/transactions/${id}`)
 }
 
+/** Deletes every entry of the months that are still open. */
+export async function clearTransactions(): Promise<void> {
+  await sendJson('DELETE', '/transactions')
+}
+
 /** Writes an entry as the services read it. */
 export function entryBody(entry: Entry): Json {
   return { ...movementBody(entry), date: entry.date }
