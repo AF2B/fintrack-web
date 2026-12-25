@@ -109,14 +109,22 @@ export async function updateTransaction(change: {
   await sendJson('PUT', `/transactions/${change.id}`, entryBody(change.entry))
 }
 
-/** Deletes an entry. */
-export async function deleteTransaction(id: string): Promise<void> {
-  await sendJson('DELETE', `/transactions/${id}`)
+/** Moves entries to a category: all of them, or none. */
+export async function moveTransactions(change: {
+  readonly ids: readonly string[]
+  readonly category: string
+}): Promise<void> {
+  await sendJson('POST', '/transactions/category', change)
 }
 
-/** Takes back an entry that was deleted a moment ago. */
-export async function restoreTransaction(id: string): Promise<void> {
-  await sendJson('POST', `/transactions/${id}/restore`)
+/** Deletes entries: all of them, or none. */
+export async function deleteTransactions(ids: readonly string[]): Promise<void> {
+  await sendJson('POST', '/transactions/delete', { ids })
+}
+
+/** Takes back entries that were deleted a moment ago: all of them, or none. */
+export async function restoreTransactions(ids: readonly string[]): Promise<void> {
+  await sendJson('POST', '/transactions/restore', { ids })
 }
 
 /** Deletes every entry of the months that are still open. */

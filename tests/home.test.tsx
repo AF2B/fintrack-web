@@ -268,7 +268,7 @@ describe('entry', () => {
     const sent = stubServer({
       ...HOME,
       'GET /transactions?month=2026-04': () => (isDeleted ? EMPTY_SHEET : SHEET),
-      'DELETE /transactions/rent': () => {
+      'POST /transactions/delete': () => {
         isDeleted = true
         return new Response(null, { status: 204 })
       },
@@ -276,7 +276,7 @@ describe('entry', () => {
     renderApp('/')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Excluir Aluguel' }))
-    expect(sent.some(({ method }) => method === 'DELETE')).toBe(false)
+    expect(sent.some(({ method }) => method === 'POST')).toBe(false)
     const dialog = screen.getByRole('dialog', { name: ENTRY_TEXTS.deleteTitle })
     await userEvent.click(within(dialog).getByRole('button', { name: FORM_TEXTS.delete }))
 
@@ -290,11 +290,11 @@ describe('entry', () => {
       ...HOME,
       'GET /transactions?month=2026-04': () =>
         isDeleted ? { ...EMPTY_SHEET, month: '2026-04' } : SHEET,
-      'DELETE /transactions/rent': () => {
+      'POST /transactions/delete': () => {
         isDeleted = true
         return new Response(null, { status: 204 })
       },
-      'POST /transactions/rent/restore': () => {
+      'POST /transactions/restore': () => {
         isDeleted = !answer.ok
         return answer
       },

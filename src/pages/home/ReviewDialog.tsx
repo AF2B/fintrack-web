@@ -71,7 +71,7 @@ export function ReviewDialog({
               <th scope="col">
                 <input
                   type="checkbox"
-                  className={styles.check}
+                  className={table.check}
                   aria-label={BATCH_TEXTS.all}
                   checked={open.length > 0 && chosen.length === open.length}
                   disabled={open.length === 0}

@@ -25,7 +25,7 @@ export function ReviewRow({
       <td>
         <input
           type="checkbox"
-          className={styles.check}
+          className={table.check}
           aria-label={BATCH_TEXTS.choose(entry.description, date)}
           checked={isChosen}
           disabled={entry.closed}

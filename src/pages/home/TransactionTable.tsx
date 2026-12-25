@@ -13,13 +13,17 @@ import styles from './TransactionTable.module.css'
 /**
  * Entries, one per line.
  *
- * @param props.remove - deletes an entry, once a person confirms
+ * @param props.selected - identifiers of the marked entries
+ * @param props.onSelect - marks exactly these entries
+ * @param props.remove - deletes entries, once a person confirms
  */
 export function TransactionTable({
   transactions,
   count,
   categories,
   closed,
+  selected,
+  onSelect,
   remove,
   onEdit,
 }: {
@@ -27,15 +31,40 @@ export function TransactionTable({
   readonly count: number
   readonly categories: readonly Category[]
   readonly closed: boolean
-  readonly remove: Change<Transaction>
+  readonly selected: ReadonlySet<string>
+  readonly onSelect: (ids: ReadonlySet<string>) => void
+  readonly remove: Change<readonly Transaction[]>
   readonly onEdit: (transaction: Transaction) => void
 }) {
+  const isAllMarked = transactions.every(({ id }) => selected.has(id))
+  const mark = (id: string, isMarked: boolean) => {
+    const next = new Set(selected)
+    if (isMarked) {
+      next.add(id)
+    } else {
+      next.delete(id)
+    }
+    onSelect(next)
+  }
   return (
     <>
       <div className={table.frame}>
         <table className={table.table}>
           <thead>
             <tr>
+              {!closed && (
+                <th scope="col">
+                  <input
+                    type="checkbox"
+                    className={table.check}
+                    aria-label={ENTRY_TEXTS.markAll}
+                    checked={isAllMarked}
+                    onChange={() =>
+                      onSelect(new Set(isAllMarked ? [] : transactions.map(({ id }) => id)))
+                    }
+                  />
+                </th>
+              )}
               <th scope="col">{FIELD_LABELS.date}</th>
               <th scope="col">{FIELD_LABELS.description}</th>
               <th scope="col">{FIELD_LABELS.category}</th>
@@ -53,6 +82,20 @@ export function TransactionTable({
           <tbody>
             {transactions.map((transaction) => (
               <tr key={transaction.id}>
+                {!closed && (
+                  <td>
+                    <input
+                      type="checkbox"
+                      className={table.check}
+                      aria-label={ENTRY_TEXTS.mark(
+                        transaction.description,
+                        formatDate(transaction.date),
+                      )}
+                      checked={selected.has(transaction.id)}
+                      onChange={(event) => mark(transaction.id, event.target.checked)}
+                    />
+                  </td>
+                )}
                 <td className={table.date}>{formatDate(transaction.date)}</td>
                 <td>
                   <Description transaction={transaction} />
@@ -79,7 +122,7 @@ export function TransactionTable({
                       question={ENTRY_TEXTS.deleteQuestion(transaction.description)}
                       confirm={FORM_TEXTS.delete}
                       change={remove}
-                      input={transaction}
+                      input={[transaction]}
                     />
                   </td>
                 )}
