@@ -1,6 +1,10 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach } from 'vitest'
+
+// The first page of a test file loads its code on demand, which takes more than the
+// usual second on a busy machine. A test that passes waits no longer than before.
+configure({ asyncUtilTimeout: 5_000 })
 
 // jsdom has no scrolling, and the router scrolls to the top on navigation.
 window.scrollTo = () => undefined

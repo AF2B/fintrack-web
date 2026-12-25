@@ -1,6 +1,6 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { FILE_TEXTS } from '../src/constants/files'
 import { FIELD_LABELS, FIELD_PROBLEMS, FORM_TEXTS } from '../src/constants/fields'
@@ -95,7 +95,7 @@ describe('goals', () => {
     list = { ...GOALS, goals: [{ ...TRIP, saved_cents: 90_000 }] }
     await userEvent.click(save)
     expect(await dialog.findByRole('alert')).toHaveTextContent(ERROR_TEXTS['goal_changed'] ?? '-')
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(screen.getByRole('article', { name: 'Viagem' })).toHaveTextContent(/R\$\s900,00/),
     )
     await userEvent.click(save)
@@ -157,7 +157,7 @@ describe('file', () => {
 
     answer = new Response(null, { status: 204 })
     await userEvent.click(send)
-    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(sent.find(({ method }) => method === 'POST')?.body).toBe(FILE)
   })
 
@@ -169,7 +169,7 @@ describe('file', () => {
 
     const button = await screen.findByRole('button', { name: FILE_TEXTS.exportSheet })
     await userEvent.click(button)
-    await vi.waitFor(() => expect(names).toEqual([GOAL_TEXTS.fileName]))
+    await waitFor(() => expect(names).toEqual([GOAL_TEXTS.fileName]))
 
     answer = problem(502, 'service_unavailable')
     await userEvent.click(button)
