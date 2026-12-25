@@ -21,6 +21,7 @@ export function stubServer(answers: Readonly<Record<string, Answer | (() => Answ
   const sent: SentRequest[] = []
   const known: Readonly<Record<string, Answer | (() => Answer)>> = {
     'GET /session': { email: '' },
+    'GET /accounts': [],
     ...answers,
   }
   vi.stubGlobal(

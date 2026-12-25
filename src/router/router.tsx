@@ -28,6 +28,12 @@ const commitmentsRoute = createRoute({
   ),
 })
 
+const accountsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: PATHS.accounts,
+  component: lazyRouteComponent(() => import('../pages/accounts/AccountsPage'), 'AccountsPage'),
+})
+
 const chartsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: PATHS.charts,
@@ -55,6 +61,7 @@ const settingsRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   homeRoute,
   commitmentsRoute,
+  accountsRoute,
   chartsRoute,
   goalsRoute,
   historyRoute,

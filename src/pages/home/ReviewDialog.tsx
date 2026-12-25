@@ -1,12 +1,15 @@
 import { useState } from 'react'
 
+import { ACCOUNT_TEXTS } from '../../constants/accounts'
 import { BATCH_TEXTS, REVIEW_PAGE_SIZE } from '../../constants/batch'
 import { FIELD_LABELS, FORM_TEXTS } from '../../constants/fields'
+import { useAccountNames } from '../../hooks/useAccounts'
 import { type ReviewedEntry, useCreateBatch } from '../../hooks/useBatch'
 import type { Category } from '../../hooks/useCategories'
 import { useRequestKey } from '../../hooks/useChange'
 import { useMonthChoice } from '../../hooks/useMonth'
 import { monthOf } from '../../lib/format'
+import { selectableAccounts } from '../shared/accountName'
 import { Button } from '../shared/Button'
 import { Dialog } from '../shared/Dialog'
 import { FailureNote } from '../shared/FailureNote'
@@ -30,6 +33,8 @@ export function ReviewDialog({
   readonly categories: readonly Category[]
   readonly onClose: () => void
 }) {
+  const accounts = selectableAccounts(useAccountNames())
+  const [account, setAccount] = useState('')
   const key = useRequestKey()
   const save = useCreateBatch()
   const showMonth = useMonthChoice((state) => state.choose)
@@ -37,7 +42,9 @@ export function ReviewDialog({
   const [lines, setLines] = useState<readonly Line[]>(() =>
     entries.map((entry) => ({ entry, isChosen: !entry.closed && entry.repeats === undefined })),
   )
-  const chosen = lines.filter(({ isChosen }) => isChosen).map(({ entry }) => entry)
+  const chosen = lines
+    .filter(({ isChosen }) => isChosen)
+    .map(({ entry }) => inAccount(entry, account))
   const open = lines.filter(({ entry }) => !entry.closed)
   const hidden = lines.length - shown
 
@@ -64,6 +71,23 @@ export function ReviewDialog({
   return (
     <Dialog title={BATCH_TEXTS.reviewTitle} size="wide" onClose={onClose}>
       <Notes entries={entries} />
+      {accounts.length > 0 && (
+        <label className={styles.account}>
+          {ACCOUNT_TEXTS.ofStatement}
+          <select
+            className={styles.category}
+            value={account}
+            onChange={(event) => setAccount(event.target.value)}
+          >
+            <option value="">{ACCOUNT_TEXTS.none}</option>
+            {accounts.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className={`${table.frame} ${styles.lines}`}>
         <table className={table.table}>
           <thead>
@@ -134,4 +158,9 @@ function Notes({ entries }: { readonly entries: readonly ReviewedEntry[] }) {
       <p>{BATCH_TEXTS.reviewNote}</p>
     </div>
   )
+}
+
+/** The whole file comes from one account, or from none. */
+function inAccount(entry: ReviewedEntry, account: string): ReviewedEntry {
+  return { ...entry, account }
 }

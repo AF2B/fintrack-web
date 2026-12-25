@@ -1,5 +1,5 @@
 import { DIRECTIONS, type Movement } from '../../hooks/useTransactions'
-import { monthOf } from '../../lib/format'
+import { monthOf, today } from '../../lib/format'
 import { readCents } from './AmountField'
 import { readText } from './Form'
 
@@ -26,6 +26,7 @@ export function readMovement(data: FormData): TypedMovement {
       direction,
       amountCents,
       note: readText(data, 'note'),
+      account: readText(data, 'account'),
     },
     invalid: [],
   }
@@ -33,10 +34,6 @@ export function readMovement(data: FormData): TypedMovement {
 
 /** Today when the month is the current one, or its first day. */
 export function firstDateOf(month: string, now: Date = new Date()): string {
-  const today = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, '0'),
-    String(now.getDate()).padStart(2, '0'),
-  ].join('-')
-  return monthOf(today) === month ? today : `${month}-01`
+  const day = today(now)
+  return monthOf(day) === month ? day : `${month}-01`
 }

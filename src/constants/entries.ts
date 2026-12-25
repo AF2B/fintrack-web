@@ -26,8 +26,8 @@ export const ENTRY_TEXTS = {
   markAll: 'Marcar todos os da lista',
   marked: (count: number) => `${count} ${count === 1 ? 'marcado' : 'marcados'}`,
   unmark: 'Desmarcar',
-  newCategory: 'Nova categoria',
-  move: 'Trocar categoria',
+  moveTo: 'Trocar para…',
+  move: 'Trocar',
   deleteMarked: 'Excluir os marcados',
   deleteManyQuestion: (count: number) =>
     count === 1 ? 'Excluir o lançamento marcado?' : `Excluir os ${count} lançamentos marcados?`,

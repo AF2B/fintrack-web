@@ -50,6 +50,15 @@ export function monthOf(date: string): string {
   return date.slice(0, MONTH_LENGTH)
 }
 
+/** Day of today where the person is. */
+export function today(now: Date = new Date()): string {
+  return [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-')
+}
+
 /**
  * Reads an amount typed by a person, digit by digit: no decimal number is ever
  * involved.

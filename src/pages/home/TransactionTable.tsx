@@ -1,9 +1,11 @@
 import { DIRECTION_LABELS, DIRECTION_SIGNS, ENTRY_TEXTS } from '../../constants/entries'
 import { FIELD_LABELS, FORM_TEXTS } from '../../constants/fields'
+import { useAccountNames } from '../../hooks/useAccounts'
 import type { Category } from '../../hooks/useCategories'
 import type { Change } from '../../hooks/useChange'
 import type { Transaction } from '../../hooks/useTransactions'
 import { formatCents, formatDate } from '../../lib/format'
+import { accountName } from '../shared/accountName'
 import { Button } from '../shared/Button'
 import { categoryLabel } from '../shared/categoryLabel'
 import { ConfirmButton } from '../shared/ConfirmButton'
@@ -36,6 +38,7 @@ export function TransactionTable({
   readonly remove: Change<readonly Transaction[]>
   readonly onEdit: (transaction: Transaction) => void
 }) {
+  const accounts = useAccountNames()
   const isAllMarked = transactions.every(({ id }) => selected.has(id))
   const mark = (id: string, isMarked: boolean) => {
     const next = new Set(selected)
@@ -100,7 +103,14 @@ export function TransactionTable({
                 <td>
                   <Description transaction={transaction} />
                 </td>
-                <td>{categoryLabel(categories, transaction.category)}</td>
+                <td>
+                  {categoryLabel(categories, transaction.category)}
+                  {transaction.account !== '' && (
+                    <span className={table.detail}>
+                      {accountName(accounts, transaction.account)}
+                    </span>
+                  )}
+                </td>
                 <td className={table.muted}>{DIRECTION_LABELS[transaction.direction]}</td>
                 <td className={table.number}>
                   {DIRECTION_SIGNS[transaction.direction]} {formatCents(transaction.amountCents)}

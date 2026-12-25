@@ -14,6 +14,8 @@ export type Movement = {
   readonly direction: Direction
   readonly amountCents: number
   readonly note: string
+  /** Where the money came from or went to. An empty text is no account. */
+  readonly account: string
 }
 
 /** Movement that happens on a day. */
@@ -77,6 +79,7 @@ export type Sheet = {
 export type Filter = {
   readonly search: string
   readonly tag: string
+  readonly account: string
   readonly category: string
   readonly direction: Direction | ''
   readonly from: string
@@ -128,6 +131,16 @@ export async function moveTransactions(change: {
   await sendJson('POST', '/transactions/category', change)
 }
 
+/** Moves entries to an account, or out of any: all of them, or none. */
+export async function assignTransactions(change: {
+  readonly ids: readonly string[]
+  /** An empty text is no account. */
+  readonly account: string
+}): Promise<void> {
+  const { ids, account } = change
+  await sendJson('POST', '/transactions/account', { ids, ...(account !== '' && { account }) })
+}
+
 /** Deletes entries: all of them, or none. */
 export async function deleteTransactions(ids: readonly string[]): Promise<void> {
   await sendJson('POST', '/transactions/delete', { ids })
@@ -156,6 +169,7 @@ export function movementBody(movement: Movement): Json {
     direction: movement.direction,
     amount_cents: movement.amountCents,
     note: movement.note,
+    ...(movement.account !== '' && { account: movement.account }),
   }
 }
 
@@ -190,6 +204,7 @@ export function parseMovement(source: Json): Movement {
     direction: oneOf(source, 'direction', DIRECTIONS),
     amountCents: whole(source, 'amount_cents'),
     note: text(source, 'note'),
+    account: optional(source, 'account', text) ?? '',
   }
 }
 

@@ -6,6 +6,7 @@ import {
   type Filter,
   NO_FILTER,
   type Transaction,
+  useAssignTransactions,
   useDeleteTransactions,
   useFilteredSheet,
   useMoveTransactions,
@@ -15,7 +16,7 @@ import { Panel } from '../shared/Panel'
 import table from '../shared/Table.module.css'
 import { EntryDialog } from './EntryDialog'
 import { FilterBar } from './FilterBar'
-import { type CategoryChange, SelectionBar } from './SelectionBar'
+import { type Destination, SelectionBar } from './SelectionBar'
 import { TagBar } from './TagBar'
 import { TransactionTable } from './TransactionTable'
 import { UndoNote } from './UndoNote'
@@ -41,16 +42,17 @@ export function TransactionsPanel({
   const [edited, setEdited] = useState<Transaction>()
   const [deleted, setDeleted] = useState<readonly Transaction[]>([])
   const [selected, setSelected] = useState<ReadonlySet<string>>(NOTHING)
+  const unmark = () => setSelected(NOTHING)
   // Both live here because the table is gone once the last entry is.
   const move = useMoveTransactions()
-  const moveAndUnmark = (change: CategoryChange) => move.run(change, () => setSelected(NOTHING))
+  const assign = useAssignTransactions()
   const remove = useDeleteTransactions()
   const removeAndTell = (transactions: readonly Transaction[], onDone?: () => void) =>
     remove.run(
       transactions.map(({ id }) => id),
       () => {
         setDeleted(transactions)
-        setSelected(NOTHING)
+        unmark()
         onDone?.()
       },
     )
@@ -59,6 +61,21 @@ export function TransactionsPanel({
   // Only what the person sees: a filter hides the other marked ones.
   const chosen =
     sheet.status === 'success' ? sheet.data.transactions.filter(({ id }) => selected.has(id)) : []
+  const moveAndUnmark = (destination: Destination) => {
+    const ids = chosen.map(({ id }) => id)
+    switch (destination.kind) {
+      case 'category':
+        assign.reset()
+        move.run({ ids, category: destination.category }, unmark)
+        break
+      case 'account':
+        move.reset()
+        assign.run({ ids, account: destination.account }, unmark)
+        break
+      default:
+        destination satisfies never
+    }
+  }
 
   return (
     <Panel title={ENTRY_TEXTS.title}>
@@ -94,9 +111,14 @@ export function TransactionsPanel({
         <SelectionBar
           chosen={chosen}
           categories={categories}
-          move={{ ...move, run: moveAndUnmark }}
+          move={{
+            run: moveAndUnmark,
+            isRunning: move.isRunning || assign.isRunning,
+            failure: move.failure ?? assign.failure,
+            reset: move.reset,
+          }}
           remove={{ ...remove, run: removeAndTell }}
-          onClear={() => setSelected(NOTHING)}
+          onClear={unmark}
         />
       )}
       {selected.size === 0 && deleted.length > 0 && (
