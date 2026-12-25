@@ -1,0 +1,94 @@
+import { ACCOUNT_TEXTS } from '../../constants/accounts'
+import { ENTRY_TEXTS } from '../../constants/entries'
+import { FIELD_LABELS } from '../../constants/fields'
+import { type Account, type Statement, useStatements } from '../../hooks/useAccounts'
+import { formatCents, formatDate } from '../../lib/format'
+import { Button } from '../shared/Button'
+import { Loaded } from '../shared/Loaded'
+import { Panel } from '../shared/Panel'
+import table from '../shared/Table.module.css'
+
+/**
+ * Statements of a credit card.
+ *
+ * @param props.onPay - starts the payment; missing when no account can pay
+ */
+export function StatementsPanel({
+  card,
+  onPay,
+}: {
+  readonly card: Account
+  readonly onPay: ((statement: Statement) => void) | undefined
+}) {
+  const statements = useStatements(card.id)
+  return (
+    <Panel title={ACCOUNT_TEXTS.statementsOf(card.name)}>
+      <p>{ACCOUNT_TEXTS.statementNote}</p>
+      <Loaded remote={statements}>
+        {(list) => (
+          <div className={table.frame}>
+            <table className={table.table}>
+              <thead>
+                <tr>
+                  <th scope="col">{ACCOUNT_TEXTS.dueOn}</th>
+                  <th scope="col" className={table.number}>
+                    {FIELD_LABELS.amount_cents}
+                  </th>
+                  <th scope="col">{ACCOUNT_TEXTS.closesOn}</th>
+                  <th scope="col">{ACCOUNT_TEXTS.state}</th>
+                  <th scope="col" className={table.actions}>
+                    {ENTRY_TEXTS.actions}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.map((statement, index) => {
+                  const dueOn = formatDate(statement.dueOn)
+                  const { amountCents, remainingCents } = statement
+                  const isPartlyPaid = remainingCents > 0 && remainingCents < amountCents
+                  return (
+                    <tr key={statement.closesOn}>
+                      <th scope="row" className={table.date}>
+                        {dueOn}
+                      </th>
+                      <td className={table.number}>{formatCents(amountCents)}</td>
+                      <td className={table.date}>{formatDate(statement.closesOn)}</td>
+                      <td className={table.muted}>
+                        {stateOf(statement, list[index - 1])}
+                        {isPartlyPaid && (
+                          <span className={table.detail}>
+                            {ACCOUNT_TEXTS.remaining(formatCents(remainingCents))}
+                          </span>
+                        )}
+                      </td>
+                      <td className={table.actions}>
+                        {onPay !== undefined && remainingCents > 0 && (
+                          <Button
+                            kind="quiet"
+                            aria-label={ACCOUNT_TEXTS.payOf(dueOn)}
+                            onClick={() => onPay(statement)}
+                          >
+                            {ACCOUNT_TEXTS.pay}
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Loaded>
+    </Panel>
+  )
+}
+
+function stateOf(statement: Statement, previous: Statement | undefined): string {
+  if (statement.closed) {
+    const isPaid = statement.amountCents > 0 && statement.remainingCents === 0
+    return isPaid ? ACCOUNT_TEXTS.paid : ACCOUNT_TEXTS.closed
+  }
+  // The open statement comes right after the last closed one.
+  return (previous?.closed ?? true) ? ACCOUNT_TEXTS.open : ACCOUNT_TEXTS.next
+}

@@ -5,15 +5,17 @@ import {
   createTransfer,
   deleteTransfer,
   fetchAccounts,
+  fetchStatements,
   fetchTransfers,
   removeAccount,
+  type Statement,
   type Transfer,
   updateAccount,
 } from '../lib/api/accounts'
 import { useChange } from './useChange'
 import { type Remote, useRemote } from './useRemote'
 
-export type { Account, AccountInput, Transfer }
+export type { Account, AccountInput, Statement, Transfer }
 
 /** Loads every account, the removed ones included. */
 export function useAccounts(): Remote<readonly Account[]> {
@@ -27,6 +29,11 @@ export function useAccounts(): Remote<readonly Account[]> {
 export function useAccountNames(): readonly Account[] {
   const accounts = useAccounts()
   return accounts.status === 'success' ? accounts.data : []
+}
+
+/** Loads the statements of a credit card. */
+export function useStatements(id: string): Remote<readonly Statement[]> {
+  return useRemote(['statements', id], (signal) => fetchStatements(id, signal))
 }
 
 /** Loads the latest transfers. */

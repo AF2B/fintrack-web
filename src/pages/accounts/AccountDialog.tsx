@@ -1,6 +1,8 @@
 import { useState } from 'react'
 
 import { ACCOUNT_LIMITS, ACCOUNT_TEXTS } from '../../constants/accounts'
+import { DAY_LIMITS } from '../../constants/commitments'
+import type { FieldName } from '../../constants/fields'
 import { type Account, useCreateAccount, useUpdateAccount } from '../../hooks/useAccounts'
 import { parseCents, toAmountText } from '../../lib/format'
 import { Dialog } from '../shared/Dialog'
@@ -23,6 +25,7 @@ export function AccountDialog({
   const create = useCreateAccount()
   const update = useUpdateAccount()
   const [invalid, setInvalid] = useState<readonly string[]>([])
+  const [isCard, setIsCard] = useState(account?.card !== undefined)
   const change = account === undefined ? create : update
   const refused = [...invalid, ...(change.failure?.fields ?? [])]
 
@@ -32,7 +35,13 @@ export function AccountDialog({
     if (initialCents === undefined) {
       return
     }
-    const input = { name: readText(data, 'name'), initialCents }
+    const card = isCard
+      ? {
+          closingDay: Number(readText(data, 'closing_day')),
+          dueDay: Number(readText(data, 'due_day')),
+        }
+      : undefined
+    const input = { name: readText(data, 'name'), initialCents, card }
     if (account === undefined) {
       create.run(input, onClose)
     } else {
@@ -71,8 +80,47 @@ export function AccountDialog({
             />
           )}
         </Field>
+        <label>
+          <input
+            type="checkbox"
+            checked={isCard}
+            onChange={(event) => setIsCard(event.target.checked)}
+          />{' '}
+          {ACCOUNT_TEXTS.isCard}
+        </label>
+        {isCard && (
+          <>
+            <DayField name="closing_day" initial={account?.card?.closingDay} invalid={refused} />
+            <DayField name="due_day" initial={account?.card?.dueDay} invalid={refused} />
+          </>
+        )}
       </Form>
     </Dialog>
+  )
+}
+
+function DayField({
+  name,
+  initial,
+  invalid,
+}: {
+  readonly name: FieldName
+  readonly initial: number | undefined
+  readonly invalid: readonly string[]
+}) {
+  return (
+    <Field name={name} invalid={invalid}>
+      {(control) => (
+        <input
+          {...control}
+          type="number"
+          required
+          min={DAY_LIMITS.min}
+          max={DAY_LIMITS.max}
+          defaultValue={initial}
+        />
+      )}
+    </Field>
   )
 }
 

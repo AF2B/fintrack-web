@@ -16,6 +16,22 @@ export const ACCOUNT_TEXTS = {
   balance: 'Saldo hoje',
   initial: 'Valor inicial',
   initialHint: 'Antes do primeiro lançamento. Use - se devia',
+  isCard: 'É um cartão de crédito',
+  cardDays: (closingDay: number, dueDay: number) =>
+    `Cartão · fecha dia ${closingDay}, vence dia ${dueDay}`,
+  statementsOf: (name: string) => `Faturas · ${name}`,
+  statementNote:
+    'Compra no dia do fechamento entra na fatura seguinte. Pagar é uma transferência para o cartão: não conta como gasto de novo.',
+  closesOn: 'Fecha em',
+  dueOn: 'Vence em',
+  state: 'Situação',
+  closed: 'Fechada',
+  paid: 'Paga',
+  remaining: (amount: string) => `Falta ${amount}`,
+  open: 'Aberta',
+  next: 'Futura',
+  pay: 'Pagar',
+  payOf: (dueOn: string) => `Pagar a fatura de ${dueOn}`,
   deleteTitle: 'Excluir conta',
   deleteQuestion: (name: string) =>
     `Excluir a conta “${name}”? Os lançamentos dela continuam na planilha, com o nome dela.`,

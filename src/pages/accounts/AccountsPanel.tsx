@@ -46,7 +46,14 @@ export function AccountsPanel({
           <tbody>
             {accounts.map((account) => (
               <tr key={account.id}>
-                <th scope="row">{account.name}</th>
+                <th scope="row">
+                  {account.name}
+                  {account.card !== undefined && (
+                    <span className={table.detail}>
+                      {ACCOUNT_TEXTS.cardDays(account.card.closingDay, account.card.dueDay)}
+                    </span>
+                  )}
+                </th>
                 <td className={table.number}>{formatCents(account.balanceCents)}</td>
                 <td className={table.number}>{formatCents(account.initialCents)}</td>
                 <td className={table.actions}>

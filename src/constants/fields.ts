@@ -19,6 +19,8 @@ export const FIELD_LABELS = {
   icon: 'Ícone',
   account: 'Conta',
   initial_cents: 'Valor inicial',
+  closing_day: 'Dia do fechamento',
+  due_day: 'Dia do vencimento',
   from: 'De',
   to: 'Para',
 } as const
