@@ -12,16 +12,19 @@ import { Field } from './Form'
  * Fields of an entry, whenever it happens.
  *
  * @param props.initial - movement being changed; missing for a new one
+ * @param props.amountLabel - replaces the usual label of the amount
  * @param props.children - fields that say when it happens
  */
 export function EntryFields({
   initial,
   children,
   categories,
+  amountLabel,
   invalid,
 }: {
   readonly initial: Movement | undefined
   readonly categories: readonly Category[]
+  readonly amountLabel?: string
   readonly invalid: readonly string[]
   readonly children: ReactNode
 }) {
@@ -37,7 +40,7 @@ export function EntryFields({
           />
         )}
       </Field>
-      <Field name="amount_cents" invalid={invalid}>
+      <Field name="amount_cents" label={amountLabel} invalid={invalid}>
         {(control) => (
           <input
             {...control}

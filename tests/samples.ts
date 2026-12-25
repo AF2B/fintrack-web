@@ -62,3 +62,30 @@ export const HOME = {
   'GET /transactions?month=2026-04': SHEET,
   'GET /transactions?month=2026-03': EMPTY_SHEET,
 }
+
+export const PLANS = {
+  plans: [
+    {
+      id: 'course',
+      description: 'Curso',
+      category: 'lazer',
+      total_cents: 100_000,
+      count: 3,
+      paid_count: 1,
+      remaining_count: 2,
+      remaining_cents: 66_667,
+      next_month: '2026-05',
+      next_amount_cents: 33_333,
+    },
+  ],
+  committed_cents: 66_667,
+  committed_soon_cents: 66_667,
+  soon_months: 3,
+}
+
+/** What the page of commitments asks for. */
+export const COMMITMENTS = {
+  'GET /months': HOME['GET /months'],
+  'GET /categories': CATEGORIES,
+  'GET /installment-plans': PLANS,
+}

@@ -1,0 +1,81 @@
+import { screen, within } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+
+import { COMMITMENT_TEXTS } from '../src/constants/commitments'
+import { FIELD_LABELS, FORM_TEXTS } from '../src/constants/fields'
+import { PATHS } from '../src/constants/paths'
+import { ERROR_TEXTS } from '../src/constants/remote'
+import { renderApp } from './renderApp'
+import { COMMITMENTS, PLANS } from './samples'
+import { problem, stubServer } from './server'
+
+const NO_CONTENT = new Response(null, { status: 204 })
+
+describe('installments', () => {
+  it('shows what is left to pay', async () => {
+    stubServer(COMMITMENTS)
+    renderApp(PATHS.commitments)
+
+    const row = await screen.findByRole('row', { name: /Curso/ })
+    expect(row).toHaveTextContent('1 de 3 pagas')
+    expect(row).toHaveTextContent('maio de 2026')
+    expect(row).toHaveTextContent(/R\$\s666,67/)
+    expect(screen.getByLabelText(COMMITMENT_TEXTS.totals)).toHaveTextContent('Próximos 3 meses')
+  })
+
+  it('splits a purchase', async () => {
+    const sent = stubServer({
+      ...COMMITMENTS,
+      'GET /installment-plans': { ...PLANS, plans: [] },
+      'POST /installment-plans': new Response(null, { status: 201 }),
+    })
+    renderApp(PATHS.commitments)
+
+    expect(await screen.findByText(COMMITMENT_TEXTS.noPlans)).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: COMMITMENT_TEXTS.addPlan }))
+    const dialog = within(screen.getByRole('dialog'))
+    await userEvent.type(dialog.getByLabelText(FIELD_LABELS.description), 'Curso')
+    await userEvent.type(dialog.getByLabelText(COMMITMENT_TEXTS.totalAmount), '1000')
+    const count = dialog.getByLabelText(FIELD_LABELS.installments)
+    await userEvent.clear(count)
+    await userEvent.type(count, '3')
+    await userEvent.click(dialog.getByRole('button', { name: FORM_TEXTS.save }))
+
+    expect(await screen.findByText(COMMITMENT_TEXTS.noPlans)).toBeVisible()
+    expect(sent.find(({ method }) => method === 'POST')).toMatchObject({
+      path: '/installment-plans',
+      body: { description: 'Curso', amount_cents: 100_000, installments: 3, date: '2026-04-01' },
+    })
+  })
+
+  it.each([
+    { action: COMMITMENT_TEXTS.anticipate, method: 'POST', path: '/anticipate' },
+    { action: COMMITMENT_TEXTS.settle, method: 'POST', path: '/settle' },
+    { action: FORM_TEXTS.delete, method: 'DELETE', path: '' },
+  ])('asks before: $action', async ({ action, method, path }) => {
+    const address = `/installment-plans/course${path}`
+    const sent = stubServer({ ...COMMITMENTS, [`${method} ${address}`]: NO_CONTENT })
+    renderApp(PATHS.commitments)
+
+    await userEvent.click(await screen.findByRole('button', { name: `${action} Curso` }))
+    expect(sent.every((request) => request.method === 'GET')).toBe(true)
+    const dialog = within(screen.getByRole('dialog'))
+    await userEvent.click(dialog.getByRole('button', { name: action }))
+
+    expect(sent).toContainEqual({ method, path: address, body: undefined })
+  })
+
+  it('says when there is nothing ahead', async () => {
+    stubServer({
+      ...COMMITMENTS,
+      'POST /installment-plans/course/settle': problem(409, 'nothing_ahead'),
+    })
+    renderApp(PATHS.commitments)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Quitar Curso' }))
+    const dialog = within(screen.getByRole('dialog'))
+    await userEvent.click(dialog.getByRole('button', { name: COMMITMENT_TEXTS.settle }))
+    expect(await dialog.findByRole('alert')).toHaveTextContent(ERROR_TEXTS['nothing_ahead'] ?? '')
+  })
+})

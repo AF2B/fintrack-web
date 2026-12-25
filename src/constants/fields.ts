@@ -6,6 +6,7 @@ export const FIELD_LABELS = {
   amount_cents: 'Valor',
   date: 'Data',
   note: 'Nota',
+  installments: 'Parcelas',
   label: 'Nome',
   icon: 'Ícone',
 } as const
