@@ -2,8 +2,9 @@
 
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
+IMAGE ?= fintrack-web:local
 
-.PHONY: help install run build preview storybook storybook-build test lint typecheck format format-check audit check ci clean
+.PHONY: help install run build preview storybook storybook-build test lint typecheck format format-check audit check ci image clean
 
 help: ## List the available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -47,6 +48,9 @@ audit: ## Look for known vulnerabilities in the dependencies
 check: format-check lint typecheck test ## What a change must pass before a push
 
 ci: check audit build storybook-build ## Everything the pipeline enforces
+
+image: build ## Build the container image
+	docker build --tag $(IMAGE) .
 
 clean: ## Remove the build output
 	rm -rf dist storybook-static

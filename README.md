@@ -14,6 +14,19 @@ make run    # http://localhost:5173
 8080; [fintrack](https://github.com/AF2B/fintrack) starts every service at once.
 `make` lists every target; `make ci` is what the pipeline runs.
 
+## Container
+
+`make image` builds the site and puts it behind nginx, which also sends `/api` to
+the gateway.
+
+| Variable          | Default        | Meaning                                                                   |
+| ----------------- | -------------- | ------------------------------------------------------------------------- |
+| `GATEWAY_ADDRESS` | `gateway:8080` | Host and port of the gateway. In Kubernetes, the full name of the service |
+
+The image listens on 8080, answers `/healthz` and runs with a read-only disk and a
+writable `/tmp`. Only the login proxy may reach it: the gateway trusts the
+`X-Forwarded-Email` that arrives here.
+
 ## Rules
 
 - The site never calculates money: it shows the cents the services send.
