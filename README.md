@@ -45,6 +45,19 @@ flowchart TD
   explain --> submit
 ```
 
+A statement of the bank is reviewed before it is recorded. The server keeps nothing
+in between: the lines are in the browser until the person saves them.
+
+```mermaid
+flowchart TD
+  file([Person chooses files]) --> review["Server reads them and records nothing"]
+  review --> lines["Every line, with a suggested category.<br/>What is already recorded starts out"]
+  lines --> chosen["Person marks lines and changes categories"]
+  chosen --> batch{{"Did the server accept all of them?"}}
+  batch -->|yes| month([Shows the last month of the file])
+  batch -->|no| lines
+```
+
 ## Container
 
 `make image` builds the site and puts it behind nginx, which also sends `/api` to

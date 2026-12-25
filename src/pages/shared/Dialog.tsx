@@ -5,14 +5,17 @@ import styles from './Dialog.module.css'
 /**
  * Window over the page. It stays open while it is rendered.
  *
+ * @param props.size - `wide` fits a table
  * @param props.onClose - called when a person leaves, with Esc included
  */
 export function Dialog({
   title,
+  size = 'normal',
   onClose,
   children,
 }: {
   readonly title: string
+  readonly size?: 'normal' | 'wide'
   readonly onClose: () => void
   readonly children: ReactNode
 }) {
@@ -32,7 +35,7 @@ export function Dialog({
     <dialog
       ref={dialog}
       aria-labelledby={titleId}
-      className={styles.dialog}
+      className={`${styles.dialog} ${styles[size]}`}
       onCancel={(event) => {
         // A file field sends the same event when nothing is chosen.
         if (event.target !== event.currentTarget) {
