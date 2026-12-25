@@ -26,6 +26,10 @@ export const GOAL_TEXTS = {
   goals: 'Metas financeiras',
   add: 'Nova meta',
   edit: 'Editar meta',
+  importTitle: 'Importar metas e envelopes',
+  importNote:
+    'Uma meta com o mesmo nome e um envelope do mesmo mês e categoria são substituídos. O resto continua.',
+  fileName: 'metas.xlsx',
   empty: 'Nenhuma meta criada.',
   totals: 'Total das metas',
   saved: 'Acumulado',

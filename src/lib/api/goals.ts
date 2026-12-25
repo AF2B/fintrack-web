@@ -88,6 +88,14 @@ export async function contribute({ goalId, id, amountCents }: Contribution): Pro
   await sendJson('PUT', `/goals/${goalId}/contributions/${id}`, { amount_cents: amountCents })
 }
 
+/** Address of the file with every goal and budget. */
+export const GOALS_FILE_PATH = '/goals/file'
+
+/** Reads goals and budgets from a file: all of them, or none. */
+export async function importGoals(files: readonly File[]): Promise<void> {
+  await sendJson('POST', GOALS_FILE_PATH, files[0])
+}
+
 function toBody(input: GoalInput): Json {
   return {
     name: input.name,

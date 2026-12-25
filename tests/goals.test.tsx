@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
+import { FILE_TEXTS } from '../src/constants/files'
 import { FIELD_LABELS, FIELD_PROBLEMS, FORM_TEXTS } from '../src/constants/fields'
 import { GOAL_STATUS_LABELS, GOAL_TEXTS } from '../src/constants/goals'
 import { PATHS } from '../src/constants/paths'
@@ -95,5 +96,54 @@ describe('goals', () => {
     expect(attempts).toHaveLength(2)
     expect(attempts[0]).toEqual(attempts[1])
     expect(attempts[0]).toMatchObject({ body: { amount_cents: 20_000 } })
+  })
+})
+
+describe('file', () => {
+  const FILE = new File(['sheet'], 'metas.xlsx')
+
+  it('lists every line to fix, then accepts the file', async () => {
+    let answer = problem(422, 'invalid_value', undefined, [
+      { sheet: 'Metas', line: 4, column: 'Valor alvo' },
+      { sheet: 'Envelopes', line: 9, column: 'Mês' },
+    ])
+    const sent = stubServer({ ...PAGE, 'POST /goals/file': () => answer })
+    renderApp(PATHS.goals)
+
+    await userEvent.click(await screen.findByRole('button', { name: FILE_TEXTS.importSheet }))
+    const send = screen.getByRole('button', { name: FILE_TEXTS.send })
+    expect(send).toBeDisabled()
+    await userEvent.upload(screen.getByLabelText(FILE_TEXTS.file), FILE)
+    await userEvent.click(send)
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Metas · linha 4 · Valor alvo')
+    expect(alert).toHaveTextContent('Envelopes · linha 9 · Mês')
+
+    answer = new Response(null, { status: 204 })
+    await userEvent.click(send)
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(sent.find(({ method }) => method === 'POST')?.body).toBe(FILE)
+  })
+
+  it('is saved with its name, or says why not', async () => {
+    let answer = new Response('sheet')
+    stubServer({ ...PAGE, 'GET /goals/file': () => answer })
+    vi.stubGlobal('URL', { createObjectURL: () => 'blob:file', revokeObjectURL: () => undefined })
+    const names: string[] = []
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function click(
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download)
+    })
+    renderApp(PATHS.goals)
+
+    const button = await screen.findByRole('button', { name: FILE_TEXTS.exportSheet })
+    await userEvent.click(button)
+    await vi.waitFor(() => expect(names).toEqual([GOAL_TEXTS.fileName]))
+
+    answer = problem(502, 'service_unavailable')
+    await userEvent.click(button)
+    expect(await screen.findByRole('alert')).toBeVisible()
+    expect(names).toHaveLength(1)
   })
 })

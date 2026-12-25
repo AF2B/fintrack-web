@@ -10,12 +10,14 @@ import {
   type Goals,
   type GoalsSummary,
   type GoalStatus,
+  GOALS_FILE_PATH,
+  importGoals,
   updateGoal,
 } from '../lib/api/goals'
 import { useChange } from './useChange'
 import { type Remote, useRemote } from './useRemote'
 
-export { GOAL_KINDS }
+export { GOAL_KINDS, GOALS_FILE_PATH }
 export type { Goal, GoalInput, GoalKind, Goals, GoalsSummary, GoalStatus }
 
 /** Loads the goals. */
@@ -34,3 +36,6 @@ export const useDeleteGoal = () => useChange(deleteGoal)
 
 /** Puts money in a goal. */
 export const useContribute = () => useChange(contribute)
+
+/** Reads goals and budgets from a file. */
+export const useImportGoals = () => useChange(importGoals)

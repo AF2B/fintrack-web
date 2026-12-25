@@ -3,6 +3,10 @@ export const REMOTE_TEXTS = {
   loading: 'Carregando…',
   retry: 'Tentar de novo',
   requestId: 'Código do atendimento:',
+  refusedFile: 'O arquivo tem problemas, e nada foi gravado.',
+  refusedLines: 'Corrija e envie de novo:',
+  refusedLine: (source: string, line: number, column: string) =>
+    [source, line === 0 ? '' : `linha ${line}`, column].filter((part) => part !== '').join(' · '),
   unknownError: 'Não foi possível falar com o servidor. Tente de novo.',
 } as const
 
