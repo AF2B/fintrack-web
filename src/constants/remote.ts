@@ -29,6 +29,8 @@ export const ERROR_TEXTS: Readonly<Record<string, string>> = {
   plan_changed: 'O parcelamento mudou depois que você abriu esta tela. Feche e confira.',
   nothing_ahead: 'Não há parcela futura neste parcelamento.',
   unreadable_backup: 'O arquivo não é um backup do FinTrack.',
+  receipts_full:
+    'Os comprovantes já ocupam os 20 MB que cabem no backup. Remova algum para enviar outro.',
   too_large: 'O arquivo é grande demais.',
   goal_completed: 'A meta já chegou ao alvo.',
   ledger_unavailable: 'Os lançamentos não puderam ser lidos agora. Tente de novo.',

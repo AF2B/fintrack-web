@@ -1,5 +1,6 @@
 import { DIRECTION_LABELS, DIRECTION_SIGNS, ENTRY_TEXTS } from '../../constants/entries'
 import { FIELD_LABELS, FORM_TEXTS } from '../../constants/fields'
+import { RECEIPT_TEXTS } from '../../constants/receipts'
 import { useAccountNames } from '../../hooks/useAccounts'
 import type { Category } from '../../hooks/useCategories'
 import type { Change } from '../../hooks/useChange'
@@ -10,6 +11,7 @@ import { Button } from '../shared/Button'
 import { categoryLabel } from '../shared/categoryLabel'
 import { ConfirmButton } from '../shared/ConfirmButton'
 import table from '../shared/Table.module.css'
+import { ReceiptLink } from './ReceiptLink'
 import styles from './TransactionTable.module.css'
 
 /**
@@ -18,6 +20,7 @@ import styles from './TransactionTable.module.css'
  * @param props.selected - identifiers of the marked entries
  * @param props.onSelect - marks exactly these entries
  * @param props.remove - deletes entries, once a person confirms
+ * @param props.onProve - attaches the file that proves an entry
  */
 export function TransactionTable({
   transactions,
@@ -28,6 +31,7 @@ export function TransactionTable({
   onSelect,
   remove,
   onEdit,
+  onProve,
 }: {
   readonly transactions: readonly Transaction[]
   readonly count: number
@@ -37,6 +41,7 @@ export function TransactionTable({
   readonly onSelect: (ids: ReadonlySet<string>) => void
   readonly remove: Change<readonly Transaction[]>
   readonly onEdit: (transaction: Transaction) => void
+  readonly onProve: (transaction: Transaction) => void
 }) {
   const accounts = useAccountNames()
   const isAllMarked = transactions.every(({ id }) => selected.has(id))
@@ -124,6 +129,13 @@ export function TransactionTable({
                     >
                       {FORM_TEXTS.edit}
                     </Button>
+                    <Button
+                      kind="quiet"
+                      aria-label={RECEIPT_TEXTS.of(transaction.description)}
+                      onClick={() => onProve(transaction)}
+                    >
+                      {RECEIPT_TEXTS.title}
+                    </Button>
                     <ConfirmButton
                       kind="quiet"
                       label={FORM_TEXTS.delete}
@@ -157,6 +169,11 @@ function Description({ transaction }: { readonly transaction: Transaction }) {
         </span>
       )}
       {note !== '' && <span className={styles.note}>{note}</span>}
+      {transaction.hasReceipt && (
+        <span className={styles.note}>
+          <ReceiptLink transaction={transaction} />
+        </span>
+      )}
     </>
   )
 }

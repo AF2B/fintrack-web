@@ -16,6 +16,7 @@ import { Panel } from '../shared/Panel'
 import table from '../shared/Table.module.css'
 import { EntryDialog } from './EntryDialog'
 import { FilterBar } from './FilterBar'
+import { ReceiptDialog } from './ReceiptDialog'
 import { type Destination, SelectionBar } from './SelectionBar'
 import { TagBar } from './TagBar'
 import { TransactionTable } from './TransactionTable'
@@ -57,6 +58,7 @@ export function TransactionsPanel({
       },
     )
   // Typing stays fast while the list follows behind.
+  const [proved, setProved] = useState<Transaction>()
   const sheet = useFilteredSheet(month, useDeferredValue(filter))
   // Only what the person sees: a filter hides the other marked ones.
   const chosen =
@@ -103,6 +105,7 @@ export function TransactionsPanel({
               onSelect={setSelected}
               remove={{ ...remove, run: removeAndTell }}
               onEdit={setEdited}
+              onProve={setProved}
             />
           )
         }
@@ -123,6 +126,9 @@ export function TransactionsPanel({
       )}
       {selected.size === 0 && deleted.length > 0 && (
         <UndoNote key={deleted[0]?.id} deleted={deleted} onDone={() => setDeleted([])} />
+      )}
+      {proved !== undefined && (
+        <ReceiptDialog transaction={proved} onClose={() => setProved(undefined)} />
       )}
       {edited !== undefined && (
         <EntryDialog
