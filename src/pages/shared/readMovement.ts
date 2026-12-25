@@ -1,5 +1,6 @@
 import { DIRECTIONS, type Movement } from '../../hooks/useTransactions'
-import { monthOf, parseCents } from '../../lib/format'
+import { monthOf } from '../../lib/format'
+import { readCents } from './AmountField'
 import { readText } from './Form'
 
 /** Movement that was typed, or the fields that must change first. */
@@ -10,7 +11,7 @@ export type TypedMovement = {
 
 /** Reads what {@link EntryFields} asks. The ledger checks everything else. */
 export function readMovement(data: FormData): TypedMovement {
-  const amountCents = parseCents(readText(data, 'amount_cents'))
+  const amountCents = readCents(data, 'amount_cents')
   const direction = DIRECTIONS.find((code) => code === readText(data, 'direction'))
   if (amountCents === undefined || amountCents === 0) {
     return { movement: undefined, invalid: ['amount_cents'] }

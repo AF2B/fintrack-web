@@ -34,13 +34,25 @@ const chartsRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/charts/ChartsPage'), 'ChartsPage'),
 })
 
+const goalsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: PATHS.goals,
+  component: lazyRouteComponent(() => import('../pages/goals/GoalsPage'), 'GoalsPage'),
+})
+
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: PATHS.settings,
   component: lazyRouteComponent(() => import('../pages/settings/SettingsPage'), 'SettingsPage'),
 })
 
-const routeTree = rootRoute.addChildren([homeRoute, commitmentsRoute, chartsRoute, settingsRoute])
+const routeTree = rootRoute.addChildren([
+  homeRoute,
+  commitmentsRoute,
+  chartsRoute,
+  goalsRoute,
+  settingsRoute,
+])
 
 /**
  * Builds the router with every route of the site.

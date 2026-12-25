@@ -103,3 +103,34 @@ export const COMMITMENTS = {
   'GET /installment-plans': PLANS,
   'GET /recurring': RECURRING,
 }
+
+export const TRIP = {
+  id: 'trip',
+  name: 'Viagem',
+  kind: 'compra',
+  target_cents: 600_000,
+  saved_cents: 60_000,
+  monthly_cents: 20_000,
+  deadline: '2027-12',
+  created_on: '2026-04-01',
+  remaining_cents: 540_000,
+  progress_bp: 1000,
+  months_left: 20,
+  projected_month: '2029-03',
+  required_monthly_cents: 27_000,
+  status: 'at_risk',
+}
+
+export const GOALS = {
+  goals: [TRIP],
+  summary: {
+    count: 1,
+    completed: 0,
+    at_risk: 1,
+    target_cents: 600_000,
+    saved_cents: 60_000,
+    remaining_cents: 540_000,
+    monthly_cents: 20_000,
+    progress_bp: 1000,
+  },
+}

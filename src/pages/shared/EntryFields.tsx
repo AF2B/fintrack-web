@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react'
 
 import { DIRECTION_LABELS, ENTRY_LIMITS } from '../../constants/entries'
-import { FORM_TEXTS } from '../../constants/fields'
 import type { Category } from '../../hooks/useCategories'
 import { DIRECTIONS, type Movement } from '../../hooks/useTransactions'
-import { toAmountText } from '../../lib/format'
+import { AmountField } from './AmountField'
 import { categoryLabel, selectableCategories } from './categoryLabel'
 import { Field } from './Form'
 
@@ -40,18 +39,12 @@ export function EntryFields({
           />
         )}
       </Field>
-      <Field name="amount_cents" label={amountLabel} invalid={invalid}>
-        {(control) => (
-          <input
-            {...control}
-            required
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder={FORM_TEXTS.amountHint}
-            defaultValue={initial === undefined ? '' : toAmountText(initial.amountCents)}
-          />
-        )}
-      </Field>
+      <AmountField
+        name="amount_cents"
+        label={amountLabel}
+        initial={initial?.amountCents}
+        invalid={invalid}
+      />
       <Field name="direction" invalid={invalid}>
         {(control) => (
           <select {...control} defaultValue={initial?.direction}>

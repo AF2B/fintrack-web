@@ -1,0 +1,78 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.25rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+}
+
+.header {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.header h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.status {
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status[data-status='overdue'] {
+  color: hsl(var(--destructive));
+}
+
+.status[data-status='completed'] {
+  color: var(--status-ok);
+}
+
+.kind {
+  margin: 0.25rem 0 1rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+}
+
+.plan {
+  display: grid;
+  gap: 0.25rem;
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+}
+
+.plan div {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.plan dt {
+  color: hsl(var(--muted-foreground));
+}
+
+.plan dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 1rem;
+}
