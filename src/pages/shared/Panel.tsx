@@ -18,7 +18,8 @@ export function Panel({
 }) {
   const titleId = useId()
   return (
-    <section aria-labelledby={titleId} className={styles.panel}>
+    // Takes the focus when the line that a person was on is removed.
+    <section aria-labelledby={titleId} tabIndex={-1} className={styles.panel}>
       <div className={styles.header}>
         <h2 id={titleId} className={styles.title}>
           {title}

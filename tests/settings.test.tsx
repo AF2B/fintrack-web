@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -34,6 +34,10 @@ describe('categories', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: SETTINGS_TEXTS.remove }))
     expect(await screen.findByRole('row', { name: /Moradia/ })).toBeVisible()
     expect(screen.queryByRole('row', { name: /Pet/ })).not.toBeInTheDocument()
+    // The button that opened the question left with its line.
+    await waitFor(() =>
+      expect(screen.getByRole('region', { name: SETTINGS_TEXTS.categories })).toHaveFocus(),
+    )
   })
 
   it('keeps the dialog open when the name is taken', async () => {

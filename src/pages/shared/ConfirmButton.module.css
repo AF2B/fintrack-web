@@ -1,3 +1,8 @@
+/* Only groups the button and its window: the layout is still of the page around. */
+.place {
+  display: contents;
+}
+
 .question {
   margin: 0 0 1.5rem;
 }
