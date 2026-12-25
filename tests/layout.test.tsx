@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { HOME_TEXTS } from '../src/constants/home'
 import { LAYOUT_TEXTS, MENU, SIGN_OUT_ADDRESS } from '../src/constants/layout'
 import { renderApp } from './renderApp'
+import { HOME } from './samples'
 import { stubServer } from './server'
 
 describe('frame', () => {
@@ -28,7 +29,7 @@ describe('frame', () => {
   })
 
   it('hides the person where there is no login', async () => {
-    stubServer({})
+    stubServer(HOME)
     renderApp('/')
 
     expect(await screen.findByRole('heading', { name: HOME_TEXTS.title })).toBeVisible()

@@ -1,0 +1,170 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
+import { beforeEach, describe, expect, it } from 'vitest'
+
+import { ENTRY_TEXTS } from '../src/constants/entries'
+import { FIELD_LABELS, FORM_TEXTS } from '../src/constants/fields'
+import { HOME_TEXTS } from '../src/constants/home'
+import { ERROR_TEXTS, REMOTE_TEXTS } from '../src/constants/remote'
+import { useMonthChoice } from '../src/hooks/useMonth'
+import { renderApp } from './renderApp'
+import { EMPTY_SHEET, HOME, RENT, SHEET } from './samples'
+import { problem, REQUEST_ID, stubServer } from './server'
+
+beforeEach(() => useMonthChoice.setState(useMonthChoice.getInitialState()))
+
+describe('month', () => {
+  it('shows the totals and the entries', async () => {
+    stubServer(HOME)
+    renderApp('/')
+
+    const row = await screen.findByRole('row', { name: /Aluguel/ })
+    expect(row).toHaveTextContent('06/04/2026')
+    expect(row).toHaveTextContent('🏠 Moradia')
+    expect(row).toHaveTextContent('Saída')
+    expect(row).toHaveTextContent(/− R\$\s1\.500,00/)
+    expect(screen.getByRole('row', { name: /Salário/ })).toHaveTextContent('1/3')
+    const summary = screen.getByLabelText(HOME_TEXTS.summary)
+    expect(summary).toHaveTextContent(/R\$\s3\.500,00/)
+    expect(summary).toHaveTextContent('30%')
+  })
+
+  it('opens another month', async () => {
+    stubServer(HOME)
+    renderApp('/')
+
+    await userEvent.selectOptions(await screen.findByLabelText(HOME_TEXTS.month), 'março de 2026')
+
+    expect(await screen.findByText(ENTRY_TEXTS.empty)).toBeVisible()
+    expect(screen.getByText(HOME_TEXTS.noSpending)).toBeVisible()
+    expect(screen.getByText(HOME_TEXTS.noIncome)).toBeVisible()
+  })
+
+  it('does not offer changes in a closed month', async () => {
+    stubServer({ ...HOME, 'GET /transactions?month=2026-04': { ...SHEET, closed: true } })
+    renderApp('/')
+
+    expect(await screen.findByRole('row', { name: /Aluguel/ })).toBeVisible()
+    expect(screen.getByText(HOME_TEXTS.closed)).toBeVisible()
+    expect(screen.queryByRole('button', { name: /Editar|Excluir/ })).not.toBeInTheDocument()
+  })
+
+  it('shows the request ID of a failure and recovers on retry', async () => {
+    let answer: unknown = problem(401, 'unauthenticated')
+    stubServer({ ...HOME, 'GET /months': () => answer })
+    renderApp('/')
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(ERROR_TEXTS['unauthenticated'] ?? '')
+    expect(alert).toHaveTextContent(REQUEST_ID)
+
+    answer = HOME['GET /months']
+    await userEvent.click(screen.getByRole('button', { name: REMOTE_TEXTS.retry }))
+    expect(await screen.findByRole('row', { name: /Aluguel/ })).toBeVisible()
+  })
+})
+
+describe('filter', () => {
+  it('asks the server, and says when nothing matches', async () => {
+    stubServer({
+      ...HOME,
+      'GET /transactions?month=2026-04&category=lazer': { ...SHEET, transactions: [] },
+    })
+    renderApp('/')
+
+    const bar = await screen.findByLabelText(ENTRY_TEXTS.filter)
+    await userEvent.selectOptions(within(bar).getByLabelText(FIELD_LABELS.category), 'lazer')
+    expect(await screen.findByText(ENTRY_TEXTS.noMatch)).toBeVisible()
+
+    await userEvent.click(screen.getByRole('button', { name: ENTRY_TEXTS.clearFilter }))
+    expect(await screen.findByRole('row', { name: /Aluguel/ })).toBeVisible()
+  })
+})
+
+describe('entry', () => {
+  it('is created in cents and opens its month', async () => {
+    const sent = stubServer({ ...HOME, 'POST /transactions': RENT })
+    renderApp('/')
+
+    await userEvent.click(await screen.findByRole('button', { name: ENTRY_TEXTS.add }))
+    const dialog = await screen.findByRole('dialog', { name: ENTRY_TEXTS.add })
+    await userEvent.type(within(dialog).getByLabelText(FIELD_LABELS.description), 'Cinema')
+    await userEvent.type(within(dialog).getByLabelText(FIELD_LABELS.amount_cents), '1.045,5')
+    await userEvent.selectOptions(within(dialog).getByLabelText(FIELD_LABELS.category), 'lazer')
+    const date = within(dialog).getByLabelText(FIELD_LABELS.date)
+    await userEvent.clear(date)
+    await userEvent.type(date, '2026-03-20')
+    await userEvent.click(within(dialog).getByRole('button', { name: FORM_TEXTS.save }))
+
+    expect(await screen.findByText(ENTRY_TEXTS.empty)).toBeVisible()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(sent.find(({ method }) => method === 'POST')?.body).toEqual({
+      description: 'Cinema',
+      category: 'lazer',
+      direction: 'saida',
+      amount_cents: 104_550,
+      date: '2026-03-20',
+      note: '',
+    })
+  })
+
+  it('offers no removed category, unless the entry already has it', async () => {
+    const old = { ...RENT, category: 'custom-1' }
+    stubServer({ ...HOME, 'GET /transactions?month=2026-04': { ...SHEET, transactions: [old] } })
+    renderApp('/')
+
+    await userEvent.click(await screen.findByRole('button', { name: ENTRY_TEXTS.add }))
+    const adding = within(screen.getByRole('dialog'))
+    expect(adding.queryByRole('option', { name: /Antiga/ })).not.toBeInTheDocument()
+    await userEvent.click(adding.getByRole('button', { name: FORM_TEXTS.cancel }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Editar Aluguel' }))
+    expect(
+      within(screen.getByRole('dialog')).getByLabelText(FIELD_LABELS.category),
+    ).toHaveDisplayValue(/Antiga/)
+  })
+
+  it('marks what is wrong before and after asking the server', async () => {
+    const sent = stubServer({
+      ...HOME,
+      'PUT /transactions/rent': problem(422, 'invalid_value', ['date']),
+    })
+    renderApp('/')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar Aluguel' }))
+    const amount = screen.getByLabelText(FIELD_LABELS.amount_cents)
+    expect(amount).toHaveValue('1.500,00')
+    await userEvent.clear(amount)
+    await userEvent.type(amount, 'mil')
+    await userEvent.click(screen.getByRole('button', { name: FORM_TEXTS.save }))
+    expect(amount).toBeInvalid()
+    expect(sent.filter(({ method }) => method === 'PUT')).toHaveLength(0)
+
+    await userEvent.clear(amount)
+    await userEvent.type(amount, '10')
+    await userEvent.click(screen.getByRole('button', { name: FORM_TEXTS.save }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(ERROR_TEXTS['invalid_value'] ?? '')
+    expect(within(screen.getByRole('dialog')).getByLabelText(FIELD_LABELS.date)).toBeInvalid()
+    expect(amount).toBeValid()
+  })
+
+  it('is only deleted after a confirmation', async () => {
+    let isDeleted = false
+    const sent = stubServer({
+      ...HOME,
+      'GET /transactions?month=2026-04': () => (isDeleted ? EMPTY_SHEET : SHEET),
+      'DELETE /transactions/rent': () => {
+        isDeleted = true
+        return new Response(null, { status: 204 })
+      },
+    })
+    renderApp('/')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Excluir Aluguel' }))
+    expect(sent.some(({ method }) => method === 'DELETE')).toBe(false)
+    const dialog = screen.getByRole('dialog', { name: ENTRY_TEXTS.deleteTitle })
+    await userEvent.click(within(dialog).getByRole('button', { name: FORM_TEXTS.delete }))
+
+    await waitFor(() => expect(screen.getByText(ENTRY_TEXTS.empty)).toBeVisible())
+  })
+})
