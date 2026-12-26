@@ -10,6 +10,7 @@ import { Button } from '../shared/Button'
 import { Loaded } from '../shared/Loaded'
 import { MonthPicker } from '../shared/MonthPicker'
 import { PageTitle } from '../shared/PageTitle'
+import { ChangesPanel } from './ChangesPanel'
 import { EntryDialog } from './EntryDialog'
 import styles from './HomePage.module.css'
 import { ImportEntries } from './ImportEntries'
@@ -56,6 +57,7 @@ function MonthPage({ selection }: { readonly selection: MonthSelection }) {
                   key={data.month}
                   sheet={data}
                   isCurrent={data.month === selection.current}
+                  isAhead={data.month > selection.current}
                   categories={list}
                 />
               )}
@@ -80,10 +82,13 @@ function MonthPage({ selection }: { readonly selection: MonthSelection }) {
 function Month({
   sheet,
   isCurrent,
+  isAhead,
   categories,
 }: {
   readonly sheet: Sheet
   readonly isCurrent: boolean
+  /** A month that did not start has only what is scheduled: nothing to compare. */
+  readonly isAhead: boolean
   readonly categories: readonly Category[]
 }) {
   const [filter, setFilter] = useState<Filter>(NO_FILTER)
@@ -99,6 +104,7 @@ function Month({
       <MonthActions sheet={sheet} />
       {isCurrent && <UpcomingPanel />}
       <SpendingPanel spending={sheet.spending} categories={categories} onChoose={openCategory} />
+      {!isAhead && <ChangesPanel month={sheet.month} categories={categories} />}
       <PressurePanel month={sheet.month} onChoose={openCategory} />
       <div ref={list}>
         <TransactionsPanel

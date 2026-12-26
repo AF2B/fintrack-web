@@ -105,6 +105,14 @@ export const FORECAST = {
   ],
 }
 
+/** Nothing before to compare with. */
+export const NO_CHANGES = {
+  previous_month: '2026-03',
+  until: null,
+  expense: { total_cents: 150_000, previous_cents: 0, difference_cents: 150_000 },
+  categories: [],
+}
+
 /** What the page of entries asks for. */
 export const HOME = {
   'GET /months': { current: '2026-04', months: ['2026-04', '2026-03'] },
@@ -112,6 +120,8 @@ export const HOME = {
   'GET /transactions?month=2026-04': SHEET,
   'GET /transactions?month=2026-03': EMPTY_SHEET,
   'GET /transactions/upcoming': { ...UPCOMING, expenses: [] },
+  'GET /months/2026-04/changes': NO_CHANGES,
+  'GET /months/2026-03/changes': NO_CHANGES,
   'GET /budgets/2026-04': BUDGETS,
   'GET /budgets/2026-03': { ...BUDGETS, budgets: BUDGETS.budgets.slice(1) },
 }
