@@ -1,5 +1,7 @@
 import {
   type Budget,
+  type Budgets,
+  type BudgetsSummary,
   type BudgetStatus,
   copyBudgets,
   fetchBudgets,
@@ -8,10 +10,10 @@ import {
 import { useChange } from './useChange'
 import { type Remote, useRemote } from './useRemote'
 
-export type { Budget, BudgetStatus }
+export type { Budget, Budgets, BudgetsSummary, BudgetStatus }
 
-/** Loads the budget of every category in a month. */
-export function useBudgets(month: string): Remote<readonly Budget[]> {
+/** Loads the budget of every category in a month, and their totals. */
+export function useBudgets(month: string): Remote<Budgets> {
   return useRemote(['budgets', month], (signal) => fetchBudgets(month, signal))
 }
 

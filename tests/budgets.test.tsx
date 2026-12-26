@@ -28,6 +28,14 @@ describe('budgets', () => {
     expect(free).toHaveTextContent(BUDGET_TEXTS.noLimit)
   })
 
+  it('adds them up, and tells what was spent outside them', async () => {
+    stubServer({ ...HOME, 'GET /goals': GOALS })
+    renderApp(PATHS.goals)
+
+    expect(await screen.findByText(BUDGET_TEXTS.unplanned)).toBeVisible()
+    expect(screen.getByText(/^R\$\s25,00$/)).toBeVisible()
+  })
+
   it.each([
     { typed: '1.500', cents: 150_000 },
     { typed: '', cents: 0 },

@@ -11,6 +11,9 @@ export const BUDGET_STATUS_LABELS: Readonly<Record<BudgetStatus, string>> = {
 /** Texts of the budgets. */
 export const BUDGET_TEXTS = {
   title: 'Envelopes do mês',
+  totals: 'Total dos envelopes',
+  totalLimit: 'Limite total',
+  unplanned: 'Fora dos envelopes',
   limit: 'Limite',
   spent: 'Gasto',
   available: 'Disponível',

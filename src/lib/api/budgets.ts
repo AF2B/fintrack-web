@@ -17,6 +17,19 @@ export type Budget = {
   readonly status: BudgetStatus
 }
 
+/** What the budgets of a month add up to. */
+export type BudgetsSummary = {
+  readonly limitCents: number
+  readonly spentCents: number
+  /** Negative once more than all the limits is spent. */
+  readonly remainingCents: number
+  /** What went to categories without a budget. */
+  readonly unplannedCents: number
+}
+
+/** Budget of every category in a month, and their totals. */
+export type Budgets = { readonly budgets: readonly Budget[]; readonly summary: BudgetsSummary }
+
 /** Limit that a person chooses. */
 export type BudgetLimit = {
   readonly month: string
@@ -26,9 +39,18 @@ export type BudgetLimit = {
 }
 
 /** Reads the budget of every category in a month. */
-export async function fetchBudgets(month: string, signal: AbortSignal): Promise<readonly Budget[]> {
+export async function fetchBudgets(month: string, signal: AbortSignal): Promise<Budgets> {
   const source = record(await getJson(`/budgets/${month}`, signal), 'budgets')
-  return list(source['budgets'], 'budgets', parseBudget)
+  const summary = record(source['summary'], 'summary')
+  return {
+    budgets: list(source['budgets'], 'budgets', parseBudget),
+    summary: {
+      limitCents: whole(summary, 'limit_cents'),
+      spentCents: whole(summary, 'spent_cents'),
+      remainingCents: whole(summary, 'remaining_cents'),
+      unplannedCents: whole(summary, 'unplanned_cents'),
+    },
+  }
 }
 
 /** Chooses the limit of a category in a month. */

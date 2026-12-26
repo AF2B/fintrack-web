@@ -99,7 +99,7 @@ function Month({
       <MonthActions sheet={sheet} />
       {isCurrent && <UpcomingPanel />}
       <SpendingPanel spending={sheet.spending} categories={categories} onChoose={openCategory} />
-      <PressurePanel month={sheet.month} />
+      <PressurePanel month={sheet.month} onChoose={openCategory} />
       <div ref={list}>
         <TransactionsPanel
           month={sheet.month}
