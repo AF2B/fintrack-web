@@ -131,6 +131,18 @@ describe('simulator', () => {
     expect(dialog.getByText(String(FIELD_PROBLEMS.last_month))).toBeVisible()
   })
 
+  // Firefox shows the field as text: only the pattern tells a month from another number.
+  it('only accepts a month that exists', async () => {
+    stubServer(SERVER)
+    renderApp(PATHS.simulation)
+    const dialog = await openDialog('monthly')
+    const pattern = dialog.getByLabelText(FIELD_LABELS.last_month).getAttribute('pattern')
+    const isAccepted = (text: string) => new RegExp(`^(?:${pattern})$`, 'v').test(text)
+
+    expect(['2026-01', '2026-10', '2026-12'].every(isAccepted)).toBe(true)
+    expect(['2026-00', '2026-13', '2026-1', '26-01'].some(isAccepted)).toBe(false)
+  })
+
   it('changes the daily spending, and takes the usual one back', async () => {
     stubServer({
       ...SERVER,

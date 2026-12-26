@@ -58,5 +58,6 @@ export const FORM_TEXTS = {
   edit: 'Editar',
   confirm: 'Confirmar',
   invalidField: 'Confira este campo.',
+  monthHint: 'AAAA-MM',
   amountHint: 'Ex.: 1.234,56',
 } as const
