@@ -87,6 +87,7 @@ describe('page of accounts', () => {
 
   it('pays the closed statement of a card with a transfer', async () => {
     const card = { ...WALLET, id: 'card', name: 'Cartão', card: { closing_day: 25, due_day: 5 } }
+    const otherCard = { ...card, id: 'other', name: 'Cartão da loja' }
     const statement = {
       closes_on: '2026-03-25',
       due_on: '2026-04-05',
@@ -97,7 +98,8 @@ describe('page of accounts', () => {
     }
     const sent = stubServer({
       ...PAGE,
-      'GET /accounts': [card, BANK],
+      'GET /accounts': [otherCard, card, BANK],
+      'GET /accounts/other/statements': [],
       'GET /accounts/card/statements': [
         { ...statement, closes_on: '2026-02-25', due_on: '2026-03-05', remaining_cents: 0 },
         statement,
