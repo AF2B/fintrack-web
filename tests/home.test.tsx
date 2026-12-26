@@ -364,6 +364,30 @@ describe('entry', () => {
     })
   })
 
+  it('repeats what the person was typing', async () => {
+    const sent = stubServer({ ...HOME, 'POST /recurring': new Response(null, { status: 201 }) })
+    renderApp('/')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Editar Aluguel,/ }))
+    const amount = screen.getByLabelText(FIELD_LABELS.amount_cents)
+    await userEvent.clear(amount)
+    await userEvent.type(amount, 'mil')
+    await userEvent.click(screen.getByRole('button', { name: COMMITMENT_TEXTS.repeat }))
+    expect(amount).toBeInvalid()
+    await userEvent.clear(amount)
+    await userEvent.type(amount, '1.600,00')
+    fireEvent.change(screen.getByLabelText(FIELD_LABELS.date), { target: { value: '2026-04-09' } })
+    await userEvent.click(screen.getByRole('button', { name: COMMITMENT_TEXTS.repeat }))
+    await userEvent.click(screen.getByRole('button', { name: FORM_TEXTS.save }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(sent.find(({ method }) => method === 'POST')?.body).toMatchObject({
+      amount_cents: 160_000,
+      day: 9,
+      source: 'rent',
+    })
+  })
+
   it('marks what is wrong before and after asking the server', async () => {
     const sent = stubServer({
       ...HOME,

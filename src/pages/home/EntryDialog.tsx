@@ -45,16 +45,20 @@ export function EntryDialog({
   const [invalid, setInvalid] = useState<readonly string[]>([])
   const day = useRef<HTMLInputElement>(null)
   const [isCopy, setIsCopy] = useState(false)
-  const [isRepeating, setIsRepeating] = useState(false)
+  const [repeated, setRepeated] = useState<Transaction>()
   const edited = isCopy ? undefined : transaction
   const change = edited === undefined ? create : update
   const refused = [...invalid, ...(change.failure?.fields ?? [])]
 
-  const submit = (data: FormData) => {
+  const read = (data: FormData): Entry | undefined => {
     const { movement, invalid: found } = readMovement(data)
     setInvalid(found)
-    if (movement !== undefined) {
-      save({ ...movement, date: readText(data, 'date') })
+    return movement && { ...movement, date: readText(data, 'date') }
+  }
+  const submit = (data: FormData) => {
+    const entry = read(data)
+    if (entry !== undefined) {
+      save(entry)
     }
   }
   const save = (entry: Entry) => {
@@ -75,8 +79,15 @@ export function EntryDialog({
     day.current?.focus() // the button is gone, and the day is what a copy changes most
   }
 
-  if (isRepeating && transaction !== undefined) {
-    return <RecurringDialog source={transaction} categories={categories} onClose={onClose} />
+  const repeat = (source: Transaction, form: HTMLFormElement | null) => {
+    const typed = form === null ? source : read(new FormData(form))
+    if (typed !== undefined) {
+      setRepeated({ ...source, ...typed, date: typed.date || source.date })
+    }
+  }
+
+  if (repeated !== undefined) {
+    return <RecurringDialog source={repeated} categories={categories} onClose={onClose} />
   }
   return (
     <Dialog title={edited === undefined ? ENTRY_TEXTS.add : ENTRY_TEXTS.edit} onClose={onClose}>
@@ -91,7 +102,9 @@ export function EntryDialog({
             <>
               <Button onClick={copy}>{ENTRY_TEXTS.copy}</Button>
               {edited.installment === undefined && (
-                <Button onClick={() => setIsRepeating(true)}>{COMMITMENT_TEXTS.repeat}</Button>
+                <Button onClick={({ currentTarget }) => repeat(edited, currentTarget.form)}>
+                  {COMMITMENT_TEXTS.repeat}
+                </Button>
               )}
             </>
           )

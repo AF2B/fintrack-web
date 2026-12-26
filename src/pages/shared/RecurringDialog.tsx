@@ -14,7 +14,8 @@ import { readMovement } from './readMovement'
  * Creates a recurring entry, or changes one.
  *
  * @param props.recurring - what to change; undefined for a new one
- * @param props.source - entry to repeat, which stays as the one of its month
+ * @param props.source - entry to repeat, which stays as the one of its month; its values
+ *   may be the ones that a person was typing
  */
 export function RecurringDialog({
   recurring,
