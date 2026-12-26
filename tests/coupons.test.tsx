@@ -164,6 +164,15 @@ describe('fiscal coupon', () => {
     expect(await findReview()).toBeDefined()
   })
 
+  it('never opens a link that is not of a coupon', async () => {
+    stubServer({ ...SERVER, 'POST /coupons/link': problem(422, 'invalid_coupon_link') })
+    renderApp(PATHS.home)
+    const reader = await readLink()
+
+    expect(await reader.findByText(ERROR_TEXTS['invalid_coupon_link'] ?? '')).toBeVisible()
+    expect(reader.queryByRole('link')).toBeNull()
+  })
+
   it('is found by the camera, which closes afterwards', async () => {
     const stop = stubCamera([[], [{ rawValue: '000201 payment' }], [{ rawValue: LINK }]])
     const sent = stubServer(SERVER)

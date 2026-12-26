@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react'
 
 import { COUPON_LIMITS, COUPON_TEXTS } from '../../constants/coupons'
+import { TAX_OFFICE_UNAVAILABLE } from '../../constants/remote'
 import type { Change } from '../../hooks/useChange'
 import type { ReviewedCoupon } from '../../hooks/useCoupons'
 import { Button } from '../shared/Button'
@@ -53,13 +54,12 @@ export function LinkForm({
           {change.isRunning ? COUPON_TEXTS.reading : COUPON_TEXTS.read}
         </Button>
       </div>
-      {change.failure !== undefined && (
-        <>
-          <FailureNote failure={change.failure} />
-          <a href={link} target="_blank" rel="noreferrer">
-            {COUPON_TEXTS.openLink}
-          </a>
-        </>
+      {change.failure !== undefined && <FailureNote failure={change.failure} />}
+      {/* Only then the server knows that the link is of a tax office. */}
+      {change.failure?.code === TAX_OFFICE_UNAVAILABLE && (
+        <a href={link} target="_blank" rel="noreferrer">
+          {COUPON_TEXTS.openLink}
+        </a>
       )}
     </form>
   )
