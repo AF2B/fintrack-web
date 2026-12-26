@@ -106,7 +106,7 @@ export function TransactionTable({
                   </td>
                 )}
                 <td className={`${table.date} ${styles.day}`}>{formatDate(transaction.date)}</td>
-                <td className={styles.what}>
+                <td className={`${table.words} ${styles.what}`}>
                   <Description transaction={transaction} />
                 </td>
                 <td className={styles.category}>

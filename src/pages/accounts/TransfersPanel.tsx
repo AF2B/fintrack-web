@@ -60,7 +60,7 @@ export function TransfersPanel({
                     return (
                       <tr key={id}>
                         <td className={table.date}>{formatDate(date)}</td>
-                        <td data-label={FIELD_LABELS.from}>
+                        <td data-label={FIELD_LABELS.from} className={table.words}>
                           {names[0]}
                           {note !== '' && <span className={table.detail}>{note}</span>}
                         </td>

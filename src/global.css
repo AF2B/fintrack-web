@@ -27,6 +27,7 @@ body {
   font-family: var(--font-sans);
   font-size: 1.125rem;
   line-height: 1.6;
+  overflow-wrap: break-word; /* a long link never makes the page scroll sideways */
 }
 
 a {

@@ -45,7 +45,7 @@ export function RecurringTable({
         <tbody>
           {recurring.map((item) => (
             <tr key={item.id}>
-              <td>
+              <td className={table.words}>
                 {item.description}
                 {item.note !== '' && <span className={table.detail}>{item.note}</span>}
               </td>
