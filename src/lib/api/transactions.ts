@@ -124,15 +124,16 @@ export async function fetchSheet(
 /** Looks for entries in every month. */
 export async function searchTransactions(filter: Filter, signal: AbortSignal): Promise<Found> {
   const query = new URLSearchParams(chosenIn(filter))
-  const answer = record(
-    await getJson(`/transactions/search?${query.toString()}`, signal),
-    'found entries',
-  )
-  return {
-    transactions: list(answer['transactions'], 'transactions', parseTransaction),
-    count: whole(answer, 'count'),
-    summary: parseSummary(answer['summary']),
-  }
+  return parseFound(await getJson(`/transactions/search?${query.toString()}`, signal))
+}
+
+/** Reads what is in a statement of a credit card, told by the day it closes. */
+export async function fetchStatementEntries(
+  card: string,
+  closesOn: string,
+  signal: AbortSignal,
+): Promise<Found> {
+  return parseFound(await getJson(`/accounts/${card}/statements/${closesOn}`, signal))
 }
 
 /** Creates an entry. Sending it again with the same key creates nothing. */
@@ -239,6 +240,15 @@ export function parseMovement(source: Json): Movement {
 /** An empty text accepts everything, and is not sent. */
 function chosenIn(filter: Filter): [string, string][] {
   return Object.entries(filter).filter(([, value]) => value !== '')
+}
+
+function parseFound(value: unknown): Found {
+  const source = record(value, 'found entries')
+  return {
+    transactions: list(source['transactions'], 'transactions', parseTransaction),
+    count: whole(source, 'count'),
+    summary: parseSummary(source['summary']),
+  }
 }
 
 function parseTransaction(value: unknown): Transaction {

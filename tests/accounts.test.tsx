@@ -85,6 +85,37 @@ describe('page of accounts', () => {
     })
   })
 
+  it('lists what is in a statement', async () => {
+    const card = { ...WALLET, id: 'card', name: 'Cartão', card: { closing_day: 25, due_day: 5 } }
+    stubServer({
+      ...PAGE,
+      'GET /categories': HOME['GET /categories'],
+      'GET /accounts': [card],
+      'GET /accounts/card/statements': [
+        {
+          closes_on: '2026-03-25',
+          due_on: '2026-04-05',
+          count: 1,
+          amount_cents: 150_000,
+          remaining_cents: 0,
+          closed: true,
+        },
+      ],
+      'GET /accounts/card/statements/2026-03-25': {
+        transactions: [RENT],
+        count: 1,
+        summary: SHEET.summary,
+      },
+    })
+    renderApp('/contas')
+
+    const name = ACCOUNT_TEXTS.entriesOf('05/04/2026')
+    await userEvent.click(await screen.findByRole('button', { name }))
+    const dialog = within(screen.getByRole('dialog', { name }))
+    expect(await dialog.findByRole('row', { name: /Aluguel/ })).toBeVisible()
+    expect(dialog.queryByRole('button', { name: /Abrir o mês/ })).not.toBeInTheDocument()
+  })
+
   it('pays the closed statement of a card with a transfer', async () => {
     const card = { ...WALLET, id: 'card', name: 'Cartão', card: { closing_day: 25, due_day: 5 } }
     const otherCard = { ...card, id: 'other', name: 'Cartão da loja' }
@@ -124,7 +155,11 @@ describe('page of accounts', () => {
 
     expect(await screen.findByRole('row', { name: /^05\/05\/2026 .* Aberta/ })).toBeVisible()
     expect(screen.getByRole('row', { name: /^05\/06\/2026 .* Futura/ })).toBeVisible()
-    expect(screen.getByRole('row', { name: /^05\/03\/2026 .* Paga$/ })).toBeVisible()
+    expect(
+      screen.getByRole('row', {
+        name: /^05\/03\/2026 .* Paga Lançamentos$/,
+      }),
+    ).toBeVisible()
     expect(
       screen.getByRole('row', { name: /^05\/04\/2026 .* FechadaFalta R\$\s300,00/ }),
     ).toBeVisible()
@@ -233,7 +268,7 @@ describe('scheduled payment of a statement', () => {
   }
 
   it.each([
-    { remaining: 0, scheduled: 35_000, state: /Pagamento agendado$/, canPay: false },
+    { remaining: 0, scheduled: 35_000, state: /Pagamento agendadoLançamentos$/, canPay: false },
     { remaining: 5000, scheduled: 30_000, state: /R\$\s300,00 agendados/, canPay: true },
   ])('leaves $remaining to pay', async ({ remaining, scheduled, state, canPay }) => {
     stubServer({
