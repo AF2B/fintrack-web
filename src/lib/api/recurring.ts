@@ -1,6 +1,12 @@
 import { getJson, sendJson } from './client'
 import { list, optional, record, text, whole } from './decode'
-import { type Movement, movementBody, parseMovement } from './transactions'
+import {
+  type Movement,
+  movementBody,
+  parseMovement,
+  parseSummary,
+  type Summary,
+} from './transactions'
 
 /** Movement that repeats on a day of every month. */
 export type RecurringInput = Movement & {
@@ -18,6 +24,11 @@ export type Recurring = RecurringInput & {
 /** Reads the recurring entries. */
 export async function fetchRecurring(signal: AbortSignal): Promise<readonly Recurring[]> {
   return list(await getJson('/recurring', signal), 'recurring', parseRecurring)
+}
+
+/** Reads what the recurring entries add up to in a month. */
+export async function fetchRecurringSummary(signal: AbortSignal): Promise<Summary> {
+  return parseSummary(await getJson('/recurring/summary', signal))
 }
 
 /** Creates a recurring entry, from a recorded one or from nothing. */

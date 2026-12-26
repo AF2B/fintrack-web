@@ -2,9 +2,16 @@ import { useState } from 'react'
 
 import { COMMITMENT_TEXTS } from '../../constants/commitments'
 import type { Category } from '../../hooks/useCategories'
-import { type Recurring, useApplyRecurring, useRecurring } from '../../hooks/useRecurring'
+import {
+  type Recurring,
+  useApplyRecurring,
+  useRecurring,
+  useRecurringSummary,
+} from '../../hooks/useRecurring'
+import { formatCents } from '../../lib/format'
 import { Button } from '../shared/Button'
 import { FailureNote } from '../shared/FailureNote'
+import { Figures } from '../shared/Figures'
 import { Loaded } from '../shared/Loaded'
 import { Panel } from '../shared/Panel'
 import table from '../shared/Table.module.css'
@@ -56,13 +63,16 @@ export function RecurringPanel({
           list.length === 0 ? (
             <p className={table.empty}>{COMMITMENT_TEXTS.noRecurring}</p>
           ) : (
-            <RecurringTable
-              recurring={list}
-              categories={categories}
-              isApplying={apply.isRunning}
-              onApply={applyTo}
-              onEdit={(item) => setEditing({ recurring: item })}
-            />
+            <>
+              <Totals />
+              <RecurringTable
+                recurring={list}
+                categories={categories}
+                isApplying={apply.isRunning}
+                onApply={applyTo}
+                onEdit={(item) => setEditing({ recurring: item })}
+              />
+            </>
           )
         }
       </Loaded>
@@ -74,5 +84,22 @@ export function RecurringPanel({
         />
       )}
     </Panel>
+  )
+}
+
+function Totals() {
+  return (
+    <Loaded remote={useRecurringSummary()}>
+      {(summary) => (
+        <Figures
+          label={COMMITMENT_TEXTS.everyMonth}
+          figures={[
+            { label: COMMITMENT_TEXTS.isLeft, value: formatCents(summary.balanceCents) },
+            { label: COMMITMENT_TEXTS.comesIn, value: formatCents(summary.incomeCents) },
+            { label: COMMITMENT_TEXTS.goesOut, value: formatCents(summary.expenseCents) },
+          ]}
+        />
+      )}
+    </Loaded>
   )
 }

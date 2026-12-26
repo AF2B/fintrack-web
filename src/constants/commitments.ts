@@ -31,6 +31,10 @@ export const COMMITMENT_TEXTS = {
     `Excluir “${description}” e as suas parcelas? Não dá para desfazer.`,
   recurring: 'Recorrentes',
   addRecurring: 'Novo recorrente',
+  everyMonth: 'Todo mês',
+  comesIn: 'Entra por mês',
+  goesOut: 'Sai por mês',
+  isLeft: 'Sobra por mês',
   repeat: 'Repetir todo mês',
   repeatNote:
     'Fica em Compromissos, para lançar nos próximos meses. O lançamento deste mês continua como está.',

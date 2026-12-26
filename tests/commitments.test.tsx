@@ -143,6 +143,15 @@ describe('installments', () => {
 })
 
 describe('recurring', () => {
+  it('tells what every month has at least', async () => {
+    stubServer(COMMITMENTS)
+    renderApp(PATHS.commitments)
+
+    const totals = await screen.findByLabelText(COMMITMENT_TEXTS.everyMonth)
+    expect(totals).toHaveTextContent(/Sobra por mêsR\$\s4\.880,00/)
+    expect(totals).toHaveTextContent(/Sai por mêsR\$\s120,00/)
+  })
+
   it('creates the entries of the month, and says when there was nothing to create', async () => {
     let created = 1
     const sent = stubServer({
