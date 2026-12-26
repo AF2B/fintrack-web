@@ -43,11 +43,20 @@ export function TransactionsPanel({
   const [edited, setEdited] = useState<Transaction>()
   const [deleted, setDeleted] = useState<readonly Transaction[]>([])
   const [selected, setSelected] = useState<ReadonlySet<string>>(NOTHING)
-  const unmark = () => setSelected(NOTHING)
+  const [proved, setProved] = useState<Transaction>()
   // Both live here because the table is gone once the last entry is.
   const move = useMoveTransactions()
   const assign = useAssignTransactions()
   const remove = useDeleteTransactions()
+  const unmark = () => setSelected(NOTHING)
+  // What failed was about the entries that were marked before.
+  const mark = (ids: ReadonlySet<string>) => {
+    if (move.failure !== undefined || assign.failure !== undefined) {
+      move.reset()
+      assign.reset()
+    }
+    setSelected(ids)
+  }
   const removeAndTell = (transactions: readonly Transaction[], onDone?: () => void) =>
     remove.run(
       transactions.map(({ id }) => id),
@@ -58,7 +67,6 @@ export function TransactionsPanel({
       },
     )
   // Typing stays fast while the list follows behind.
-  const [proved, setProved] = useState<Transaction>()
   const sheet = useFilteredSheet(month, useDeferredValue(filter))
   // Only what the person sees: a filter hides the other marked ones.
   const chosen =
@@ -102,7 +110,7 @@ export function TransactionsPanel({
               categories={categories}
               closed={closed}
               selected={selected}
-              onSelect={setSelected}
+              onSelect={mark}
               remove={{ ...remove, run: removeAndTell }}
               onEdit={setEdited}
               onProve={setProved}
@@ -118,10 +126,13 @@ export function TransactionsPanel({
             run: moveAndUnmark,
             isRunning: move.isRunning || assign.isRunning,
             failure: move.failure ?? assign.failure,
-            reset: move.reset,
+            reset: () => {
+              move.reset()
+              assign.reset()
+            },
           }}
           remove={{ ...remove, run: removeAndTell }}
-          onClear={unmark}
+          onClear={() => mark(NOTHING)}
         />
       )}
       {selected.size === 0 && deleted.length > 0 && (

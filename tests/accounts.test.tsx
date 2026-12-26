@@ -258,7 +258,7 @@ describe('scheduled payment of a statement', () => {
     renderApp('/contas')
 
     const row = await screen.findByRole('row', { name: /^05\/04\/2026/ })
-    expect(row).toHaveTextContent(/Mais R\$\s70,00 de faturas anteriores/)
+    expect(row).toHaveTextContent(/Mais R\$\s70,00 de antes destas faturas/)
     await userEvent.click(within(row).getByRole('button', { name: /^Pagar/ }))
     expect(screen.getByLabelText(FIELD_LABELS.amount_cents)).toHaveValue('420,00')
   })

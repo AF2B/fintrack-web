@@ -14,7 +14,10 @@ export type Statement = {
   readonly remainingCents: number
   /** What a payment of the next days already covers; `remainingCents` leaves it out. */
   readonly scheduledCents: number
-  /** What is still owed from before the first statement of the list, which has it. */
+  /**
+   * What is still owed from before the first statement of the list, which has it.
+   * The debt that the card was registered with is part of it.
+   */
   readonly carriedCents: number
   readonly closed: boolean
 }
