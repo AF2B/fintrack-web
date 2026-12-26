@@ -21,6 +21,7 @@ const STATEMENT = {
   count: 2,
   amount_cents: 35_000,
   remaining_cents: 30_000,
+  payable_cents: 30_000,
   closed: true,
 }
 const TRANSFER = {

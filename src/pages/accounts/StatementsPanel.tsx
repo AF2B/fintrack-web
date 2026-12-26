@@ -48,7 +48,13 @@ export function StatementsPanel({
               <tbody>
                 {list.map((statement, index) => {
                   const dueOn = formatDate(statement.dueOn)
-                  const { amountCents, remainingCents, scheduledCents, carriedCents } = statement
+                  const {
+                    amountCents,
+                    remainingCents,
+                    scheduledCents,
+                    carriedCents,
+                    payableCents,
+                  } = statement
                   const isPartlyPaid = remainingCents > 0 && remainingCents < amountCents
                   return (
                     <tr key={statement.closesOn}>
@@ -89,11 +95,11 @@ export function StatementsPanel({
                             {ACCOUNT_TEXTS.entries}
                           </Button>
                         )}
-                        {onPay !== undefined && remainingCents + carriedCents > 0 && (
+                        {onPay !== undefined && payableCents > 0 && (
                           <Button
                             kind="quiet"
                             aria-label={ACCOUNT_TEXTS.payOf(dueOn)}
-                            onClick={() => onPay(remainingCents + carriedCents)}
+                            onClick={() => onPay(payableCents)}
                           >
                             {ACCOUNT_TEXTS.pay}
                           </Button>
