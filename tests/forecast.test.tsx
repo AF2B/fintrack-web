@@ -11,6 +11,14 @@ import { renderApp } from './renderApp'
 import { COMMITMENTS, HOME, UPCOMING } from './samples'
 import { stubServer } from './server'
 
+const toAccount = (id: string, name: string) => ({
+  id,
+  name,
+  initial_cents: 0,
+  balance_cents: 0,
+  removed: false,
+})
+
 beforeEach(() => useMonthChoice.setState(useMonthChoice.getInitialState()))
 
 describe('forecast', () => {
@@ -36,6 +44,26 @@ describe('upcoming expenses', () => {
     expect(within(panel).getByRole('row', { name: /Internet/ })).toHaveTextContent(
       FORECAST_TEXTS.notRecorded,
     )
+  })
+
+  it('tells apart equal expenses of two accounts', async () => {
+    const [, fee] = UPCOMING.expenses
+    stubServer({
+      ...HOME,
+      'GET /accounts': [toAccount('bank', 'Banco'), toAccount('wallet', 'Carteira')],
+      'GET /transactions/upcoming': {
+        ...UPCOMING,
+        expenses: [
+          { ...fee, account: 'bank' },
+          { ...fee, account: 'wallet' },
+        ],
+      },
+    })
+    renderApp('/')
+
+    const panel = await screen.findByRole('region', { name: FORECAST_TEXTS.upcoming })
+    expect(await within(panel).findByRole('row', { name: /Internet.*Banco/ })).toBeVisible()
+    expect(within(panel).getByRole('row', { name: /Internet.*Carteira/ })).toBeVisible()
   })
 
   it('puts the statement of a card among them, by day, with what is left', async () => {

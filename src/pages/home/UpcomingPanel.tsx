@@ -5,6 +5,7 @@ import { FORECAST_TEXTS } from '../../constants/forecast'
 import { PATHS } from '../../constants/paths'
 import { type Upcoming, useUpcoming } from '../../hooks/useForecast'
 import { formatCents, formatDate } from '../../lib/format'
+import { AccountDetail } from '../shared/AccountDetail'
 import { Loaded } from '../shared/Loaded'
 import { Panel } from '../shared/Panel'
 import table from '../shared/Table.module.css'
@@ -36,6 +37,8 @@ type Line = {
   readonly date: string
   readonly amountCents: number
   readonly description: string
+  /** Where the money comes from. Empty for a statement, which names its card. */
+  readonly account: string
   /** The person pays it in the page of accounts. */
   readonly isStatement: boolean
   readonly isOverdue: boolean
@@ -57,11 +60,21 @@ function UpcomingTable({ lines }: { readonly lines: readonly Line[] }) {
         </thead>
         <tbody>
           {lines.map(
-            ({ key, date, amountCents, description, isStatement, isOverdue, isRecorded }) => (
+            ({
+              key,
+              date,
+              amountCents,
+              description,
+              account,
+              isStatement,
+              isOverdue,
+              isRecorded,
+            }) => (
               <tr key={key}>
                 <td className={table.date}>{formatDate(date)}</td>
                 <td className={table.words}>
                   {isStatement ? <Link to={PATHS.accounts}>{description}</Link> : description}
+                  <AccountDetail id={account} />
                   {isOverdue && (
                     <span className={`${table.detail} ${styles.overdue}`}>
                       {FORECAST_TEXTS.overdue}
@@ -89,6 +102,7 @@ function toLines({ expenses, statements }: Upcoming): readonly Line[] {
       date: dueOn,
       amountCents: remainingCents,
       description: FORECAST_TEXTS.statementOf(name),
+      account: '',
       isStatement: true,
       isOverdue,
       isRecorded: true,
