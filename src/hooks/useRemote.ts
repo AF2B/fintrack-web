@@ -6,6 +6,8 @@ import { ApiError, ChangedFileError, type FileLine } from '../lib/api/client'
 /** Something that went wrong, ready to be read by a person. */
 export type Failure = {
   readonly message: string
+  /** Stable code of the refusal. Missing when there was no answer. */
+  readonly code: string | undefined
   readonly requestId: string | undefined
   /** Names of the fields that the server refused. */
   readonly fields: readonly string[]
@@ -62,13 +64,14 @@ export function toFailure(error: Error): Failure {
   if (!(error instanceof ApiError)) {
     const message =
       error instanceof ChangedFileError ? REMOTE_TEXTS.changedFile : REMOTE_TEXTS.unknownError
-    return { message, requestId: undefined, fields: [], lines: [] }
+    return { message, code: undefined, requestId: undefined, fields: [], lines: [] }
   }
   return {
     message:
       error.lines.length > 0
         ? REMOTE_TEXTS.refusedFile
         : (ERROR_TEXTS[error.code ?? ''] ?? REMOTE_TEXTS.unknownError),
+    code: error.code,
     requestId: error.requestId,
     fields: error.fields,
     lines: error.lines,

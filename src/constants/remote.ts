@@ -11,6 +11,9 @@ export const REMOTE_TEXTS = {
   unknownError: 'Não foi possível falar com o servidor. Tente de novo.',
 } as const
 
+/** The tax office answered without the coupon, which a person may still see there. */
+export const TAX_OFFICE_UNAVAILABLE = 'tax_office_unavailable'
+
 /** What each error code of the services means to a person. */
 export const ERROR_TEXTS: Readonly<Record<string, string>> = {
   unauthenticated: 'Sua sessão terminou. Recarregue a página para entrar de novo.',
@@ -33,7 +36,7 @@ export const ERROR_TEXTS: Readonly<Record<string, string>> = {
     'Os comprovantes já ocupam os 20 MB que cabem no backup. Remova algum para enviar outro.',
   invalid_coupon_link: 'O link não é o de um cupom fiscal. Confira se ele foi copiado inteiro.',
   unreadable_coupon: 'O arquivo não tem um cupom fiscal completo. Prefira o XML da nota.',
-  tax_office_unavailable:
+  [TAX_OFFICE_UNAVAILABLE]:
     'O site da Sefaz não mostrou o cupom. Em alguns estados ele pede uma confirmação: abra o link no computador, salve a página e envie o arquivo.',
   too_large: 'O arquivo é grande demais.',
   goal_completed: 'A meta já chegou ao alvo.',
