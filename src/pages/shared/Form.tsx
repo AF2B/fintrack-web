@@ -59,18 +59,21 @@ export function Field({
  *
  * @param props.onSubmit - receives what was typed
  * @param props.isRunning - blocks a second submission
+ * @param props.action - button that does something else, before the usual ones
  */
 export function Form({
   onSubmit,
   onCancel,
   isRunning,
   failure,
+  action,
   children,
 }: {
   readonly onSubmit: (data: FormData) => void
   readonly onCancel: () => void
   readonly isRunning: boolean
   readonly failure: Failure | undefined
+  readonly action?: ReactNode
   readonly children: ReactNode
 }) {
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -82,6 +85,7 @@ export function Form({
       <div className={styles.fields}>{children}</div>
       {failure !== undefined && <FailureNote failure={failure} />}
       <div className={styles.buttons}>
+        {action}
         <Button onClick={onCancel}>{FORM_TEXTS.cancel}</Button>
         <Button kind="primary" type="submit" disabled={isRunning}>
           {isRunning ? FORM_TEXTS.saving : FORM_TEXTS.save}

@@ -17,6 +17,8 @@ export const ENTRY_TEXTS = {
   title: 'Lançamentos',
   add: 'Novo lançamento',
   edit: 'Editar lançamento',
+  copy: 'Fazer uma cópia',
+  copyNote: 'Mude o que for diferente e salve. O lançamento original continua como está.',
   deleteTitle: 'Excluir lançamento',
   deleteQuestion: (description: string, date: string, amount: string) =>
     `Excluir “${description}”, de ${date}, no valor de ${amount}?`,
