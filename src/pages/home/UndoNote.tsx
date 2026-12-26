@@ -1,5 +1,5 @@
 import { ENTRY_TEXTS } from '../../constants/entries'
-import { type Transaction, useRestoreTransactions } from '../../hooks/useTransactions'
+import type { Deletion } from '../../hooks/useDeletion'
 import { Button } from '../shared/Button'
 import { FailureNote } from '../shared/FailureNote'
 import styles from './UndoNote.module.css'
@@ -7,16 +7,9 @@ import styles from './UndoNote.module.css'
 /**
  * Says what was just deleted, and takes it back.
  *
- * @param props.deleted - at least one entry
+ * @param props.deletion - with at least one deleted entry
  */
-export function UndoNote({
-  deleted,
-  onDone,
-}: {
-  readonly deleted: readonly Transaction[]
-  readonly onDone: () => void
-}) {
-  const restore = useRestoreTransactions()
+export function UndoNote({ deletion: { deleted, restore } }: { readonly deletion: Deletion }) {
   const [first] = deleted
   return (
     <div className={styles.note}>
@@ -26,15 +19,7 @@ export function UndoNote({
             ? ENTRY_TEXTS.deleted(first.description)
             : ENTRY_TEXTS.deletedMany(deleted.length)}
         </output>
-        <Button
-          disabled={restore.isRunning}
-          onClick={() =>
-            restore.run(
-              deleted.map(({ id }) => id),
-              onDone,
-            )
-          }
-        >
+        <Button disabled={restore.isRunning} onClick={() => restore.run()}>
           {ENTRY_TEXTS.undo}
         </Button>
       </div>
