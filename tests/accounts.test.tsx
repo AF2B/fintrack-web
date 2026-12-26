@@ -247,4 +247,19 @@ describe('scheduled payment of a statement', () => {
     expect(row).toHaveTextContent(state)
     expect(within(row).queryAllByRole('button', { name: /^Pagar/ })).toHaveLength(canPay ? 1 : 0)
   })
+  it('names what is owed from before, and offers to pay it too', async () => {
+    stubServer({
+      ...PAGE,
+      'GET /accounts': [card, BANK],
+      'GET /accounts/card/statements': [
+        { ...statement, remaining_cents: 35_000, carried_cents: 7000 },
+      ],
+    })
+    renderApp('/contas')
+
+    const row = await screen.findByRole('row', { name: /^05\/04\/2026/ })
+    expect(row).toHaveTextContent(/Mais R\$\s70,00 de faturas anteriores/)
+    await userEvent.click(within(row).getByRole('button', { name: /^Pagar/ }))
+    expect(screen.getByLabelText(FIELD_LABELS.amount_cents)).toHaveValue('420,00')
+  })
 })
