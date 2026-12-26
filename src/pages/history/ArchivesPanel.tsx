@@ -26,7 +26,7 @@ export function ArchivesPanel({ archives }: { readonly archives: readonly Archiv
       }
     >
       <div className={table.frame}>
-        <table className={table.table}>
+        <table className={`${table.table} ${table.stacked}`}>
           <thead>
             <tr>
               <th scope="col">{HISTORY_TEXTS.period}</th>
@@ -68,11 +68,21 @@ function ArchiveRow({ archive }: { readonly archive: Archive }) {
         {month === undefined ? name : formatMonth(month)}
         <span className={table.detail}>{ORIGIN_LABELS[origin]}</span>
       </td>
-      <td className={table.date}>{formatDate(registeredOn)}</td>
-      <td className={table.number}>{count}</td>
-      <td className={table.number}>{formatCents(summary.incomeCents)}</td>
-      <td className={table.number}>{formatCents(summary.expenseCents)}</td>
-      <td className={table.number}>{formatCents(summary.balanceCents)}</td>
+      <td data-label={HISTORY_TEXTS.registeredOn} className={table.date}>
+        {formatDate(registeredOn)}
+      </td>
+      <td data-label={HISTORY_TEXTS.entries} className={table.number}>
+        {count}
+      </td>
+      <td data-label={HOME_TEXTS.income} className={table.number}>
+        {formatCents(summary.incomeCents)}
+      </td>
+      <td data-label={HOME_TEXTS.expense} className={table.number}>
+        {formatCents(summary.expenseCents)}
+      </td>
+      <td data-label={HOME_TEXTS.balance} className={table.number}>
+        {formatCents(summary.balanceCents)}
+      </td>
       <td className={table.actions}>
         {origin === 'importacao' && (
           <ConfirmButton

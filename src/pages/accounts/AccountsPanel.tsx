@@ -28,7 +28,7 @@ export function AccountsPanel({
     <Panel title={ACCOUNT_TEXTS.accounts}>
       <p>{ACCOUNT_TEXTS.note}</p>
       <div className={table.frame}>
-        <table className={table.table}>
+        <table className={`${table.table} ${table.stacked}`}>
           <thead>
             <tr>
               <th scope="col">{FIELD_LABELS.name}</th>
@@ -54,8 +54,12 @@ export function AccountsPanel({
                     </span>
                   )}
                 </th>
-                <td className={table.number}>{formatCents(account.balanceCents)}</td>
-                <td className={table.number}>{formatCents(account.initialCents)}</td>
+                <td data-label={ACCOUNT_TEXTS.balance} className={table.number}>
+                  {formatCents(account.balanceCents)}
+                </td>
+                <td data-label={ACCOUNT_TEXTS.initial} className={table.number}>
+                  {formatCents(account.initialCents)}
+                </td>
                 <td className={table.actions}>
                   <Button
                     kind="quiet"

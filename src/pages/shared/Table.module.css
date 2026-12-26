@@ -89,3 +89,54 @@
 .check:disabled {
   cursor: not-allowed;
 }
+
+/*
+ * On a phone each line is a block, with the title of the column beside each value.
+ * The title comes from `data-label`; the first cell names the line and has none.
+ */
+@media (max-width: 40rem) {
+  .stacked,
+  .stacked tbody,
+  .stacked tbody tr {
+    display: block;
+  }
+
+  .stacked thead {
+    display: none;
+  }
+
+  .stacked tbody tr {
+    padding-block: 0.5rem;
+  }
+
+  .stacked tbody td,
+  .stacked tbody th {
+    display: block;
+    padding-block: 0.125rem;
+  }
+
+  .stacked tbody td[data-label] {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1rem;
+    align-items: baseline;
+    text-align: right;
+  }
+
+  .stacked tbody td[data-label]::before {
+    content: attr(data-label);
+    color: hsl(var(--muted-foreground));
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .stacked tbody td[data-label] > * {
+    grid-column: 2;
+  }
+
+  .stacked .actions:empty {
+    display: none;
+  }
+}

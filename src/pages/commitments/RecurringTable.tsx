@@ -27,7 +27,7 @@ export function RecurringTable({
   const remove = useDeleteRecurring()
   return (
     <div className={table.frame}>
-      <table className={table.table}>
+      <table className={`${table.table} ${table.stacked}`}>
         <thead>
           <tr>
             <th scope="col">{FIELD_LABELS.description}</th>
@@ -49,17 +49,19 @@ export function RecurringTable({
                 {item.description}
                 {item.note !== '' && <span className={table.detail}>{item.note}</span>}
               </td>
-              <td>
+              <td data-label={FIELD_LABELS.category}>
                 {categoryLabel(categories, item.category)}
                 <AccountDetail id={item.account} />
               </td>
-              <td className={table.muted}>{COMMITMENT_TEXTS.day(item.day)}</td>
-              <td className={table.muted}>
+              <td data-label={FIELD_LABELS.day} className={table.muted}>
+                {COMMITMENT_TEXTS.day(item.day)}
+              </td>
+              <td data-label={COMMITMENT_TEXTS.lastMonth} className={table.muted}>
                 {item.lastMonth === undefined
                   ? COMMITMENT_TEXTS.never
                   : formatMonth(item.lastMonth)}
               </td>
-              <td className={table.number}>
+              <td data-label={FIELD_LABELS.amount_cents} className={table.number}>
                 {DIRECTION_SIGNS[item.direction]} {formatCents(item.amountCents)}
               </td>
               <td className={table.actions}>

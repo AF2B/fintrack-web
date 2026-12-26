@@ -27,7 +27,7 @@ export function StatementsPanel({
       <Loaded remote={statements}>
         {(list) => (
           <div className={table.frame}>
-            <table className={table.table}>
+            <table className={`${table.table} ${table.stacked}`}>
               <thead>
                 <tr>
                   <th scope="col">{ACCOUNT_TEXTS.dueOn}</th>
@@ -51,9 +51,13 @@ export function StatementsPanel({
                       <th scope="row" className={table.date}>
                         {dueOn}
                       </th>
-                      <td className={table.number}>{formatCents(amountCents)}</td>
-                      <td className={table.date}>{formatDate(statement.closesOn)}</td>
-                      <td className={table.muted}>
+                      <td data-label={FIELD_LABELS.amount_cents} className={table.number}>
+                        {formatCents(amountCents)}
+                      </td>
+                      <td data-label={ACCOUNT_TEXTS.closesOn} className={table.date}>
+                        {formatDate(statement.closesOn)}
+                      </td>
+                      <td data-label={ACCOUNT_TEXTS.state} className={table.muted}>
                         {stateOf(statement, list[index - 1])}
                         {isPartlyPaid && (
                           <span className={table.detail}>

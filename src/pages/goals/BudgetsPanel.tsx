@@ -65,7 +65,7 @@ function BudgetTable({
 }) {
   return (
     <div className={table.frame}>
-      <table className={table.table}>
+      <table className={`${table.table} ${table.stacked}`}>
         <thead>
           <tr>
             <th scope="col">{FIELD_LABELS.category}</th>
@@ -107,10 +107,18 @@ function BudgetRow({ budget, onEdit }: { readonly budget: Budget; readonly onEdi
           {BUDGET_STATUS_LABELS[status]}
         </span>
       </td>
-      <td className={table.number}>{limited(formatCents(budget.limitCents))}</td>
-      <td className={table.number}>{formatCents(budget.spentCents)}</td>
-      <td className={table.number}>{limited(formatCents(budget.remainingCents))}</td>
-      <td className={table.number}>{limited(formatShare(budget.usedBp))}</td>
+      <td data-label={BUDGET_TEXTS.limit} className={table.number}>
+        {limited(formatCents(budget.limitCents))}
+      </td>
+      <td data-label={BUDGET_TEXTS.spent} className={table.number}>
+        {formatCents(budget.spentCents)}
+      </td>
+      <td data-label={BUDGET_TEXTS.available} className={table.number}>
+        {limited(formatCents(budget.remainingCents))}
+      </td>
+      <td data-label={BUDGET_TEXTS.used} className={table.number}>
+        {limited(formatShare(budget.usedBp))}
+      </td>
       <td className={table.actions}>
         <Button kind="quiet" aria-label={`${BUDGET_TEXTS.set} ${category.label}`} onClick={onEdit}>
           {BUDGET_TEXTS.set}
