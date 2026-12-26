@@ -29,7 +29,7 @@ export const ACCOUNT_TEXTS = {
   paid: 'Paga',
   scheduled: 'Pagamento agendado',
   scheduledPart: (amount: string) => `${amount} agendados`,
-  carried: (amount: string) => `Mais ${amount} de faturas anteriores`,
+  carried: (amount: string) => `Mais ${amount} de antes destas faturas`,
   remaining: (amount: string) => `Falta ${amount}`,
   open: 'Aberta',
   next: 'Futura',

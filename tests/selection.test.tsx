@@ -33,6 +33,24 @@ describe('several entries', () => {
     })
   })
 
+  it('forget a failure once other entries are marked', async () => {
+    stubServer({
+      ...HOME,
+      'POST /transactions/category': () => new Response(null, { status: 502 }),
+    })
+    renderApp('/')
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: ENTRY_TEXTS.markAll }))
+    await userEvent.selectOptions(screen.getByLabelText(ENTRY_TEXTS.moveTo), 'category:lazer')
+    await userEvent.click(screen.getByRole('button', { name: ENTRY_TEXTS.move }))
+    expect(await screen.findByRole('alert')).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: ENTRY_TEXTS.unmark }))
+    await userEvent.click(screen.getByRole('checkbox', { name: ENTRY_TEXTS.markAll }))
+
+    expect(screen.getByText(ENTRY_TEXTS.marked(2))).toBeVisible()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
   it('are deleted and come back together', async () => {
     let isDeleted = false
     const sent = stubServer({
