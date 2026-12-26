@@ -86,10 +86,14 @@ export type Found = {
   readonly summary: Summary
 }
 
+/** Account of a filter that lists what is in none. */
+export const NO_ACCOUNT = 'none'
+
 /** Which entries of a month to list. An empty text lists all. */
 export type Filter = {
   readonly search: string
   readonly tag: string
+  /** Identifier of an account, or {@link NO_ACCOUNT}. */
   readonly account: string
   readonly category: string
   readonly direction: Direction | ''

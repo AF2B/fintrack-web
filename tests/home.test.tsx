@@ -54,6 +54,43 @@ describe('month', () => {
     expect(listed()).toEqual(['Salário', 'Aluguel', 'Aluguel da vaga', 'Cinema'])
   })
 
+  it('opens the entries of a category from the summary', async () => {
+    const sent = stubServer({
+      ...HOME,
+      'GET /transactions?month=2026-04&category=moradia&direction=saida': {
+        ...SHEET,
+        transactions: [RENT],
+      },
+    })
+    renderApp('/')
+
+    await userEvent.click(await screen.findByRole('button', { name: /Moradia/ }))
+    await waitFor(() => expect(listed()).toEqual(['Aluguel']))
+    expect(sent.at(-1)).toMatchObject({ method: 'GET' })
+    expect(screen.getByRole('region', { name: ENTRY_TEXTS.title })).toHaveFocus()
+    expect(screen.getByLabelText(FIELD_LABELS.category)).toHaveValue('moradia')
+  })
+
+  it('lists what is in no account', async () => {
+    const bank = {
+      id: 'bank',
+      name: 'Banco',
+      initial_cents: 0,
+      balance_cents: 0,
+      removed: false,
+    }
+    stubServer({
+      ...HOME,
+      'GET /accounts': [bank],
+      'GET /transactions?month=2026-04&account=none': { ...SHEET, transactions: [RENT] },
+    })
+    renderApp('/')
+
+    const account = await screen.findByLabelText(FIELD_LABELS.account)
+    await userEvent.selectOptions(account, 'Sem conta')
+    await waitFor(() => expect(listed()).toEqual(['Aluguel']))
+  })
+
   it('opens another month', async () => {
     stubServer(HOME)
     renderApp('/')

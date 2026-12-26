@@ -5,7 +5,6 @@ import type { Category } from '../../hooks/useCategories'
 import { useOrder } from '../../hooks/useOrder'
 import {
   type Filter,
-  NO_FILTER,
   type Transaction,
   useAssignTransactions,
   useDeleteTransactions,
@@ -36,12 +35,15 @@ export function TransactionsPanel({
   month,
   closed,
   categories,
+  filter,
+  onFilter: setFilter,
 }: {
   readonly month: string
   readonly closed: boolean
   readonly categories: readonly Category[]
+  readonly filter: Filter
+  readonly onFilter: (filter: Filter) => void
 }) {
-  const [filter, setFilter] = useState<Filter>(NO_FILTER)
   const { order, choose: chooseOrder, apply: inOrder } = useOrder()
   const [isSearching, setIsSearching] = useState(false)
   const [edited, setEdited] = useState<Transaction>()

@@ -15,6 +15,24 @@
   justify-content: space-between;
 }
 
+/* Text that opens what is behind the bar. */
+.choice {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--muted-foreground));
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.choice:hover {
+  text-decoration-color: currentcolor;
+}
+
 .value {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;

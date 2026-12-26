@@ -80,7 +80,7 @@ export function ReviewDialog({
         <label className={styles.account}>
           {ACCOUNT_TEXTS.ofStatement}
           <select
-            className={styles.category}
+            className={`${styles.category} ${styles.wide}`}
             value={account}
             onChange={(event) => setAccount(event.target.value)}
           >
