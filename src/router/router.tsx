@@ -49,6 +49,12 @@ const chartsRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/charts/ChartsPage'), 'ChartsPage'),
 })
 
+const pricesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: PATHS.prices,
+  component: lazyRouteComponent(() => import('../pages/prices/PricesPage'), 'PricesPage'),
+})
+
 const goalsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: PATHS.goals,
@@ -73,6 +79,7 @@ const routeTree = rootRoute.addChildren([
   simulationRoute,
   accountsRoute,
   chartsRoute,
+  pricesRoute,
   goalsRoute,
   historyRoute,
   settingsRoute,

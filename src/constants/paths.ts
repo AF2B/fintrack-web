@@ -5,6 +5,7 @@ export const PATHS = {
   accounts: '/contas',
   simulation: '/e-se',
   charts: '/graficos',
+  prices: '/precos',
   goals: '/metas',
   history: '/historico',
   settings: '/ajustes',

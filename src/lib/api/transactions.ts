@@ -34,6 +34,8 @@ export type Transaction = Entry & {
   readonly installment: Installment | undefined
   /** A file proves the entry. */
   readonly hasReceipt: boolean
+  /** The items of the purchase are known. */
+  readonly hasCoupon: boolean
 }
 
 /** Totals of a period. */
@@ -136,12 +138,17 @@ export async function fetchStatementEntries(
   return parseFound(await getJson(`/accounts/${card}/statements/${closesOn}`, signal))
 }
 
-/** Creates an entry. Sending it again with the same key creates nothing. */
+/**
+ * Creates an entry. Sending it again with the same key creates nothing.
+ *
+ * @returns the identifier of the entry
+ */
 export async function createTransaction(request: {
   readonly key: string
   readonly entry: Entry
-}): Promise<void> {
-  await sendJson('POST', '/transactions', entryBody(request.entry), request.key)
+}): Promise<string> {
+  const { key, entry } = request
+  return text(record(await sendJson('POST', '/transactions', entryBody(entry), key), 'entry'), 'id')
 }
 
 /** Replaces an entry. */
@@ -251,7 +258,8 @@ function parseFound(value: unknown): Found {
   }
 }
 
-function parseTransaction(value: unknown): Transaction {
+/** Validates an entry that the ledger keeps. */
+export function parseTransaction(value: unknown): Transaction {
   const source = record(value, 'transaction')
   return {
     ...parseMovement(source),
@@ -259,6 +267,7 @@ function parseTransaction(value: unknown): Transaction {
     date: text(source, 'date'),
     installment: optional(source, 'installment', parseInstallment),
     hasReceipt: optional(source, 'has_receipt', flag) ?? false,
+    hasCoupon: optional(source, 'has_coupon', flag) ?? false,
   }
 }
 

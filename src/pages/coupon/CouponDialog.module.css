@@ -1,0 +1,31 @@
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  justify-content: space-between;
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+}
+
+.summary span {
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+}
+
+.items {
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.items summary {
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}

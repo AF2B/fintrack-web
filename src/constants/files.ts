@@ -14,5 +14,6 @@ export const FILE_KINDS = {
   sheet: '.xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt',
   statement: '.ofx,.xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt',
   backup: '.json,.edn',
+  coupon: '.html,.htm,.xml',
   receipt: 'image/jpeg,image/png,image/webp,application/pdf',
 } as const

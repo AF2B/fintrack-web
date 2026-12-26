@@ -14,6 +14,7 @@ import {
   useSheet,
 } from '../../hooks/useTransactions'
 import { monthOf } from '../../lib/format'
+import { CouponButton } from '../coupon/CouponButton'
 import { Button } from '../shared/Button'
 import { Loaded } from '../shared/Loaded'
 import { MonthPicker } from '../shared/MonthPicker'
@@ -47,6 +48,7 @@ function MonthPage({ selection }: { readonly selection: MonthSelection }) {
         actions={
           <>
             <MonthPicker selection={selection} />
+            <CouponButton />
             <Button onClick={() => setIsImporting(true)}>{BATCH_TEXTS.import}</Button>
             <Button kind="primary" onClick={() => setIsAdding(true)}>
               {ENTRY_TEXTS.add}

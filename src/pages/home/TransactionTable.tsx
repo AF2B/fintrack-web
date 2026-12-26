@@ -5,6 +5,7 @@ import type { Category } from '../../hooks/useCategories'
 import type { Change } from '../../hooks/useChange'
 import type { Transaction } from '../../hooks/useTransactions'
 import { formatCents, formatDate } from '../../lib/format'
+import { ItemsButton } from '../coupon/ItemsButton'
 import { AccountDetail } from '../shared/AccountDetail'
 import { Button } from '../shared/Button'
 import { categoryLabel } from '../shared/categoryLabel'
@@ -107,7 +108,7 @@ export function TransactionTable({
                 )}
                 <td className={`${table.date} ${styles.day}`}>{formatDate(transaction.date)}</td>
                 <td className={`${table.words} ${styles.what}`}>
-                  <Description transaction={transaction} />
+                  <Description transaction={transaction} closed={closed} />
                 </td>
                 <td className={styles.category}>
                   {categoryLabel(categories, transaction.category)}
@@ -161,7 +162,13 @@ export function TransactionTable({
   )
 }
 
-function Description({ transaction }: { readonly transaction: Transaction }) {
+function Description({
+  transaction,
+  closed,
+}: {
+  readonly transaction: Transaction
+  readonly closed: boolean
+}) {
   const { description, installment, note } = transaction
   return (
     <>
@@ -175,6 +182,11 @@ function Description({ transaction }: { readonly transaction: Transaction }) {
       {transaction.hasReceipt && (
         <span className={styles.note}>
           <ReceiptLink transaction={transaction} />
+        </span>
+      )}
+      {transaction.hasCoupon && (
+        <span className={styles.note}>
+          <ItemsButton id={transaction.id} name={identify(transaction)} closed={closed} />
         </span>
       )}
     </>

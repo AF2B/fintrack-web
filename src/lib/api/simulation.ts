@@ -44,6 +44,14 @@ export type Change = PurchaseChange | MonthlyChange | RecurringChange | Settleme
 /** Kind of a change. */
 export type ChangeKind = Change['kind']
 
+/** List of the scenario that has each kind of change. */
+const LISTS = {
+  purchase: 'purchases',
+  monthly: 'monthly',
+  recurring: 'recurring',
+  settlement: 'settlements',
+} as const satisfies Record<ChangeKind, string>
+
 /** Changes to look at, and for how long. */
 export type Scenario = {
   readonly months: number
@@ -91,6 +99,14 @@ export async function simulate(scenario: Scenario): Promise<Simulation> {
     changed: parseOutlook(source['changed']),
     cards: list(source['cards'], 'cards', parseCard),
   }
+}
+
+/** Names each change as the ledger does when it refuses one, such as `purchases[0]`. */
+export function changeFields(changes: readonly Change[]): readonly string[] {
+  return changes.map(({ kind }, index) => {
+    const place = ofKind(changes.slice(0, index), kind).length
+    return `${LISTS[kind]}[${place}]`
+  })
 }
 
 function toBody({ months, livingCents, changes }: Scenario) {

@@ -27,6 +27,8 @@ export const FIELD_LABELS = {
   last_month: 'Último mês',
   recurring: 'Recorrente',
   plan: 'Parcelamento',
+  link: 'Link do QR code',
+  transaction: 'Lançamento',
 } as const
 
 /** Field of a form. */
