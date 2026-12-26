@@ -10,6 +10,14 @@
 /* Scroll bars, lists and calendars drawn by the browser. */
 :root {
   color-scheme: dark;
+  /* What gets the focus never stops behind the header, which wraps on small screens. */
+  scroll-padding-top: 5rem;
+}
+
+@media (max-width: 48rem) {
+  :root {
+    scroll-padding-top: 9rem;
+  }
 }
 
 body {

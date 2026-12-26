@@ -94,14 +94,24 @@ export async function createTransfer(request: {
   readonly key: string
   readonly input: TransferInput
 }): Promise<void> {
-  const { from, to, amountCents, date, note } = request.input
-  const body = { from, to, amount_cents: amountCents, date, note }
-  await sendJson('POST', '/transfers', body, request.key)
+  await sendJson('POST', '/transfers', transferBody(request.input), request.key)
+}
+
+/** Corrects a transfer. */
+export async function updateTransfer(change: {
+  readonly id: string
+  readonly input: TransferInput
+}): Promise<void> {
+  await sendJson('PUT', `/transfers/${change.id}`, transferBody(change.input))
 }
 
 /** Deletes a transfer: the money goes back. */
 export async function deleteTransfer(id: string): Promise<void> {
   await sendJson('DELETE', `/transfers/${id}`)
+}
+
+function transferBody({ from, to, amountCents, date, note }: TransferInput) {
+  return { from, to, amount_cents: amountCents, date, note }
 }
 
 function accountBody(input: AccountInput) {

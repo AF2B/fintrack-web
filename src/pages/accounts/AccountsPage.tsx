@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { ACCOUNT_TEXTS, TRANSFER_ACCOUNTS } from '../../constants/accounts'
-import { type Account, useAccounts } from '../../hooks/useAccounts'
+import { type Account, type Transfer, useAccounts } from '../../hooks/useAccounts'
 import { Button } from '../shared/Button'
 import { Loaded } from '../shared/Loaded'
 import { PageTitle } from '../shared/PageTitle'
@@ -15,6 +15,7 @@ import { TransfersPanel } from './TransfersPanel'
 type Open =
   | { readonly kind: 'account'; readonly account: Account | undefined }
   | { readonly kind: 'transfer'; readonly payment: Payment | undefined }
+  | { readonly kind: 'correction'; readonly transfer: Transfer }
 
 /** Where the money of a person is, and how it moves between those places. */
 export function AccountsPage() {
@@ -60,10 +61,23 @@ function Accounts({ accounts }: { readonly accounts: readonly Account[] }) {
             }
           />
         ))}
-      <TransfersPanel accounts={accounts} />
+      <TransfersPanel
+        accounts={accounts}
+        onEdit={(transfer) => setOpen({ kind: 'correction', transfer })}
+      />
       {open?.kind === 'account' && <AccountDialog account={open.account} onClose={close} />}
       {open?.kind === 'transfer' && (
         <TransferDialog accounts={inUse} payment={open.payment} onClose={close} />
+      )}
+      {open?.kind === 'correction' && (
+        <TransferDialog
+          // A removed account stays in the transfers that it already has.
+          accounts={accounts.filter(
+            ({ id, removed }) => !removed || id === open.transfer.from || id === open.transfer.to,
+          )}
+          transfer={open.transfer}
+          onClose={close}
+        />
       )}
     </>
   )

@@ -3,7 +3,12 @@ import { useState } from 'react'
 import { ACCOUNT_TEXTS } from '../../constants/accounts'
 import { ENTRY_LIMITS } from '../../constants/entries'
 import type { FieldName } from '../../constants/fields'
-import { type Account, useCreateTransfer } from '../../hooks/useAccounts'
+import {
+  type Account,
+  type Transfer,
+  useCreateTransfer,
+  useUpdateTransfer,
+} from '../../hooks/useAccounts'
 import { useRequestKey } from '../../hooks/useChange'
 import { today } from '../../lib/format'
 import { AmountField, readCents } from '../shared/AmountField'
@@ -14,28 +19,34 @@ import { Field, Form, readText } from '../shared/Form'
 export type Payment = { readonly to: string; readonly amountCents: number }
 
 /**
- * Moves money between two accounts.
+ * Moves money between two accounts, or corrects a transfer.
  *
  * @param props.accounts - accounts in use, at least two
  * @param props.payment - card to pay, and how much; missing for any other transfer
+ * @param props.transfer - transfer to correct; missing for a new one
  */
 export function TransferDialog({
   accounts,
   payment,
+  transfer,
   onClose,
 }: {
   readonly accounts: readonly Account[]
   readonly payment?: Payment | undefined
+  readonly transfer?: Transfer | undefined
   readonly onClose: () => void
 }) {
-  const to = payment?.to ?? accounts[1]?.id
+  const to = transfer?.to ?? payment?.to ?? accounts[1]?.id
   const others = accounts.filter(({ id }) => id !== to)
   // A card is paid with money, and only rarely with another card.
-  const from = (others.find(({ card }) => card === undefined) ?? others[0])?.id
+  const usual = (others.find(({ card }) => card === undefined) ?? others[0])?.id
+  const from = transfer?.from ?? usual
   const key = useRequestKey()
   const create = useCreateTransfer()
+  const update = useUpdateTransfer()
+  const change = transfer === undefined ? create : update
   const [invalid, setInvalid] = useState<readonly string[]>([])
-  const refused = [...invalid, ...(create.failure?.fields ?? [])]
+  const refused = [...invalid, ...(change.failure?.fields ?? [])]
 
   const submit = (data: FormData) => {
     const amountCents = readCents(data, 'amount_cents')
@@ -55,25 +66,40 @@ export function TransferDialog({
       date: readText(data, 'date'),
       note: readText(data, 'note'),
     }
-    create.run({ key, input }, onClose)
+    if (transfer === undefined) {
+      create.run({ key, input }, onClose)
+    } else {
+      update.run({ id: transfer.id, input }, onClose)
+    }
   }
 
   return (
-    <Dialog title={ACCOUNT_TEXTS.transfer} onClose={onClose}>
+    <Dialog
+      title={transfer === undefined ? ACCOUNT_TEXTS.transfer : ACCOUNT_TEXTS.editTransfer}
+      onClose={onClose}
+    >
       <Form
         onSubmit={submit}
         onCancel={onClose}
-        isRunning={create.isRunning}
-        failure={create.failure}
+        isRunning={change.isRunning}
+        failure={change.failure}
       >
         <Place name="from" accounts={accounts} initial={from} invalid={refused} />
         <Place name="to" accounts={accounts} initial={to} invalid={refused} />
-        <AmountField name="amount_cents" initial={payment?.amountCents} invalid={refused} />
+        <AmountField
+          name="amount_cents"
+          initial={transfer?.amountCents ?? payment?.amountCents}
+          invalid={refused}
+        />
         <Field name="date" invalid={refused}>
-          {(control) => <input {...control} type="date" required defaultValue={today()} />}
+          {(control) => (
+            <input {...control} type="date" required defaultValue={transfer?.date ?? today()} />
+          )}
         </Field>
         <Field name="note" invalid={refused}>
-          {(control) => <input {...control} maxLength={ENTRY_LIMITS.note} />}
+          {(control) => (
+            <input {...control} maxLength={ENTRY_LIMITS.note} defaultValue={transfer?.note} />
+          )}
         </Field>
       </Form>
     </Dialog>

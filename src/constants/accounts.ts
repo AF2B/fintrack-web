@@ -45,6 +45,7 @@ export const ACCOUNT_TEXTS = {
   unknown: 'Conta excluída',
   transfers: 'Transferências',
   transfer: 'Transferir',
+  editTransfer: 'Editar transferência',
   noTransfers:
     'Nenhuma transferência. Passar dinheiro de uma conta para outra não conta como gasto.',
   deleteTransferTitle: 'Excluir transferência',
