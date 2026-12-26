@@ -29,7 +29,9 @@ export function TransferDialog({
   readonly onClose: () => void
 }) {
   const to = payment?.to ?? accounts[1]?.id
-  const from = accounts.find(({ id }) => id !== to)?.id
+  const others = accounts.filter(({ id }) => id !== to)
+  // A card is paid with money, and only rarely with another card.
+  const from = (others.find(({ card }) => card === undefined) ?? others[0])?.id
   const key = useRequestKey()
   const create = useCreateTransfer()
   const [invalid, setInvalid] = useState<readonly string[]>([])
