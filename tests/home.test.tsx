@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { COMMITMENT_TEXTS } from '../src/constants/commitments'
 import { ENTRY_TEXTS } from '../src/constants/entries'
 import { FIELD_LABELS, FORM_TEXTS } from '../src/constants/fields'
 import { HOME_TEXTS } from '../src/constants/home'
@@ -339,6 +340,23 @@ describe('entry', () => {
       { path: '/transactions', body: { ...copied, date: '2026-05-06' } },
     ])
     expect(sent.some(({ method }) => method === 'PUT')).toBe(false)
+  })
+
+  it('repeats an entry every month, without a second one in its month', async () => {
+    const sent = stubServer({ ...HOME, 'POST /recurring': new Response(null, { status: 201 }) })
+    renderApp('/')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Editar Aluguel,/ }))
+    await userEvent.click(screen.getByRole('button', { name: COMMITMENT_TEXTS.repeat }))
+    const dialog = within(screen.getByRole('dialog', { name: COMMITMENT_TEXTS.addRecurring }))
+    expect(dialog.getByLabelText(FIELD_LABELS.day)).toHaveValue(Number(RENT.date.slice(-2)))
+    await userEvent.click(dialog.getByRole('button', { name: FORM_TEXTS.save }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(sent.find(({ method }) => method === 'POST')).toMatchObject({
+      path: '/recurring',
+      body: { description: 'Aluguel', amount_cents: 150_000, source: 'rent' },
+    })
   })
 
   it('marks what is wrong before and after asking the server', async () => {

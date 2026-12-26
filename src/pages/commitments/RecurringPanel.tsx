@@ -8,7 +8,7 @@ import { FailureNote } from '../shared/FailureNote'
 import { Loaded } from '../shared/Loaded'
 import { Panel } from '../shared/Panel'
 import table from '../shared/Table.module.css'
-import { RecurringDialog } from './RecurringDialog'
+import { RecurringDialog } from '../shared/RecurringDialog'
 import { RecurringTable } from './RecurringTable'
 
 /** Dialog that is open: for a new recurring entry, or for one that exists. */
