@@ -31,6 +31,10 @@ export const ERROR_TEXTS: Readonly<Record<string, string>> = {
   unreadable_backup: 'O arquivo não é um backup do FinTrack.',
   receipts_full:
     'Os comprovantes já ocupam os 20 MB que cabem no backup. Remova algum para enviar outro.',
+  invalid_coupon_link: 'O link não é o de um cupom fiscal. Confira se ele foi copiado inteiro.',
+  unreadable_coupon: 'O arquivo não tem um cupom fiscal completo. Prefira o XML da nota.',
+  tax_office_unavailable:
+    'O site da Sefaz não mostrou o cupom. Em alguns estados ele pede uma confirmação: abra o link no computador, salve a página e envie o arquivo.',
   too_large: 'O arquivo é grande demais.',
   goal_completed: 'A meta já chegou ao alvo.',
   ledger_unavailable: 'Os lançamentos não puderam ser lidos agora. Tente de novo.',

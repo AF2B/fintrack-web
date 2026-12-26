@@ -1,6 +1,7 @@
 const LOCALE = 'pt-BR'
 const CENTS_PER_REAL = 100
 const BASIS_POINTS_PER_WHOLE = 10_000
+const QUANTITY_SCALE = 10_000
 const MONTH_LENGTH = '2026-04'.length
 
 /** A plain number of reais, such as `1.234,56` or `1234,5`. */
@@ -8,6 +9,12 @@ const AMOUNT_PATTERN = /^(?<reais>\d+|\d{1,3}(?:\.\d{3})+)(?:,(?<cents>\d{1,2}))
 
 const amountFormat = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'BRL' })
 const shareFormat = new Intl.NumberFormat(LOCALE, { style: 'percent', maximumFractionDigits: 1 })
+const changeFormat = new Intl.NumberFormat(LOCALE, {
+  style: 'percent',
+  maximumFractionDigits: 1,
+  signDisplay: 'exceptZero',
+})
+const quantityFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 4 })
 const dateFormat = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC' })
 const monthFormat = new Intl.DateTimeFormat(LOCALE, {
   month: 'long',
@@ -28,6 +35,16 @@ export function formatCents(cents: number): string {
 /** Writes basis points as a percentage: `12,3%`. */
 export function formatShare(basisPoints: number): string {
   return shareFormat.format(basisPoints / BASIS_POINTS_PER_WHOLE)
+}
+
+/** Writes how much something changed, always with the sign: `+12,3%`. */
+export function formatChange(basisPoints: number): string {
+  return changeFormat.format(basisPoints / BASIS_POINTS_PER_WHOLE)
+}
+
+/** Writes a quantity given in ten-thousandths: `0,558`. */
+export function formatQuantity(quantityE4: number): string {
+  return quantityFormat.format(quantityE4 / QUANTITY_SCALE)
 }
 
 /** Writes an ISO date as `15/04/2026`. */
@@ -53,6 +70,13 @@ export function dayOf(date: string): number {
 /** Returns the month of an ISO date. */
 export function monthOf(date: string): string {
   return date.slice(0, MONTH_LENGTH)
+}
+
+/** Returns the ISO month that comes some months after another. */
+export function addMonths(month: string, count: number): string {
+  const date = new Date(month)
+  date.setUTCMonth(date.getUTCMonth() + count)
+  return monthOf(date.toISOString())
 }
 
 /** Day of today where the person is. */

@@ -20,6 +20,7 @@ export const MENU: readonly { readonly path: Path; readonly label: string }[] = 
   { path: PATHS.simulation, label: 'E se?' },
   { path: PATHS.accounts, label: 'Contas' },
   { path: PATHS.charts, label: 'Gráficos' },
+  { path: PATHS.prices, label: 'Preços' },
   { path: PATHS.goals, label: 'Metas' },
   { path: PATHS.history, label: 'Histórico' },
   { path: PATHS.settings, label: 'Ajustes' },

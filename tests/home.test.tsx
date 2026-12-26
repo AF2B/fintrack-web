@@ -325,7 +325,7 @@ describe('entry', () => {
   it('can be the start of another one', async () => {
     const sent = stubServer({
       ...HOME,
-      'POST /transactions': new Response('{}', { status: 201 }),
+      'POST /transactions': RENT,
     })
     renderApp('/')
 

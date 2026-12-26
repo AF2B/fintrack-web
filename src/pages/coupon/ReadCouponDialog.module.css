@@ -1,0 +1,12 @@
+.ways {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  margin-bottom: 1rem;
+}
+
+.note {
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+}

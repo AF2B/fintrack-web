@@ -1,4 +1,4 @@
-import type { ChangeKind } from '../hooks/useSimulation'
+import type { ChangeKind, ChangeProblem } from '../hooks/useSimulation'
 
 /** How many months a person can look at. */
 export const SIMULATED_MONTHS = [6, 12, 24] as const
@@ -11,8 +11,14 @@ export const CHANGE_LABELS: Readonly<Record<ChangeKind, string>> = {
   settlement: 'Quitar parcelamento',
 }
 
-/** Limits that the site gives to a change. */
-export const CHANGE_LIMITS = { label: 100 } as const
+/** Limits of a scenario: length of a name, and changes of one kind. */
+export const CHANGE_LIMITS = { label: 100, ofKind: 20 } as const
+
+/** Why a change does nothing. */
+export const CHANGE_PROBLEMS: Readonly<Record<ChangeProblem, string>> = {
+  refused: 'Não vale mais. Tire para ver o resultado.',
+  late: 'Começa depois do período: não muda o resultado.',
+}
 
 /** Texts of the simulator. */
 export const SIMULATION_TEXTS = {

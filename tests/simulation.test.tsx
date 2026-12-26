@@ -4,7 +4,12 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { FIELD_LABELS, FIELD_PROBLEMS } from '../src/constants/fields'
 import { PATHS } from '../src/constants/paths'
-import { CHANGE_LABELS, SIMULATION_TEXTS } from '../src/constants/simulation'
+import {
+  CHANGE_LABELS,
+  CHANGE_LIMITS,
+  CHANGE_PROBLEMS,
+  SIMULATION_TEXTS,
+} from '../src/constants/simulation'
 import { type ChangeKind, useScenario } from '../src/hooks/useSimulation'
 import { today } from '../src/lib/format'
 import { renderApp } from './renderApp'
@@ -139,6 +144,49 @@ describe('simulator', () => {
     expect(await screen.findByText(/R\$\s50,00 por mês de gasto/)).toBeVisible()
     await typeLiving('')
     expect(await screen.findByText(/R\$\s1\.200,00 por mês de gasto/)).toBeVisible()
+  })
+
+  it('marks the change that no longer applies', async () => {
+    const { add } = useScenario.getState()
+    add('Curso', { kind: 'settlement', planId: 'plan', amountCents: 1 })
+    add('Sofá', { kind: 'settlement', planId: 'gone', amountCents: 1 })
+    stubServer({
+      ...SERVER,
+      'POST /months/simulation': problem(422, 'invalid_value', ['settlements[1]']),
+    })
+    renderApp(PATHS.simulation)
+
+    const mark = await screen.findByText(CHANGE_PROBLEMS.refused)
+    expect(mark.closest('li')).toHaveTextContent('Sofá')
+  })
+
+  it('says that a change after the period does nothing', async () => {
+    const { add } = useScenario.getState()
+    const purchase = { kind: 'purchase', amountCents: 1, installments: 1, account: '' } as const
+    add('Celular', { ...purchase, date: '2999-01-01' })
+    stubServer(SERVER)
+    renderApp(PATHS.simulation)
+    expect(await screen.findByText(CHANGE_PROBLEMS.late)).toBeVisible()
+  })
+
+  it('moves a purchase that got old to today', async () => {
+    const purchase = { kind: 'purchase', amountCents: 1, installments: 1, account: '' } as const
+    useScenario.getState().add('Celular', { ...purchase, date: '2020-01-01' })
+    const sent = stubServer(SERVER)
+    renderApp(PATHS.simulation)
+    await screen.findByRole('region', { name: SIMULATION_TEXTS.result })
+    expect(lastScenario(sent)).toMatchObject({ purchases: [{ date: today() }] })
+  })
+
+  it('stops at the number of changes that the ledger accepts', async () => {
+    const { add } = useScenario.getState()
+    for (let count = 0; count < CHANGE_LIMITS.ofKind; count += 1) {
+      add('Curso', { kind: 'settlement', planId: String(count), amountCents: 1 })
+    }
+    stubServer(SERVER)
+    renderApp(PATHS.simulation)
+    expect(await screen.findByRole('button', { name: CHANGE_LABELS.settlement })).toBeDisabled()
+    expect(screen.getByRole('button', { name: CHANGE_LABELS.purchase })).toBeEnabled()
   })
 
   it('still lets a change be removed when the ledger refuses the scenario', async () => {

@@ -29,7 +29,7 @@ flowchart TD
 ```
 
 What is on the server lives in TanStack Query. Zustand keeps only the month being
-shown, which every page shares.
+shown, which every page shares, and the scenario of the simulator.
 
 What happens when a person changes something:
 
@@ -56,6 +56,22 @@ flowchart TD
   chosen --> batch{{"Did the server accept all of them?"}}
   batch -->|yes| month([Shows the last month of the file])
   batch -->|no| lines
+```
+
+A fiscal coupon goes the same way: it is read first, and recorded once the person agrees.
+A browser that does not read QR codes takes the link, and an office that asks for a
+confirmation takes the saved page.
+
+```mermaid
+flowchart TD
+  code([Camera, link or file]) --> coupon["Server reads the coupon and records nothing"]
+  coupon --> known{{"Is it already recorded?"}}
+  known -->|yes| where([Says in which entry])
+  known -->|no| similar{{"Is there an expense of the same amount, close to the day?"}}
+  similar -->|yes| choice["Offers it first, so that nothing counts twice"]
+  similar -->|no| entry["Prepares a new entry"]
+  choice --> items([Items go to the entry, and to the page of prices])
+  entry --> items
 ```
 
 ## Container
