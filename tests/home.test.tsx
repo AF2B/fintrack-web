@@ -259,6 +259,31 @@ describe('entry', () => {
     ).toHaveDisplayValue(/Antiga/)
   })
 
+  it('can be the start of another one', async () => {
+    const sent = stubServer({
+      ...HOME,
+      'POST /transactions': new Response('{}', { status: 201 }),
+    })
+    renderApp('/')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Editar Aluguel,/ }))
+    await userEvent.click(screen.getByRole('button', { name: ENTRY_TEXTS.copy }))
+
+    const dialog = within(screen.getByRole('dialog', { name: ENTRY_TEXTS.add }))
+    const day = dialog.getByLabelText(FIELD_LABELS.date)
+    expect(day).toHaveFocus()
+    expect(dialog.queryByRole('button', { name: ENTRY_TEXTS.copy })).not.toBeInTheDocument()
+    fireEvent.change(day, { target: { value: '2026-05-06' } })
+    await userEvent.click(dialog.getByRole('button', { name: FORM_TEXTS.save }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    const { id: _, ...copied } = RENT
+    expect(attempts(sent)).toMatchObject([
+      { path: '/transactions', body: { ...copied, date: '2026-05-06' } },
+    ])
+    expect(sent.some(({ method }) => method === 'PUT')).toBe(false)
+  })
+
   it('marks what is wrong before and after asking the server', async () => {
     const sent = stubServer({
       ...HOME,
