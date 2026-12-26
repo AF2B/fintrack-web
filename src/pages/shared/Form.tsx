@@ -19,23 +19,28 @@ export type ControlProps = {
  *
  * @param props.name - name in the services, which also names the problem
  * @param props.label - replaces the usual label of the field
+ * @param props.note - tells more about the value; a problem takes its place
  * @param props.invalid - names of the refused fields
  * @param props.children - draws the control
  */
 export function Field({
   name,
   label = FIELD_LABELS[name],
+  note,
   invalid,
   children,
 }: {
   readonly name: FieldName
   readonly label?: string | undefined
+  readonly note?: string | undefined
   readonly invalid: readonly string[]
   readonly children: (control: ControlProps) => ReactNode
 }) {
   const id = useId()
-  const problemId = `${id}-problem`
+  const noteId = `${id}-note`
   const isInvalid = invalid.includes(name)
+  const problem = isInvalid ? (FIELD_PROBLEMS[name] ?? FORM_TEXTS.invalidField) : undefined
+  const shown = problem ?? note
   return (
     <div className={styles.field}>
       <label htmlFor={id}>{label}</label>
@@ -43,11 +48,11 @@ export function Field({
         id,
         name,
         'aria-invalid': isInvalid,
-        'aria-describedby': isInvalid ? problemId : undefined,
+        'aria-describedby': shown === undefined ? undefined : noteId,
       })}
-      {isInvalid && (
-        <span id={problemId} className={styles.problem}>
-          {FIELD_PROBLEMS[name] ?? FORM_TEXTS.invalidField}
+      {shown !== undefined && (
+        <span id={noteId} className={isInvalid ? styles.problem : styles.note}>
+          {shown}
         </span>
       )}
     </div>
