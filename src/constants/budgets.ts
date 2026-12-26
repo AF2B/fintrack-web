@@ -23,6 +23,10 @@ export const BUDGET_TEXTS = {
   set: 'Definir',
   setTitle: (category: string) => `Limite de ${category}`,
   removeNote: 'Deixe vazio para tirar o limite.',
+  usual: (average: string, months: number) =>
+    months === 1
+      ? `No mês anterior com gastos, foram ${average}.`
+      : `Você costuma gastar ${average} por mês (média de ${months} meses).`,
   pressure: 'Orçamentos sob pressão',
   usage: (spent: string, limit: string, share: string) => `${spent} de ${limit} · ${share}`,
 } as const
