@@ -123,6 +123,7 @@ describe('page of accounts', () => {
           count: 1,
           amount_cents: 150_000,
           remaining_cents: 0,
+          payable_cents: 0,
           closed: true,
         },
       ],
@@ -150,6 +151,7 @@ describe('page of accounts', () => {
       count: 2,
       amount_cents: 35_000,
       remaining_cents: 30_000,
+      payable_cents: 30_000,
       closed: true,
     }
     const sent = stubServer({
@@ -157,13 +159,20 @@ describe('page of accounts', () => {
       'GET /accounts': [otherCard, card, BANK],
       'GET /accounts/other/statements': [],
       'GET /accounts/card/statements': [
-        { ...statement, closes_on: '2026-02-25', due_on: '2026-03-05', remaining_cents: 0 },
+        {
+          ...statement,
+          closes_on: '2026-02-25',
+          due_on: '2026-03-05',
+          remaining_cents: 0,
+          payable_cents: 0,
+        },
         statement,
         {
           ...statement,
           closes_on: '2026-04-25',
           due_on: '2026-05-05',
           remaining_cents: 0,
+          payable_cents: 0,
           closed: false,
         },
         {
@@ -171,6 +180,7 @@ describe('page of accounts', () => {
           closes_on: '2026-05-25',
           due_on: '2026-06-05',
           remaining_cents: 0,
+          payable_cents: 0,
           closed: false,
         },
       ],
@@ -300,7 +310,12 @@ describe('scheduled payment of a statement', () => {
       ...PAGE,
       'GET /accounts': [card, BANK],
       'GET /accounts/card/statements': [
-        { ...statement, remaining_cents: remaining, scheduled_cents: scheduled },
+        {
+          ...statement,
+          remaining_cents: remaining,
+          scheduled_cents: scheduled,
+          payable_cents: remaining,
+        },
       ],
     })
     renderApp('/contas')
@@ -314,7 +329,7 @@ describe('scheduled payment of a statement', () => {
       ...PAGE,
       'GET /accounts': [card, BANK],
       'GET /accounts/card/statements': [
-        { ...statement, remaining_cents: 35_000, carried_cents: 7000 },
+        { ...statement, remaining_cents: 35_000, carried_cents: 7000, payable_cents: 42_000 },
       ],
     })
     renderApp('/contas')

@@ -21,6 +21,8 @@ export type Statement = {
    * The debt that the card was registered with is part of it.
    */
   readonly carriedCents: number
+  /** What settles the statement: `remainingCents` and `carriedCents` together. */
+  readonly payableCents: number
   readonly closed: boolean
 }
 
@@ -150,6 +152,7 @@ function parseStatement(value: unknown): Statement {
     remainingCents: whole(source, 'remaining_cents'),
     scheduledCents: optional(source, 'scheduled_cents', whole) ?? 0,
     carriedCents: optional(source, 'carried_cents', whole) ?? 0,
+    payableCents: optional(source, 'payable_cents', whole) ?? 0,
     closed: flag(source, 'closed'),
   }
 }
