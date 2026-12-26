@@ -11,6 +11,7 @@ import {
   type Statement,
   type Transfer,
   updateAccount,
+  updateTransfer,
 } from '../lib/api/accounts'
 import { useChange } from './useChange'
 import { type Remote, useRemote } from './useRemote'
@@ -52,6 +53,9 @@ export const useRemoveAccount = () => useChange(removeAccount)
 
 /** Moves money between accounts. */
 export const useCreateTransfer = () => useChange(createTransfer)
+
+/** Corrects a transfer. */
+export const useUpdateTransfer = () => useChange(updateTransfer)
 
 /** Deletes a transfer. */
 export const useDeleteTransfer = () => useChange(deleteTransfer)

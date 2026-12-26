@@ -88,6 +88,26 @@ describe('page of accounts', () => {
     })
   })
 
+  it('corrects a transfer, even of a removed account', async () => {
+    const sent = stubServer({ ...PAGE, 'PUT /transfers/t1': noContent })
+    renderApp('/contas')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Editar .*Antiga/ }))
+    const dialog = screen.getByRole('dialog', { name: ACCOUNT_TEXTS.editTransfer })
+    expect(within(dialog).getByLabelText(FIELD_LABELS.from)).toHaveValue('old')
+    const amount = within(dialog).getByLabelText(FIELD_LABELS.amount_cents)
+    expect(amount).toHaveValue('50,00')
+    await userEvent.clear(amount)
+    await userEvent.type(amount, '45')
+    await userEvent.click(within(dialog).getByRole('button', { name: FORM_TEXTS.save }))
+
+    await waitFor(() => expect(dialog).not.toBeInTheDocument())
+    expect(sent.find(({ method }) => method === 'PUT')).toMatchObject({
+      path: '/transfers/t1',
+      body: { from: 'old', to: 'wallet', amount_cents: 4500, date: '2026-04-10', note: 'saque' },
+    })
+  })
+
   it('lists what is in a statement', async () => {
     const card = { ...WALLET, id: 'card', name: 'Cartão', card: { closing_day: 25, due_day: 5 } }
     stubServer({

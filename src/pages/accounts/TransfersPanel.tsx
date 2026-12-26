@@ -1,9 +1,15 @@
 import { ACCOUNT_TEXTS } from '../../constants/accounts'
 import { ENTRY_TEXTS } from '../../constants/entries'
 import { FIELD_LABELS, FORM_TEXTS } from '../../constants/fields'
-import { type Account, useDeleteTransfer, useTransfers } from '../../hooks/useAccounts'
+import {
+  type Account,
+  type Transfer,
+  useDeleteTransfer,
+  useTransfers,
+} from '../../hooks/useAccounts'
 import { formatCents, formatDate } from '../../lib/format'
 import { accountName } from '../shared/accountName'
+import { Button } from '../shared/Button'
 import { ConfirmButton } from '../shared/ConfirmButton'
 import { Loaded } from '../shared/Loaded'
 import { Panel } from '../shared/Panel'
@@ -13,8 +19,15 @@ import table from '../shared/Table.module.css'
  * Latest transfers, one per line.
  *
  * @param props.accounts - every account, the removed ones included
+ * @param props.onEdit - opens a transfer to correct it
  */
-export function TransfersPanel({ accounts }: { readonly accounts: readonly Account[] }) {
+export function TransfersPanel({
+  accounts,
+  onEdit,
+}: {
+  readonly accounts: readonly Account[]
+  readonly onEdit: (transfer: Transfer) => void
+}) {
   const transfers = useTransfers()
   const remove = useDeleteTransfer()
   return (
@@ -40,8 +53,10 @@ export function TransfersPanel({ accounts }: { readonly accounts: readonly Accou
                   </tr>
                 </thead>
                 <tbody>
-                  {list.map(({ id, date, from, to, amountCents, note }) => {
+                  {list.map((transfer) => {
+                    const { id, date, from, to, amountCents, note } = transfer
                     const names = [accountName(accounts, from), accountName(accounts, to)] as const
+                    const route = `${ACCOUNT_TEXTS.route(...names)}, ${formatDate(date)}`
                     return (
                       <tr key={id}>
                         <td className={table.date}>{formatDate(date)}</td>
@@ -54,10 +69,17 @@ export function TransfersPanel({ accounts }: { readonly accounts: readonly Accou
                           {formatCents(amountCents)}
                         </td>
                         <td className={table.actions}>
+                          <Button
+                            kind="quiet"
+                            aria-label={`${FORM_TEXTS.edit} ${route}`}
+                            onClick={() => onEdit(transfer)}
+                          >
+                            {FORM_TEXTS.edit}
+                          </Button>
                           <ConfirmButton
                             kind="quiet"
                             label={FORM_TEXTS.delete}
-                            accessibleLabel={`${FORM_TEXTS.delete} ${ACCOUNT_TEXTS.route(...names)}, ${formatDate(date)}`}
+                            accessibleLabel={`${FORM_TEXTS.delete} ${route}`}
                             title={ACCOUNT_TEXTS.deleteTransferTitle}
                             question={ACCOUNT_TEXTS.deleteTransferQuestion(...names)}
                             confirm={FORM_TEXTS.delete}
