@@ -58,7 +58,7 @@ export function FoundEntries({
               ({ id, date, description, note, category, direction, amountCents }) => (
                 <tr key={id}>
                   <td className={table.date}>{formatDate(date)}</td>
-                  <td>
+                  <td className={table.words}>
                     {description}
                     {note !== '' && <span className={table.detail}>{note}</span>}
                   </td>

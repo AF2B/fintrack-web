@@ -60,6 +60,17 @@
   white-space: nowrap;
 }
 
+.words {
+  overflow-wrap: anywhere;
+}
+
+/* Without a width of its own, the column would break the usual words too. */
+@media (min-width: 40rem) {
+  .table .words {
+    min-width: 10rem;
+  }
+}
+
 .muted {
   color: hsl(var(--muted-foreground));
 }

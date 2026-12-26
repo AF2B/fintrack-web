@@ -64,7 +64,7 @@ function ArchiveRow({ archive }: { readonly archive: Archive }) {
   const remove = useDeleteArchive()
   return (
     <tr>
-      <td>
+      <td className={table.words}>
         {month === undefined ? name : formatMonth(month)}
         <span className={table.detail}>{ORIGIN_LABELS[origin]}</span>
       </td>

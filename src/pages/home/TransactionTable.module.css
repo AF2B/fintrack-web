@@ -61,7 +61,6 @@
 
   .entries .what {
     grid-area: what;
-    overflow-wrap: anywhere;
   }
 
   .entries .amount {

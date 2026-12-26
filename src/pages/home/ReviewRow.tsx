@@ -38,7 +38,7 @@ export function ReviewRow({
         />
       </td>
       <td className={table.date}>{date}</td>
-      <td>
+      <td className={table.words}>
         {entry.description}
         {entry.account !== '' && (
           <span className={table.detail}>{accountName(accounts, entry.account)}</span>

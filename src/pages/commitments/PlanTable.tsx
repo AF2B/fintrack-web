@@ -42,7 +42,7 @@ export function PlanTable({
         <tbody>
           {plans.map((plan) => (
             <tr key={plan.id}>
-              <td>{plan.description}</td>
+              <td className={table.words}>{plan.description}</td>
               <td data-label={FIELD_LABELS.category}>
                 {categoryLabel(categories, plan.category)}
                 <AccountDetail id={plan.account} />

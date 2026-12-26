@@ -60,7 +60,7 @@ function UpcomingTable({ lines }: { readonly lines: readonly Line[] }) {
             ({ key, date, amountCents, description, isStatement, isOverdue, isRecorded }) => (
               <tr key={key}>
                 <td className={table.date}>{formatDate(date)}</td>
-                <td>
+                <td className={table.words}>
                   {isStatement ? <Link to={PATHS.accounts}>{description}</Link> : description}
                   {isOverdue && (
                     <span className={`${table.detail} ${styles.overdue}`}>

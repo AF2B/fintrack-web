@@ -21,6 +21,8 @@
   font-family: var(--font-sans);
   font-size: 0.875rem;
   cursor: pointer;
+  overflow-wrap: anywhere;
+  text-align: start;
 }
 
 .tag:hover {
