@@ -25,6 +25,7 @@ export const ENTRY_TEXTS = {
   title: 'Lançamentos',
   add: 'Novo lançamento',
   edit: 'Editar lançamento',
+  suggested: 'Sugerida pela descrição',
   copy: 'Fazer uma cópia',
   copyNote: 'Mude o que for diferente e salve. O lançamento original continua como está.',
   deleteTitle: 'Excluir lançamento',

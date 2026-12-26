@@ -1,7 +1,8 @@
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 
 import { DIRECTION_LABELS, ENTRY_LIMITS, ENTRY_TEXTS } from '../../constants/entries'
 import type { Category } from '../../hooks/useCategories'
+import { useSuggestion } from '../../hooks/useSuggestion'
 import { DIRECTIONS, type Direction, type Movement } from '../../hooks/useTransactions'
 import { AccountField } from './AccountField'
 import { AmountField } from './AmountField'
@@ -9,7 +10,8 @@ import { categoryLabel, isOnlyIncome, selectableCategories } from './categoryLab
 import { Field } from './Form'
 
 /**
- * Fields of an entry, whenever it happens.
+ * Fields of an entry, whenever it happens. The description of a new one suggests its
+ * category, until the person chooses it.
  *
  * @param props.initial - movement being changed; missing for a new one
  * @param props.amountLabel - replaces the usual label of the amount
@@ -32,7 +34,20 @@ export function EntryFields({
   const [category, setCategory] = useState(initial?.category ?? options[0]?.id)
   const [direction, setDirection] = useState<Direction>(initial?.direction ?? DIRECTIONS[0])
 
+  const isChosen = useRef(initial !== undefined)
+  const [isSuggested, setIsSuggested] = useState(false)
+  const suggest = useSuggestion((suggestion) => {
+    // The person may have chosen while the server was thinking.
+    if (!isChosen.current && options.some(({ id }) => id === suggestion.category)) {
+      setCategory(suggestion.category)
+      setDirection(suggestion.direction)
+      setIsSuggested(true)
+    }
+  })
+
   const chooseCategory = (id: string) => {
+    isChosen.current = true
+    setIsSuggested(false)
     const isIncome = isOnlyIncome(categories, id)
     // A salary comes in. Any other choice of the person stays as it is.
     if (isIncome !== isOnlyIncome(categories, category)) {
@@ -50,6 +65,11 @@ export function EntryFields({
             required
             maxLength={ENTRY_LIMITS.description}
             defaultValue={initial?.description}
+            onBlur={(event) => {
+              if (!isChosen.current) {
+                suggest(event.target.value.trim())
+              }
+            }}
           />
         )}
       </Field>
@@ -64,9 +84,10 @@ export function EntryFields({
           <select
             {...control}
             value={direction}
-            onChange={(event) =>
+            onChange={(event) => {
+              isChosen.current = true // a suggestion would undo it
               setDirection(DIRECTIONS.find((code) => code === event.target.value) ?? direction)
-            }
+            }}
           >
             {DIRECTIONS.map((code) => (
               <option key={code} value={code}>
@@ -76,7 +97,11 @@ export function EntryFields({
           </select>
         )}
       </Field>
-      <Field name="category" invalid={invalid}>
+      <Field
+        name="category"
+        note={isSuggested ? ENTRY_TEXTS.suggested : undefined}
+        invalid={invalid}
+      >
         {(control) => (
           <select
             {...control}
