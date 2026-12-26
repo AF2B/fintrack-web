@@ -54,11 +54,8 @@ function Accounts({ accounts }: { readonly accounts: readonly Account[] }) {
             card={card}
             onPay={
               canTransfer
-                ? ({ remainingCents }) =>
-                    setOpen({
-                      kind: 'transfer',
-                      payment: { to: card.id, amountCents: remainingCents },
-                    })
+                ? (amountCents) =>
+                    setOpen({ kind: 'transfer', payment: { to: card.id, amountCents } })
                 : undefined
             }
           />

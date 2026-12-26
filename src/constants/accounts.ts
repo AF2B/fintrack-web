@@ -21,7 +21,7 @@ export const ACCOUNT_TEXTS = {
     `Cartão · fecha dia ${closingDay}, vence dia ${dueDay}`,
   statementsOf: (name: string) => `Faturas · ${name}`,
   statementNote:
-    'Compra no dia do fechamento entra na fatura seguinte. Pagar é uma transferência para o cartão: não conta como gasto de novo.',
+    'Compra no dia do fechamento entra na fatura seguinte. Pagar é uma transferência para o cartão: não conta como gasto de novo, e cobre primeiro a fatura mais antiga.',
   closesOn: 'Fecha em',
   dueOn: 'Vence em',
   state: 'Situação',
@@ -29,6 +29,7 @@ export const ACCOUNT_TEXTS = {
   paid: 'Paga',
   scheduled: 'Pagamento agendado',
   scheduledPart: (amount: string) => `${amount} agendados`,
+  carried: (amount: string) => `Mais ${amount} de faturas anteriores`,
   remaining: (amount: string) => `Falta ${amount}`,
   open: 'Aberta',
   next: 'Futura',

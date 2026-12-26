@@ -18,7 +18,7 @@ export function StatementsPanel({
   onPay,
 }: {
   readonly card: Account
-  readonly onPay: ((statement: Statement) => void) | undefined
+  readonly onPay: ((amountCents: number) => void) | undefined
 }) {
   const statements = useStatements(card.id)
   return (
@@ -44,7 +44,7 @@ export function StatementsPanel({
               <tbody>
                 {list.map((statement, index) => {
                   const dueOn = formatDate(statement.dueOn)
-                  const { amountCents, remainingCents, scheduledCents } = statement
+                  const { amountCents, remainingCents, scheduledCents, carriedCents } = statement
                   const isPartlyPaid = remainingCents > 0 && remainingCents < amountCents
                   return (
                     <tr key={statement.closesOn}>
@@ -69,13 +69,18 @@ export function StatementsPanel({
                             {ACCOUNT_TEXTS.scheduledPart(formatCents(scheduledCents))}
                           </span>
                         )}
+                        {carriedCents > 0 && (
+                          <span className={table.detail}>
+                            {ACCOUNT_TEXTS.carried(formatCents(carriedCents))}
+                          </span>
+                        )}
                       </td>
                       <td className={table.actions}>
-                        {onPay !== undefined && remainingCents > 0 && (
+                        {onPay !== undefined && remainingCents + carriedCents > 0 && (
                           <Button
                             kind="quiet"
                             aria-label={ACCOUNT_TEXTS.payOf(dueOn)}
-                            onClick={() => onPay(statement)}
+                            onClick={() => onPay(remainingCents + carriedCents)}
                           >
                             {ACCOUNT_TEXTS.pay}
                           </Button>

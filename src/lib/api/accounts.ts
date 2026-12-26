@@ -14,6 +14,8 @@ export type Statement = {
   readonly remainingCents: number
   /** What a payment of the next days already covers; `remainingCents` leaves it out. */
   readonly scheduledCents: number
+  /** What is still owed from before the first statement of the list, which has it. */
+  readonly carriedCents: number
   readonly closed: boolean
 }
 
@@ -131,6 +133,7 @@ function parseStatement(value: unknown): Statement {
     amountCents: whole(source, 'amount_cents'),
     remainingCents: whole(source, 'remaining_cents'),
     scheduledCents: optional(source, 'scheduled_cents', whole) ?? 0,
+    carriedCents: optional(source, 'carried_cents', whole) ?? 0,
     closed: flag(source, 'closed'),
   }
 }
