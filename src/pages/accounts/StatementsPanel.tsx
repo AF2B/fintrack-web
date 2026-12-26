@@ -44,11 +44,11 @@ export function StatementsPanel({
               <tbody>
                 {list.map((statement, index) => {
                   const dueOn = formatDate(statement.dueOn)
-                  const { amountCents, remainingCents } = statement
+                  const { amountCents, remainingCents, scheduledCents } = statement
                   const isPartlyPaid = remainingCents > 0 && remainingCents < amountCents
                   return (
                     <tr key={statement.closesOn}>
-                      <th scope="row" className={table.date}>
+                      <th scope="row" data-label={ACCOUNT_TEXTS.dueOn} className={table.date}>
                         {dueOn}
                       </th>
                       <td data-label={FIELD_LABELS.amount_cents} className={table.number}>
@@ -62,6 +62,11 @@ export function StatementsPanel({
                         {isPartlyPaid && (
                           <span className={table.detail}>
                             {ACCOUNT_TEXTS.remaining(formatCents(remainingCents))}
+                          </span>
+                        )}
+                        {remainingCents > 0 && scheduledCents > 0 && (
+                          <span className={table.detail}>
+                            {ACCOUNT_TEXTS.scheduledPart(formatCents(scheduledCents))}
                           </span>
                         )}
                       </td>
@@ -90,8 +95,10 @@ export function StatementsPanel({
 
 function stateOf(statement: Statement, previous: Statement | undefined): string {
   if (statement.closed) {
-    const isPaid = statement.amountCents > 0 && statement.remainingCents === 0
-    return isPaid ? ACCOUNT_TEXTS.paid : ACCOUNT_TEXTS.closed
+    if (statement.amountCents <= 0 || statement.remainingCents > 0) {
+      return ACCOUNT_TEXTS.closed
+    }
+    return statement.scheduledCents > 0 ? ACCOUNT_TEXTS.scheduled : ACCOUNT_TEXTS.paid
   }
   // The open statement comes right after the last closed one.
   return (previous?.closed ?? true) ? ACCOUNT_TEXTS.open : ACCOUNT_TEXTS.next

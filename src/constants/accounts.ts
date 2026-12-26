@@ -27,6 +27,8 @@ export const ACCOUNT_TEXTS = {
   state: 'Situação',
   closed: 'Fechada',
   paid: 'Paga',
+  scheduled: 'Pagamento agendado',
+  scheduledPart: (amount: string) => `${amount} agendados`,
   remaining: (amount: string) => `Falta ${amount}`,
   open: 'Aberta',
   next: 'Futura',

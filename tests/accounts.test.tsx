@@ -214,3 +214,37 @@ describe('account of an entry', () => {
     )
   })
 })
+
+describe('scheduled payment of a statement', () => {
+  const card = {
+    ...BANK,
+    id: 'card',
+    name: 'Cartão',
+    card: { closing_day: 25, due_day: 5 },
+  }
+  const statement = {
+    closes_on: '2026-03-25',
+    due_on: '2026-04-05',
+    count: 2,
+    amount_cents: 35_000,
+    closed: true,
+  }
+
+  it.each([
+    { remaining: 0, scheduled: 35_000, state: /Pagamento agendado$/, canPay: false },
+    { remaining: 5000, scheduled: 30_000, state: /R\$\s300,00 agendados/, canPay: true },
+  ])('leaves $remaining to pay', async ({ remaining, scheduled, state, canPay }) => {
+    stubServer({
+      ...PAGE,
+      'GET /accounts': [card, BANK],
+      'GET /accounts/card/statements': [
+        { ...statement, remaining_cents: remaining, scheduled_cents: scheduled },
+      ],
+    })
+    renderApp('/contas')
+
+    const row = await screen.findByRole('row', { name: /^05\/04\/2026/ })
+    expect(row).toHaveTextContent(state)
+    expect(within(row).queryAllByRole('button', { name: /^Pagar/ })).toHaveLength(canPay ? 1 : 0)
+  })
+})
