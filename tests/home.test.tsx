@@ -8,10 +8,16 @@ import { HOME_TEXTS } from '../src/constants/home'
 import { ERROR_TEXTS, REMOTE_TEXTS } from '../src/constants/remote'
 import { useMonthChoice } from '../src/hooks/useMonth'
 import { renderApp } from './renderApp'
-import { EMPTY_SHEET, HOME, RENT, SHEET } from './samples'
+import { EMPTY_SHEET, HOME, RENT, SALARY, SHEET } from './samples'
 import { problem, REQUEST_ID, type SentRequest, stubServer } from './server'
 
 const CINEMA = { ...RENT, id: 'cinema', description: 'Cinema', amount_cents: 4500 }
+
+/** Descriptions of the list, from the first to the last. */
+const listed = () =>
+  screen
+    .getAllByRole('checkbox', { name: /^Marcar (?!todos)/ })
+    .map((box) => box.getAttribute('aria-label')?.replace(/^Marcar (.*), .*$/, '$1'))
 
 const attempts = (sent: readonly SentRequest[]) => sent.filter(({ method }) => method === 'POST')
 
@@ -32,6 +38,20 @@ describe('month', () => {
     const summary = screen.getByLabelText(HOME_TEXTS.summary)
     expect(summary).toHaveTextContent(/R\$\s3\.500,00/)
     expect(summary).toHaveTextContent('30%')
+  })
+
+  it('puts the entries in the order that a person chooses', async () => {
+    const sameAmount = { ...RENT, id: 'rent-2', description: 'Aluguel da vaga' }
+    const transactions = [SALARY, RENT, sameAmount, { ...CINEMA, date: '2026-04-20' }]
+    stubServer({ ...HOME, 'GET /transactions?month=2026-04': { ...SHEET, transactions, count: 4 } })
+    renderApp('/')
+
+    const order = await screen.findByLabelText(ENTRY_TEXTS.order)
+    expect(listed()).toEqual(['Salário', 'Aluguel', 'Aluguel da vaga', 'Cinema'])
+    await userEvent.selectOptions(order, 'Mais recentes')
+    expect(listed()).toEqual(['Cinema', 'Aluguel', 'Aluguel da vaga', 'Salário'])
+    await userEvent.selectOptions(order, 'Maior valor')
+    expect(listed()).toEqual(['Salário', 'Aluguel', 'Aluguel da vaga', 'Cinema'])
   })
 
   it('opens another month', async () => {

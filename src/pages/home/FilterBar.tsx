@@ -1,25 +1,30 @@
 import { ACCOUNT_TEXTS } from '../../constants/accounts'
-import { DIRECTION_LABELS, ENTRY_TEXTS } from '../../constants/entries'
+import { DIRECTION_LABELS, ENTRY_TEXTS, ORDER_LABELS } from '../../constants/entries'
 import { FIELD_LABELS } from '../../constants/fields'
 import { useAccountNames } from '../../hooks/useAccounts'
 import type { Category } from '../../hooks/useCategories'
+import { type Order, ORDERS } from '../../hooks/useOrder'
 import { DIRECTIONS, type Filter, NO_FILTER } from '../../hooks/useTransactions'
 import { Button } from '../shared/Button'
 import { categoryLabel } from '../shared/categoryLabel'
 import styles from './FilterBar.module.css'
 
-/** Narrows the list of entries. */
+/** Narrows the list of entries, and orders it. */
 export function FilterBar({
   filter,
   categories,
   onChange,
   onSearch,
+  order,
+  onOrder,
 }: {
   readonly filter: Filter
   readonly categories: readonly Category[]
   readonly onChange: (filter: Filter) => void
   /** Looks for the same thing in every month. */
   readonly onSearch: () => void
+  readonly order: Order
+  readonly onOrder: (order: Order) => void
 }) {
   const accounts = useAccountNames()
   const isFiltering = Object.values(filter).some((value) => value !== '')
@@ -98,6 +103,21 @@ export function FilterBar({
           value={filter.to}
           onChange={(event) => onChange({ ...filter, to: event.target.value })}
         />
+      </label>
+      <label>
+        {ENTRY_TEXTS.order}
+        <select
+          value={order}
+          onChange={(event) =>
+            onOrder(ORDERS.find((code) => code === event.target.value) ?? ORDERS[0])
+          }
+        >
+          {ORDERS.map((code) => (
+            <option key={code} value={code}>
+              {ORDER_LABELS[code]}
+            </option>
+          ))}
+        </select>
       </label>
       {isFiltering && (
         <>

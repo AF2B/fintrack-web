@@ -1,9 +1,17 @@
+import type { Order } from '../hooks/useOrder'
 import type { Direction } from '../hooks/useTransactions'
 
 /** Name of each direction. */
 export const DIRECTION_LABELS: Readonly<Record<Direction, string>> = {
   saida: 'Saída',
   entrada: 'Entrada',
+}
+
+/** Name of each order of the list. */
+export const ORDER_LABELS: Readonly<Record<Order, string>> = {
+  oldest: 'Data',
+  newest: 'Mais recentes',
+  largest: 'Maior valor',
 }
 
 /** Sign that comes before an amount: the color never tells income from expense. */
@@ -41,6 +49,7 @@ export const ENTRY_TEXTS = {
   searchHint: 'Descrição ou nota',
   all: 'Todas',
   allDirections: 'Todos',
+  order: 'Ordem',
   from: 'De',
   to: 'Até',
   tags: 'Etiquetas',
