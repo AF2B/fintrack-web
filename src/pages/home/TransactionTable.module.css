@@ -19,3 +19,67 @@
   font-family: var(--font-mono);
   font-size: 0.75rem;
 }
+
+/* The sign of the amount already tells it, and the actions need the room. */
+@media (max-width: 64rem) {
+  .direction {
+    display: none;
+  }
+}
+
+/* On a phone each entry is a block, so that its amount is seen without scrolling. */
+@media (max-width: 40rem) {
+  .entries,
+  .entries thead,
+  .entries tbody {
+    display: block;
+  }
+
+  .entries thead th:not(:first-child),
+  .entries thead th:first-child:not(:has(input)) {
+    display: none;
+  }
+
+  .entries tbody tr {
+    display: grid;
+    grid-template:
+      'check what amount' auto
+      'check category day' auto
+      'actions actions actions' auto
+      / auto 1fr auto;
+    align-items: center;
+    padding-block: 0.5rem;
+  }
+
+  .entries tbody td {
+    padding-block: 0.25rem;
+  }
+
+  .entries .check {
+    grid-area: check;
+  }
+
+  .entries .what {
+    grid-area: what;
+    overflow-wrap: anywhere;
+  }
+
+  .entries .amount {
+    grid-area: amount;
+  }
+
+  .entries .category {
+    grid-area: category;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .entries .day {
+    grid-area: day;
+    color: hsl(var(--muted-foreground));
+    text-align: right;
+  }
+
+  .entries .actions {
+    grid-area: actions;
+  }
+}
