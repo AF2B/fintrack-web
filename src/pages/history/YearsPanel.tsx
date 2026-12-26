@@ -10,7 +10,7 @@ export function YearsPanel({ years }: { readonly years: readonly YearHistory[] }
   return (
     <Panel title={HISTORY_TEXTS.years}>
       <div className={table.frame}>
-        <table className={table.table}>
+        <table className={`${table.table} ${table.stacked}`}>
           <thead>
             <tr>
               <th scope="col">{HISTORY_TEXTS.year}</th>
@@ -32,12 +32,24 @@ export function YearsPanel({ years }: { readonly years: readonly YearHistory[] }
             {years.map(({ year, monthCount, summary, monthlyIncomeCents, monthlyExpenseCents }) => (
               <tr key={year}>
                 <th scope="row">{year}</th>
-                <td className={table.number}>{monthCount}</td>
-                <td className={table.number}>{formatCents(summary.incomeCents)}</td>
-                <td className={table.number}>{formatCents(summary.expenseCents)}</td>
-                <td className={table.number}>{formatCents(summary.balanceCents)}</td>
-                <td className={table.number}>{formatCents(monthlyIncomeCents)}</td>
-                <td className={table.number}>{formatCents(monthlyExpenseCents)}</td>
+                <td data-label={HISTORY_TEXTS.monthCount} className={table.number}>
+                  {monthCount}
+                </td>
+                <td data-label={HOME_TEXTS.income} className={table.number}>
+                  {formatCents(summary.incomeCents)}
+                </td>
+                <td data-label={HOME_TEXTS.expense} className={table.number}>
+                  {formatCents(summary.expenseCents)}
+                </td>
+                <td data-label={HOME_TEXTS.balance} className={table.number}>
+                  {formatCents(summary.balanceCents)}
+                </td>
+                <td data-label={HISTORY_TEXTS.monthlyIncome} className={table.number}>
+                  {formatCents(monthlyIncomeCents)}
+                </td>
+                <td data-label={HISTORY_TEXTS.monthlyExpense} className={table.number}>
+                  {formatCents(monthlyExpenseCents)}
+                </td>
               </tr>
             ))}
           </tbody>

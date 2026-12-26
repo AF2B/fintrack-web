@@ -25,7 +25,7 @@ export function TransfersPanel({ accounts }: { readonly accounts: readonly Accou
             <p className={table.empty}>{ACCOUNT_TEXTS.noTransfers}</p>
           ) : (
             <div className={table.frame}>
-              <table className={table.table}>
+              <table className={`${table.table} ${table.stacked}`}>
                 <thead>
                   <tr>
                     <th scope="col">{FIELD_LABELS.date}</th>
@@ -45,12 +45,14 @@ export function TransfersPanel({ accounts }: { readonly accounts: readonly Accou
                     return (
                       <tr key={id}>
                         <td className={table.date}>{formatDate(date)}</td>
-                        <td>
+                        <td data-label={FIELD_LABELS.from}>
                           {names[0]}
                           {note !== '' && <span className={table.detail}>{note}</span>}
                         </td>
-                        <td>{names[1]}</td>
-                        <td className={table.number}>{formatCents(amountCents)}</td>
+                        <td data-label={FIELD_LABELS.to}>{names[1]}</td>
+                        <td data-label={FIELD_LABELS.amount_cents} className={table.number}>
+                          {formatCents(amountCents)}
+                        </td>
                         <td className={table.actions}>
                           <ConfirmButton
                             kind="quiet"

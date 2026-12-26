@@ -24,7 +24,7 @@ export function MonthsPanel({ months }: { readonly months: readonly MonthHistory
       </Panel>
       <Panel title={HISTORY_TEXTS.months}>
         <div className={table.frame}>
-          <table className={table.table}>
+          <table className={`${table.table} ${table.stacked}`}>
             <thead>
               <tr>
                 <th scope="col">{HISTORY_TEXTS.month}</th>
@@ -46,10 +46,16 @@ export function MonthsPanel({ months }: { readonly months: readonly MonthHistory
               {months.map(({ month, summary }) => (
                 <tr key={month}>
                   <td>{formatMonth(month)}</td>
-                  <td className={table.number}>{formatCents(summary.incomeCents)}</td>
-                  <td className={table.number}>{formatCents(summary.expenseCents)}</td>
-                  <td className={table.number}>{formatCents(summary.balanceCents)}</td>
-                  <td className={table.number}>
+                  <td data-label={HOME_TEXTS.income} className={table.number}>
+                    {formatCents(summary.incomeCents)}
+                  </td>
+                  <td data-label={HOME_TEXTS.expense} className={table.number}>
+                    {formatCents(summary.expenseCents)}
+                  </td>
+                  <td data-label={HOME_TEXTS.balance} className={table.number}>
+                    {formatCents(summary.balanceCents)}
+                  </td>
+                  <td data-label={HOME_TEXTS.spendingRate} className={table.number}>
                     {summary.incomeCents === 0
                       ? HOME_TEXTS.noIncome
                       : formatShare(summary.spendingRateBp)}

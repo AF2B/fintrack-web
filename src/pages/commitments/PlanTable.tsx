@@ -24,7 +24,7 @@ export function PlanTable({
 }) {
   return (
     <div className={table.frame}>
-      <table className={table.table}>
+      <table className={`${table.table} ${table.stacked}`}>
         <thead>
           <tr>
             <th scope="col">{FIELD_LABELS.description}</th>
@@ -43,16 +43,18 @@ export function PlanTable({
           {plans.map((plan) => (
             <tr key={plan.id}>
               <td>{plan.description}</td>
-              <td>
+              <td data-label={FIELD_LABELS.category}>
                 {categoryLabel(categories, plan.category)}
                 <AccountDetail id={plan.account} />
               </td>
-              <td className={table.muted}>{COMMITMENT_TEXTS.paid(plan.paidCount, plan.count)}</td>
-              <td>
+              <td data-label={FIELD_LABELS.installments} className={table.muted}>
+                {COMMITMENT_TEXTS.paid(plan.paidCount, plan.count)}
+              </td>
+              <td data-label={COMMITMENT_TEXTS.next}>
                 {formatCents(plan.nextAmountCents)}
                 <span className={table.detail}>{formatMonth(plan.nextMonth)}</span>
               </td>
-              <td className={table.number}>
+              <td data-label={COMMITMENT_TEXTS.remaining} className={table.number}>
                 {formatCents(plan.remainingCents)}
                 <span className={table.detail}>{formatCents(plan.totalCents)}</span>
               </td>

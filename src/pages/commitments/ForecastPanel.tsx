@@ -21,7 +21,7 @@ export function ForecastPanel() {
 function ForecastTable({ months }: { readonly months: readonly ForecastMonth[] }) {
   return (
     <div className={table.frame}>
-      <table className={table.table}>
+      <table className={`${table.table} ${table.stacked}`}>
         <thead>
           <tr>
             <th scope="col">{FORECAST_TEXTS.month}</th>
@@ -41,9 +41,15 @@ function ForecastTable({ months }: { readonly months: readonly ForecastMonth[] }
           {months.map(({ month, summary, accumulatedCents }) => (
             <tr key={month}>
               <th scope="row">{formatMonth(month)}</th>
-              <td className={table.number}>{formatCents(accumulatedCents)}</td>
-              <td className={table.number}>{formatCents(summary.incomeCents)}</td>
-              <td className={table.number}>{formatCents(summary.expenseCents)}</td>
+              <td data-label={FORECAST_TEXTS.final} className={table.number}>
+                {formatCents(accumulatedCents)}
+              </td>
+              <td data-label={HOME_TEXTS.income} className={table.number}>
+                {formatCents(summary.incomeCents)}
+              </td>
+              <td data-label={HOME_TEXTS.expense} className={table.number}>
+                {formatCents(summary.expenseCents)}
+              </td>
             </tr>
           ))}
         </tbody>
