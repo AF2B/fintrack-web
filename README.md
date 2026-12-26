@@ -1,7 +1,17 @@
 # fintrack-web
 
-The screens of FinTrack: entries, installments, budgets, goals and history of a
-person, in the BORBA design system.
+The screens of FinTrack: entries, commitments, accounts, charts, prices, goals, history
+and the simulator of decisions, in the BORBA design system.
+
+[![CI](https://github.com/AF2B/fintrack-web/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AF2B/fintrack-web/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/github/v/tag/AF2B/fintrack-web?label=version)](https://github.com/AF2B/fintrack-web/tags)
+
+- [Run](#run)
+- [Architecture](#architecture)
+- [Container](#container)
+- [Rules](#rules)
+- [Pipeline](#pipeline)
+- [Versions](#versions)
 
 ## Run
 
