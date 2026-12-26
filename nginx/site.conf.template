@@ -19,8 +19,9 @@ server {
   listen 8080;
   root /usr/share/nginx/html;
 
-  # A backup is the largest file that a person sends.
-  client_max_body_size 32m;
+  # A backup is the largest file that a person sends. The gateway has a lower limit for
+  # everything else.
+  client_max_body_size 64m;
 
   add_header Cache-Control $cache_control always;
   add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" always;
