@@ -8,7 +8,7 @@ import { PATHS } from '../src/constants/paths'
 import { useMonthChoice } from '../src/hooks/useMonth'
 import { nearestIndex, toPercent } from '../src/lib/scale'
 import { renderApp } from './renderApp'
-import { HOME } from './samples'
+import { HOME, SHEET } from './samples'
 import { stubServer } from './server'
 
 beforeEach(() => useMonthChoice.setState(useMonthChoice.getInitialState()))
@@ -39,6 +39,22 @@ describe('charts', () => {
     expect(screen.getByText(/R\$/, { selector: 'strong' })).toBeVisible()
     fireEvent.pointerLeave(chart.parentElement ?? chart)
     expect(screen.queryByText(/R\$/, { selector: 'strong' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    { lowest: -10_000, isZeroShown: false },
+    { lowest: -200_000, isZeroShown: true },
+  ])('writes zero beside the chart only away from $lowest', async ({ lowest, isZeroShown }) => {
+    const balance = [
+      { date: '2026-04-05', balance_cents: lowest },
+      { date: '2026-04-06', balance_cents: 800_000 },
+    ]
+    stubServer({ ...HOME, 'GET /transactions?month=2026-04': { ...SHEET, balance } })
+    renderApp(PATHS.charts)
+
+    const panel = within(await screen.findByRole('region', { name: CHART_TEXTS.balance }))
+    expect(panel.queryAllByText(/^R\$\s0,00$/)).toHaveLength(isZeroShown ? 1 : 0)
+    expect(panel.getAllByText(/8\.000,00/, { selector: 'span' })).toHaveLength(1)
   })
 
   it('has nothing to draw in an empty month', async () => {

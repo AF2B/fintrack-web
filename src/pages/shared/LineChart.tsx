@@ -8,6 +8,11 @@ import table from './Table.module.css'
 /** Half of the chart: from there on, the tip opens to the left. */
 const MIDDLE_PERCENT = 50
 
+/** Part of the height that a line of text takes: closer than this, two overlap. */
+const LABEL_PERCENT = 9
+
+const FULL_PERCENT = 100
+
 /** Value at one moment. */
 export type Point = {
   /** Where the point is in time, in any unit. */
@@ -99,7 +104,7 @@ function Plot({
   return (
     <div className={styles.chart}>
       <div className={styles.scale} aria-hidden="true">
-        {[...new Set([highest, 0, lowest])].map((value) => (
+        {scaleOf(highest, lowest).map((value) => (
           <span key={value} style={{ top: `${toPercent(value, highest, lowest)}%` }}>
             {format(value)}
           </span>
@@ -139,6 +144,13 @@ function Plot({
       </div>
     </div>
   )
+}
+
+/** Values beside the chart. Zero gives way to an end that is too close to it. */
+function scaleOf(highest: number, lowest: number): readonly number[] {
+  const zero = toPercent(0, highest, lowest)
+  const hasRoom = zero >= LABEL_PERCENT && zero <= FULL_PERCENT - LABEL_PERCENT
+  return [...new Set(hasRoom ? [highest, 0, lowest] : [highest, lowest])]
 }
 
 function Dot({ point }: { readonly point: PlacedPoint }) {
