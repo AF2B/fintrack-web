@@ -56,7 +56,7 @@ export function TransactionTable({
   return (
     <>
       <div className={table.frame}>
-        <table className={table.table}>
+        <table className={`${table.table} ${styles.entries}`}>
           <thead>
             <tr>
               {!closed && (
@@ -75,7 +75,9 @@ export function TransactionTable({
               <th scope="col">{FIELD_LABELS.date}</th>
               <th scope="col">{FIELD_LABELS.description}</th>
               <th scope="col">{FIELD_LABELS.category}</th>
-              <th scope="col">{FIELD_LABELS.direction}</th>
+              <th scope="col" className={styles.direction}>
+                {FIELD_LABELS.direction}
+              </th>
               <th scope="col" className={table.number}>
                 {FIELD_LABELS.amount_cents}
               </th>
@@ -90,7 +92,7 @@ export function TransactionTable({
             {transactions.map((transaction) => (
               <tr key={transaction.id}>
                 {!closed && (
-                  <td>
+                  <td className={styles.check}>
                     <input
                       type="checkbox"
                       className={table.check}
@@ -103,20 +105,22 @@ export function TransactionTable({
                     />
                   </td>
                 )}
-                <td className={table.date}>{formatDate(transaction.date)}</td>
-                <td>
+                <td className={`${table.date} ${styles.day}`}>{formatDate(transaction.date)}</td>
+                <td className={styles.what}>
                   <Description transaction={transaction} />
                 </td>
-                <td>
+                <td className={styles.category}>
                   {categoryLabel(categories, transaction.category)}
                   <AccountDetail id={transaction.account} />
                 </td>
-                <td className={table.muted}>{DIRECTION_LABELS[transaction.direction]}</td>
-                <td className={table.number}>
+                <td className={`${table.muted} ${styles.direction}`}>
+                  {DIRECTION_LABELS[transaction.direction]}
+                </td>
+                <td className={`${table.number} ${styles.amount}`}>
                   {DIRECTION_SIGNS[transaction.direction]} {formatCents(transaction.amountCents)}
                 </td>
                 {!closed && (
-                  <td className={table.actions}>
+                  <td className={`${table.actions} ${styles.actions}`}>
                     <Button
                       kind="quiet"
                       aria-label={`${FORM_TEXTS.edit} ${identify(transaction)}`}

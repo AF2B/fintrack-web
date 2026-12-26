@@ -16,6 +16,14 @@
   vertical-align: middle;
 }
 
+/* Closer columns, so that the actions of a line fit without scrolling. */
+@media (max-width: 64rem) {
+  .table th,
+  .table td {
+    padding-inline: 0.5rem;
+  }
+}
+
 .table thead th {
   color: hsl(var(--muted-foreground));
   font-family: var(--font-mono);
