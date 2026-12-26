@@ -20,9 +20,17 @@ export async function fetchRecurring(signal: AbortSignal): Promise<readonly Recu
   return list(await getJson('/recurring', signal), 'recurring', parseRecurring)
 }
 
-/** Creates a recurring entry. */
-export async function createRecurring(input: RecurringInput): Promise<void> {
-  await sendJson('POST', '/recurring', toBody(input))
+/** Creates a recurring entry, from a recorded one or from nothing. */
+export async function createRecurring(request: {
+  readonly input: RecurringInput
+  /** Entry that already is the one of its month. */
+  readonly source: string | undefined
+}): Promise<void> {
+  const { input, source } = request
+  await sendJson('POST', '/recurring', {
+    ...toBody(input),
+    ...(source !== undefined && { source }),
+  })
 }
 
 /** Changes a recurring entry. The entries it already created stay the same. */

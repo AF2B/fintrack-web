@@ -3,22 +3,27 @@ import { useState } from 'react'
 import { COMMITMENT_TEXTS, DAY_LIMITS } from '../../constants/commitments'
 import type { Category } from '../../hooks/useCategories'
 import { type Recurring, useCreateRecurring, useUpdateRecurring } from '../../hooks/useRecurring'
-import { Dialog } from '../shared/Dialog'
-import { EntryFields } from '../shared/EntryFields'
-import { Field, Form, readText } from '../shared/Form'
-import { readMovement } from '../shared/readMovement'
+import type { Transaction } from '../../hooks/useTransactions'
+import { dayOf } from '../../lib/format'
+import { Dialog } from './Dialog'
+import { EntryFields } from './EntryFields'
+import { Field, Form, readText } from './Form'
+import { readMovement } from './readMovement'
 
 /**
  * Creates a recurring entry, or changes one.
  *
  * @param props.recurring - what to change; undefined for a new one
+ * @param props.source - entry to repeat, which stays as the one of its month
  */
 export function RecurringDialog({
   recurring,
+  source,
   categories,
   onClose,
 }: {
-  readonly recurring: Recurring | undefined
+  readonly recurring?: Recurring | undefined
+  readonly source?: Transaction
   readonly categories: readonly Category[]
   readonly onClose: () => void
 }) {
@@ -36,7 +41,7 @@ export function RecurringDialog({
     }
     const input = { ...movement, day: Number(readText(data, 'day')) }
     if (recurring === undefined) {
-      create.run(input, onClose)
+      create.run({ input, source: source?.id }, onClose)
     } else {
       update.run({ id: recurring.id, input }, onClose)
     }
@@ -49,13 +54,14 @@ export function RecurringDialog({
       }
       onClose={onClose}
     >
+      {source !== undefined && <p>{COMMITMENT_TEXTS.repeatNote}</p>}
       <Form
         onSubmit={submit}
         onCancel={onClose}
         isRunning={change.isRunning}
         failure={change.failure}
       >
-        <EntryFields initial={recurring} categories={categories} invalid={refused}>
+        <EntryFields initial={recurring ?? source} categories={categories} invalid={refused}>
           <Field name="day" invalid={refused}>
             {(control) => (
               <input
@@ -64,7 +70,9 @@ export function RecurringDialog({
                 required
                 min={DAY_LIMITS.min}
                 max={DAY_LIMITS.max}
-                defaultValue={recurring?.day ?? DAY_LIMITS.min}
+                defaultValue={
+                  recurring?.day ?? (source === undefined ? DAY_LIMITS.min : dayOf(source.date))
+                }
               />
             )}
           </Field>

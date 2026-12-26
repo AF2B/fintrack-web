@@ -45,6 +45,11 @@ export function formatShortMonth(month: string): string {
   return shortMonthFormat.format(new Date(month))
 }
 
+/** Returns the day of the month of a date. */
+export function dayOf(date: string): number {
+  return Number(date.slice(date.lastIndexOf('-') + 1))
+}
+
 /** Returns the month of an ISO date. */
 export function monthOf(date: string): string {
   return date.slice(0, MONTH_LENGTH)
