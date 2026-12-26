@@ -70,6 +70,25 @@ describe('budgets', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(ERROR_TEXTS['nothing_to_copy'] ?? '')
   })
 
+  it('keeps the focus on the month while a person goes through the months', async () => {
+    stubServer({
+      ...HOME,
+      'GET /goals': GOALS,
+      'POST /budgets/2026-04/copy': problem(409, 'nothing_to_copy'),
+    })
+    renderApp(PATHS.goals)
+    await userEvent.click(await screen.findByRole('button', { name: BUDGET_TEXTS.copy }))
+    expect(await screen.findByRole('alert')).toBeVisible()
+
+    const month = screen.getByLabelText(HOME_TEXTS.month)
+    month.focus()
+    await userEvent.selectOptions(month, '2026-03')
+
+    expect(screen.getByLabelText(HOME_TEXTS.month)).toHaveValue('2026-03')
+    expect(screen.getByLabelText(HOME_TEXTS.month)).toHaveFocus()
+    expect(screen.queryByText(ERROR_TEXTS['nothing_to_copy'] ?? '')).not.toBeInTheDocument()
+  })
+
   it('is on the first page only while under pressure', async () => {
     stubServer(HOME)
     renderApp('/')

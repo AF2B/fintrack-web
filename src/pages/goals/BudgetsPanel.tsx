@@ -18,40 +18,37 @@ import styles from './BudgetsPanel.module.css'
 /** Limit of every category in a month, and what is left. */
 export function BudgetsPanel() {
   const month = useMonth()
-  return (
-    <Loaded remote={month}>
-      {(selection) => <Budgets key={selection.month} selection={selection} />}
-    </Loaded>
-  )
+  return <Loaded remote={month}>{(selection) => <Budgets selection={selection} />}</Loaded>
 }
 
 function Budgets({ selection }: { readonly selection: MonthSelection }) {
-  const budgets = useBudgets(selection.month)
+  const { month } = selection
+  const budgets = useBudgets(month)
   const copy = useCopyBudgets()
-  const [edited, setEdited] = useState<Budget>()
+  // A failed copy is about its month, and says nothing about the next one.
+  const [copied, setCopied] = useState<string>()
+  const [edited, setEdited] = useState<{ readonly month: string; readonly budget: Budget }>()
+  const repeat = () => {
+    setCopied(month)
+    copy.run(month)
+  }
   return (
     <Panel
       title={BUDGET_TEXTS.title}
       actions={
         <>
           <MonthPicker selection={selection} />
-          <Button disabled={copy.isRunning} onClick={() => copy.run(selection.month)}>
+          <Button disabled={copy.isRunning} onClick={repeat}>
             {BUDGET_TEXTS.copy}
           </Button>
         </>
       }
     >
-      {copy.failure !== undefined && <FailureNote failure={copy.failure} />}
+      {copy.failure !== undefined && copied === month && <FailureNote failure={copy.failure} />}
       <Loaded remote={budgets}>
-        {(list) => <BudgetTable budgets={list} onEdit={setEdited} />}
+        {(list) => <BudgetTable budgets={list} onEdit={(budget) => setEdited({ month, budget })} />}
       </Loaded>
-      {edited !== undefined && (
-        <BudgetDialog
-          month={selection.month}
-          budget={edited}
-          onClose={() => setEdited(undefined)}
-        />
-      )}
+      {edited !== undefined && <BudgetDialog {...edited} onClose={() => setEdited(undefined)} />}
     </Panel>
   )
 }
