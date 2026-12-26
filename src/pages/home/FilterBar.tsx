@@ -7,6 +7,7 @@ import { type Order, ORDERS } from '../../hooks/useOrder'
 import { DIRECTIONS, type Filter, NO_ACCOUNT, NO_FILTER } from '../../hooks/useTransactions'
 import { Button } from '../shared/Button'
 import { categoryLabel } from '../shared/categoryLabel'
+import { optionName } from '../shared/optionName'
 import styles from './FilterBar.module.css'
 
 /** Narrows the list of entries, and orders it. */
@@ -46,9 +47,9 @@ export function FilterBar({
           onChange={(event) => onChange({ ...filter, category: event.target.value })}
         >
           <option value="">{ENTRY_TEXTS.all}</option>
-          {categories.map(({ id }) => (
+          {categories.map(({ id, removed }) => (
             <option key={id} value={id}>
-              {categoryLabel(categories, id)}
+              {optionName(categoryLabel(categories, id), removed)}
             </option>
           ))}
         </select>
@@ -62,9 +63,9 @@ export function FilterBar({
           >
             <option value="">{ACCOUNT_TEXTS.all}</option>
             <option value={NO_ACCOUNT}>{ACCOUNT_TEXTS.none}</option>
-            {accounts.map(({ id, name }) => (
+            {accounts.map(({ id, name, removed }) => (
               <option key={id} value={id}>
-                {name}
+                {optionName(name, removed)}
               </option>
             ))}
           </select>

@@ -5,6 +5,7 @@ import type { Category } from '../../hooks/useCategories'
 import { formatCents, formatDate } from '../../lib/format'
 import { accountName } from '../shared/accountName'
 import { categoryLabel, selectableCategories } from '../shared/categoryLabel'
+import { optionName } from '../shared/optionName'
 import table from '../shared/Table.module.css'
 import type { Line } from './ReviewDialog'
 import styles from './ReviewDialog.module.css'
@@ -57,9 +58,9 @@ export function ReviewRow({
           disabled={entry.closed}
           onChange={(event) => onCategory(event.target.value)}
         >
-          {selectableCategories(categories, entry.category).map(({ id }) => (
+          {selectableCategories(categories, entry.category).map(({ id, removed }) => (
             <option key={id} value={id}>
-              {categoryLabel(categories, id)}
+              {optionName(categoryLabel(categories, id), removed)}
             </option>
           ))}
         </select>

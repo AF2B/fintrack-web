@@ -8,6 +8,7 @@ import { AccountField } from './AccountField'
 import { AmountField } from './AmountField'
 import { categoryLabel, isOnlyIncome, selectableCategories } from './categoryLabel'
 import { Field } from './Form'
+import { optionName } from './optionName'
 
 /**
  * Fields of an entry, whenever it happens. The description of a new one suggests its
@@ -108,9 +109,9 @@ export function EntryFields({
             value={category}
             onChange={(event) => chooseCategory(event.target.value)}
           >
-            {options.map(({ id }) => (
+            {options.map(({ id, removed }) => (
               <option key={id} value={id}>
-                {categoryLabel(categories, id)}
+                {optionName(categoryLabel(categories, id), removed)}
               </option>
             ))}
           </select>

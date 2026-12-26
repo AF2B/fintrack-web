@@ -94,7 +94,9 @@ describe('page of accounts', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: /^Editar .*Antiga/ }))
     const dialog = screen.getByRole('dialog', { name: ACCOUNT_TEXTS.editTransfer })
-    expect(within(dialog).getByLabelText(FIELD_LABELS.from)).toHaveValue('old')
+    const from = within(dialog).getByLabelText(FIELD_LABELS.from)
+    expect(from).toHaveValue('old')
+    expect(from).toHaveDisplayValue('Antiga (excluída)')
     const amount = within(dialog).getByLabelText(FIELD_LABELS.amount_cents)
     expect(amount).toHaveValue('50,00')
     await userEvent.clear(amount)

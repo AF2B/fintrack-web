@@ -2,6 +2,7 @@ import { ACCOUNT_TEXTS } from '../../constants/accounts'
 import { useAccounts } from '../../hooks/useAccounts'
 import { selectableAccounts } from './accountName'
 import { Field } from './Form'
+import { optionName } from './optionName'
 
 /**
  * Account of an entry. Who has no account never sees the field.
@@ -26,9 +27,9 @@ export function AccountField({
       {(control) => (
         <select {...control} defaultValue={initial}>
           <option value="">{ACCOUNT_TEXTS.none}</option>
-          {options.map(({ id, name }) => (
+          {options.map(({ id, name, removed }) => (
             <option key={id} value={id}>
-              {name}
+              {optionName(name, removed)}
             </option>
           ))}
         </select>
