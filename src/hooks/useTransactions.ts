@@ -49,9 +49,12 @@ export function useFilteredSheet(month: string, filter: Filter): Remote<Sheet> {
   return useRemote(sheetKey(month, ready), (signal) => fetchSheet(month, ready, signal), 'previous')
 }
 
-/** While a person types 2026, the browser reports the years 2, 20 and 202. */
+/**
+ * While a person types 2026, the browser reports the years 2, 20 and 202. A digit too
+ * many makes 20266, which the server refuses.
+ */
 function wholeDate(date: string): string {
-  return date < FIRST_DATE ? '' : date
+  return date.length !== FIRST_DATE.length || date < FIRST_DATE ? '' : date
 }
 
 function sheetKey(month: string, filter: Filter): readonly string[] {
