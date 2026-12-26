@@ -4,8 +4,16 @@ import { BATCH_TEXTS } from '../../constants/batch'
 import { ENTRY_TEXTS } from '../../constants/entries'
 import { HOME_TEXTS } from '../../constants/home'
 import { type Category, useCategories } from '../../hooks/useCategories'
+import { type Deletion, useDeletion } from '../../hooks/useDeletion'
 import { type MonthSelection, useMonth } from '../../hooks/useMonth'
-import { type Filter, NO_FILTER, type Sheet, useSheet } from '../../hooks/useTransactions'
+import {
+  type Filter,
+  NO_FILTER,
+  type Sheet,
+  type Transaction,
+  useSheet,
+} from '../../hooks/useTransactions'
+import { monthOf } from '../../lib/format'
 import { Button } from '../shared/Button'
 import { Loaded } from '../shared/Loaded'
 import { MonthPicker } from '../shared/MonthPicker'
@@ -32,6 +40,7 @@ function MonthPage({ selection }: { readonly selection: MonthSelection }) {
   const [isImporting, setIsImporting] = useState(false)
   const categories = useCategories()
   const sheet = useSheet(selection.month)
+  const deletion = useDeletion()
   return (
     <>
       <PageTitle
@@ -59,6 +68,7 @@ function MonthPage({ selection }: { readonly selection: MonthSelection }) {
                   isCurrent={data.month === selection.current}
                   isAhead={data.month > selection.current}
                   categories={list}
+                  deletion={{ ...deletion, deleted: deletedIn(selection, deletion.deleted) }}
                 />
               )}
             </Loaded>
@@ -79,17 +89,32 @@ function MonthPage({ selection }: { readonly selection: MonthSelection }) {
   )
 }
 
+/**
+ * What was deleted from the month on the screen. A month that lost its last entry is
+ * gone: the page then shows another one, where the person can still change their mind.
+ */
+function deletedIn(
+  { month, months }: MonthSelection,
+  deleted: readonly Transaction[],
+): readonly Transaction[] {
+  const [first] = deleted
+  const from = first && monthOf(first.date)
+  return from === undefined || from === month || !months.includes(from) ? deleted : []
+}
+
 function Month({
   sheet,
   isCurrent,
   isAhead,
   categories,
+  deletion,
 }: {
   readonly sheet: Sheet
   readonly isCurrent: boolean
   /** A month that did not start has only what is scheduled: nothing to compare. */
   readonly isAhead: boolean
   readonly categories: readonly Category[]
+  readonly deletion: Deletion
 }) {
   const [filter, setFilter] = useState<Filter>(NO_FILTER)
   const list = useRef<HTMLDivElement>(null)
@@ -113,6 +138,7 @@ function Month({
           categories={categories}
           filter={filter}
           onFilter={setFilter}
+          deletion={deletion}
         />
       </div>
     </>

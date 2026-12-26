@@ -440,4 +440,37 @@ describe('entry', () => {
     expect(await screen.findByRole('button', { name: /^Excluir Aluguel,/ })).toBeVisible()
     expect(undo).not.toBeInTheDocument()
   })
+
+  it('comes back when its month went away with it', async () => {
+    let isDeleted = false
+    const old = { ...CINEMA, date: '2026-03-10' }
+    const march = { ...EMPTY_SHEET, transactions: [old], count: 1 }
+    stubServer({
+      ...HOME,
+      'GET /months': () => ({
+        current: '2026-04',
+        months: isDeleted ? ['2026-04'] : ['2026-04', '2026-03'],
+      }),
+      'GET /transactions?month=2026-03': () => (isDeleted ? EMPTY_SHEET : march),
+      'POST /transactions/delete': () => {
+        isDeleted = true
+        return new Response(null, { status: 204 })
+      },
+      'POST /transactions/restore': () => {
+        isDeleted = false
+        return new Response(null, { status: 204 })
+      },
+    })
+    renderApp('/')
+    const month = await screen.findByLabelText(HOME_TEXTS.month)
+    await userEvent.selectOptions(month, '2026-03')
+    await userEvent.click(await screen.findByRole('button', { name: /^Excluir Cinema,/ }))
+    const dialog = screen.getByRole('dialog', { name: ENTRY_TEXTS.deleteTitle })
+    await userEvent.click(within(dialog).getByRole('button', { name: FORM_TEXTS.delete }))
+
+    expect(await screen.findByRole('button', { name: /^Excluir Aluguel,/ })).toBeVisible()
+    await userEvent.click(await screen.findByRole('button', { name: ENTRY_TEXTS.undo }))
+    expect(await screen.findByRole('button', { name: /^Excluir Cinema,/ })).toBeVisible()
+    expect(screen.queryByRole('button', { name: ENTRY_TEXTS.undo })).not.toBeInTheDocument()
+  })
 })
