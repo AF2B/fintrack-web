@@ -1,7 +1,8 @@
 import { useState } from 'react'
 
 import { BUDGET_TEXTS } from '../../constants/budgets'
-import { type Budget, useSetBudget } from '../../hooks/useBudgets'
+import { type Budget, useSetBudget, useUsual } from '../../hooks/useBudgets'
+import { formatCents } from '../../lib/format'
 import { AmountField, readCents } from '../shared/AmountField'
 import { Dialog } from '../shared/Dialog'
 import { Form } from '../shared/Form'
@@ -18,6 +19,7 @@ export function BudgetDialog({
   readonly onClose: () => void
 }) {
   const save = useSetBudget()
+  const usual = useUsualOf(month, category.id)
   const [isInvalid, setIsInvalid] = useState(false)
 
   const submit = (data: FormData) => {
@@ -30,6 +32,7 @@ export function BudgetDialog({
 
   return (
     <Dialog title={BUDGET_TEXTS.setTitle(category.label)} onClose={onClose}>
+      {usual !== undefined && <p className={styles.note}>{usual}</p>}
       <p className={styles.note}>{BUDGET_TEXTS.removeNote}</p>
       <Form onSubmit={submit} onCancel={onClose} isRunning={save.isRunning} failure={save.failure}>
         <AmountField
@@ -41,4 +44,14 @@ export function BudgetDialog({
       </Form>
     </Dialog>
   )
+}
+
+/** Only helps to choose: the window works the same while it loads, or without it. */
+function useUsualOf(month: string, category: string): string | undefined {
+  const usual = useUsual(month)
+  if (usual.status !== 'success') {
+    return undefined
+  }
+  const spent = usual.data.categories.find((item) => item.category === category)
+  return spent && BUDGET_TEXTS.usual(formatCents(spent.averageCents), usual.data.months)
 }

@@ -53,6 +53,25 @@ export async function fetchBudgets(month: string, signal: AbortSignal): Promise<
   }
 }
 
+/** What a person spends in a common month, by category. */
+export type Usual = {
+  /** How many months the averages come from. */
+  readonly months: number
+  readonly categories: readonly { readonly category: string; readonly averageCents: number }[]
+}
+
+/** Reads what was usually spent before a month. */
+export async function fetchUsual(month: string, signal: AbortSignal): Promise<Usual> {
+  const source = record(await getJson(`/budgets/${month}/usual`, signal), 'usual spending')
+  return {
+    months: whole(source, 'months'),
+    categories: list(source['categories'], 'categories', (value) => {
+      const spent = record(value, 'category')
+      return { category: text(spent, 'category'), averageCents: whole(spent, 'average_cents') }
+    }),
+  }
+}
+
 /** Chooses the limit of a category in a month. */
 export async function setBudget({ month, category, limitCents }: BudgetLimit): Promise<void> {
   await sendJson('PUT', `/budgets/${month}/${category}`, { limit_cents: limitCents })

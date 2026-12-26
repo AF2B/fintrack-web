@@ -28,6 +28,24 @@ describe('budgets', () => {
     expect(free).toHaveTextContent(BUDGET_TEXTS.noLimit)
   })
 
+  it('tells what is usually spent while a limit is chosen', async () => {
+    stubServer({
+      ...HOME,
+      'GET /goals': GOALS,
+      'GET /budgets/2026-04/usual': {
+        months: 3,
+        categories: [{ category: 'moradia', average_cents: 123_456 }],
+      },
+    })
+    renderApp(PATHS.goals)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Definir Moradia' }))
+    expect(await screen.findByText(/costuma gastar R\$\s1\.234,56 .* 3 meses/)).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: FORM_TEXTS.cancel }))
+    await userEvent.click(screen.getByRole('button', { name: 'Definir Lazer' }))
+    expect(screen.queryByText(/costuma gastar/)).not.toBeInTheDocument()
+  })
+
   it('adds them up, and tells what was spent outside them', async () => {
     stubServer({ ...HOME, 'GET /goals': GOALS })
     renderApp(PATHS.goals)
