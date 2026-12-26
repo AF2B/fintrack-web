@@ -44,6 +44,7 @@ export const FIELD_PROBLEMS: Readonly<Partial<Record<FieldName, string>>> = {
   saved_cents: 'Digite um valor até o alvo.',
   monthly_cents: 'Digite um valor até o que o prazo pede.',
   deadline: 'Escolha o mês atual ou um futuro.',
+  first_month: 'Escolha o mês atual ou um futuro.',
   last_month: 'Escolha o primeiro mês ou um depois dele.',
 }
 

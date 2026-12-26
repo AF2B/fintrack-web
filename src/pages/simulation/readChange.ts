@@ -2,6 +2,7 @@ import type { Plan } from '../../hooks/useInstallments'
 import type { Recurring } from '../../hooks/useRecurring'
 import type { Change } from '../../hooks/useSimulation'
 import { DIRECTIONS } from '../../hooks/useTransactions'
+import { monthOf, today } from '../../lib/format'
 import { readCents } from '../shared/AmountField'
 import { readText } from '../shared/Form'
 
@@ -39,6 +40,9 @@ export function readMonthly(data: FormData): TypedChange {
   }
   if (direction === undefined) {
     return refused('direction')
+  }
+  if (from < monthOf(today())) {
+    return refused('first_month')
   }
   if (until !== '' && until < from) {
     return refused('last_month')

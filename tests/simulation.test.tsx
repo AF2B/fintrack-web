@@ -143,6 +143,21 @@ describe('simulator', () => {
     expect(['2026-00', '2026-13', '2026-1', '26-01'].some(isAccepted)).toBe(false)
   })
 
+  it('refuses an expense that is all in the past', async () => {
+    stubServer(SERVER)
+    renderApp(PATHS.simulation)
+    const dialog = await openDialog('monthly')
+    await userEvent.type(dialog.getByLabelText(FIELD_LABELS.description), 'Curso')
+    await userEvent.type(dialog.getByLabelText(FIELD_LABELS.amount_cents), '500')
+    const first = dialog.getByLabelText(FIELD_LABELS.first_month)
+    await userEvent.clear(first)
+    await userEvent.type(first, '2020-01')
+    await userEvent.type(dialog.getByLabelText(FIELD_LABELS.last_month), '2020-02')
+    await submit(dialog)
+
+    expect(dialog.getByText(String(FIELD_PROBLEMS.first_month))).toBeVisible()
+  })
+
   it('changes the daily spending, and takes the usual one back', async () => {
     stubServer({
       ...SERVER,
