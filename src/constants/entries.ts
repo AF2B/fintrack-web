@@ -36,7 +36,7 @@ export const ENTRY_TEXTS = {
   noMatch: 'Nenhum lançamento com este filtro.',
   filter: 'Filtro dos lançamentos',
   search: 'Buscar',
-  searchHint: 'Descrição',
+  searchHint: 'Descrição ou nota',
   all: 'Todas',
   allDirections: 'Todos',
   from: 'De',
@@ -45,6 +45,15 @@ export const ENTRY_TEXTS = {
   tagCount: (count: number) => `${count} ${count === 1 ? 'lançamento' : 'lançamentos'}`,
   tagHint: 'Escreva #viagem para criar uma etiqueta',
   clearFilter: 'Limpar filtro',
+  everyMonth: 'Procurar em todos os meses',
+  found: 'Em todos os meses',
+  foundNothing: 'Nenhum lançamento em nenhum mês.',
+  foundCount: (listed: number, total: number) =>
+    listed === total
+      ? `${total} ${total === 1 ? 'lançamento' : 'lançamentos'}`
+      : `Os ${listed} mais recentes de ${total}`,
+  openMonth: 'Abrir mês',
+  openMonthOf: (description: string, date: string) => `Abrir o mês de ${description}, ${date}`,
   actions: 'Ações',
   count: (shown: number, total: number) =>
     shown === total ? `${total} no mês` : `${shown} de ${total} no mês`,

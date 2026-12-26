@@ -8,9 +8,11 @@ import {
   type Entry,
   fetchSheet,
   type Filter,
+  type Found,
   type Movement,
   moveTransactions,
   restoreTransactions,
+  searchTransactions,
   type Sheet,
   type Spent,
   type Summary,
@@ -22,7 +24,18 @@ import { useChange } from './useChange'
 import { type Remote, useRemote } from './useRemote'
 
 export { DIRECTIONS }
-export type { Direction, Entry, Filter, Movement, Sheet, Spent, Summary, TagTotal, Transaction }
+export type {
+  Direction,
+  Entry,
+  Filter,
+  Found,
+  Movement,
+  Sheet,
+  Spent,
+  Summary,
+  TagTotal,
+  Transaction,
+}
 
 /** First date that the server accepts. */
 const FIRST_DATE = '1900-01-01'
@@ -47,6 +60,14 @@ export function useSheet(month: string): Remote<Sheet> {
 export function useFilteredSheet(month: string, filter: Filter): Remote<Sheet> {
   const ready = { ...filter, from: wholeDate(filter.from), to: wholeDate(filter.to) }
   return useRemote(sheetKey(month, ready), (signal) => fetchSheet(month, ready, signal), 'previous')
+}
+
+/** Looks for entries in every month: the days of the filter only tell about one. */
+export function useSearch(filter: Filter): Remote<Found> {
+  const everyDay = { ...filter, from: '', to: '' }
+  return useRemote(['search', ...Object.values(everyDay)], (signal) =>
+    searchTransactions(everyDay, signal),
+  )
 }
 
 /**
