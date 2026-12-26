@@ -12,6 +12,7 @@ import {
 import { AmountField, readCents } from '../shared/AmountField'
 import { Dialog } from '../shared/Dialog'
 import { Field, Form, readText } from '../shared/Form'
+import { MonthField } from '../shared/MonthField'
 
 /**
  * Creates a goal, or changes one.
@@ -88,17 +89,7 @@ function GoalFields({
       <AmountField name="target_cents" initial={goal?.targetCents} invalid={invalid} />
       <AmountField name="saved_cents" initial={goal?.savedCents} optional invalid={invalid} />
       <AmountField name="monthly_cents" initial={goal?.monthlyCents} optional invalid={invalid} />
-      <Field name="deadline" invalid={invalid}>
-        {(control) => (
-          <input
-            {...control}
-            type="month"
-            pattern="\d{4}-\d{2}"
-            placeholder={GOAL_TEXTS.deadlineHint}
-            defaultValue={goal?.deadline}
-          />
-        )}
-      </Field>
+      <MonthField name="deadline" initial={goal?.deadline} invalid={invalid} />
     </>
   )
 }

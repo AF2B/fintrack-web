@@ -42,8 +42,6 @@ export const GOAL_TEXTS = {
   progress: 'Progresso',
   savedOf: (saved: string, target: string) => `${saved} de ${target}`,
   deadline: 'Prazo',
-  /** Shown by a browser that has no month picker. */
-  deadlineHint: 'AAAA-MM',
   noDeadline: 'Sem prazo',
   required: 'Aporte necessário',
   projected: 'Conclusão prevista',

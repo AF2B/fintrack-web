@@ -2,8 +2,6 @@ import { type ReactNode, useState } from 'react'
 
 import { DIRECTION_LABELS } from '../../constants/entries'
 import { INSTALLMENT_LIMITS } from '../../constants/commitments'
-import type { FieldName } from '../../constants/fields'
-import { GOAL_TEXTS } from '../../constants/goals'
 import { CHANGE_LABELS, CHANGE_LIMITS, SIMULATION_TEXTS } from '../../constants/simulation'
 import { usePlans } from '../../hooks/useInstallments'
 import { useRecurring } from '../../hooks/useRecurring'
@@ -15,6 +13,7 @@ import { AmountField } from '../shared/AmountField'
 import { Dialog } from '../shared/Dialog'
 import { Field, Form } from '../shared/Form'
 import { Loaded } from '../shared/Loaded'
+import { MonthField } from '../shared/MonthField'
 import {
   readMonthly,
   readPurchase,
@@ -98,7 +97,7 @@ function MonthlyForm({ onClose }: FormProps) {
             )}
           </Field>
           <AmountField name="amount_cents" initial={undefined} invalid={invalid} />
-          <MonthField name="first_month" initial={monthOf(today())} invalid={invalid} />
+          <MonthField name="first_month" initial={monthOf(today())} required invalid={invalid} />
           <MonthField name="last_month" note={SIMULATION_TEXTS.endsNote} invalid={invalid} />
         </>
       )}
@@ -136,7 +135,12 @@ function RecurringForm({ onClose }: FormProps) {
                   optional
                   invalid={invalid}
                 />
-                <MonthField name="first_month" initial={monthOf(today())} invalid={invalid} />
+                <MonthField
+                  name="first_month"
+                  initial={monthOf(today())}
+                  required
+                  invalid={invalid}
+                />
               </>
             )}
           </ChangeForm>
@@ -223,34 +227,6 @@ function LabelField({ invalid }: { readonly invalid: readonly string[] }) {
   return (
     <Field name="description" invalid={invalid}>
       {(control) => <input {...control} required maxLength={CHANGE_LIMITS.label} />}
-    </Field>
-  )
-}
-
-/** A month without an initial value may stay empty. */
-function MonthField({
-  name,
-  initial,
-  note,
-  invalid,
-}: {
-  readonly name: FieldName
-  readonly initial?: string
-  readonly note?: string
-  readonly invalid: readonly string[]
-}) {
-  return (
-    <Field name={name} note={note} invalid={invalid}>
-      {(control) => (
-        <input
-          {...control}
-          type="month"
-          required={initial !== undefined}
-          pattern="\d{4}-\d{2}"
-          placeholder={GOAL_TEXTS.deadlineHint}
-          defaultValue={initial}
-        />
-      )}
     </Field>
   )
 }
