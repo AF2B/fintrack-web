@@ -134,6 +134,11 @@ describe('filter by date', () => {
       expect(screen.queryByRole('row', { name: /Salário/ })).not.toBeInTheDocument(),
     )
     expect(sent.filter(({ path }) => path.includes('from='))).toHaveLength(1)
+
+    // A browser takes up to six digits in the year.
+    fireEvent.change(from, { target: { value: '20266-04-06' } })
+    expect(await screen.findByRole('row', { name: /Salário/ })).toBeVisible()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
 
