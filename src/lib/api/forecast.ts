@@ -15,6 +15,8 @@ export type UpcomingExpense = {
   readonly description: string
   readonly date: string
   readonly amountCents: number
+  /** Where the money comes from. An empty text is no account. */
+  readonly account: string
   /** False for a recurring entry that the month does not have yet. */
   readonly isRecorded: boolean
 }
@@ -68,6 +70,7 @@ function parseExpense(value: unknown): UpcomingExpense {
     description: text(source, 'description'),
     date: text(source, 'date'),
     amountCents: whole(source, 'amount_cents'),
+    account: optional(source, 'account', text) ?? '',
     isRecorded: flag(source, 'recorded'),
   }
 }
