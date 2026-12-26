@@ -24,6 +24,10 @@ type Story = StoryObj<typeof meta>
 
 export const BelowZero: Story = {}
 
+export const ComparedWithBefore: Story = {
+  args: { before: { label: 'Antes', values: [500_000, 400_000, 180_000, 300_000] } },
+}
+
 export const SinglePoint: Story = {
   args: { points: [{ position: 1, value: 500_000, label: '01/04/2026' }] },
 }

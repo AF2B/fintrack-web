@@ -64,6 +64,7 @@ export function Field({
  *
  * @param props.onSubmit - receives what was typed
  * @param props.isRunning - blocks a second submission
+ * @param props.submitLabel - replaces the usual text of the button that submits
  * @param props.action - button that does something else, before the usual ones
  */
 export function Form({
@@ -71,6 +72,7 @@ export function Form({
   onCancel,
   isRunning,
   failure,
+  submitLabel = FORM_TEXTS.save,
   action,
   children,
 }: {
@@ -78,6 +80,7 @@ export function Form({
   readonly onCancel: () => void
   readonly isRunning: boolean
   readonly failure: Failure | undefined
+  readonly submitLabel?: string
   readonly action?: ReactNode
   readonly children: ReactNode
 }) {
@@ -93,7 +96,7 @@ export function Form({
         {action}
         <Button onClick={onCancel}>{FORM_TEXTS.cancel}</Button>
         <Button kind="primary" type="submit" disabled={isRunning}>
-          {isRunning ? FORM_TEXTS.saving : FORM_TEXTS.save}
+          {isRunning ? FORM_TEXTS.saving : submitLabel}
         </Button>
       </div>
     </form>

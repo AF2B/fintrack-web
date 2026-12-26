@@ -23,6 +23,10 @@ export const FIELD_LABELS = {
   due_day: 'Dia do vencimento',
   from: 'De',
   to: 'Para',
+  first_month: 'A partir de',
+  last_month: 'Último mês',
+  recurring: 'Recorrente',
+  plan: 'Parcelamento',
 } as const
 
 /** Field of a form. */
@@ -38,6 +42,7 @@ export const FIELD_PROBLEMS: Readonly<Partial<Record<FieldName, string>>> = {
   saved_cents: 'Digite um valor até o alvo.',
   monthly_cents: 'Digite um valor até o que o prazo pede.',
   deadline: 'Escolha o mês atual ou um futuro.',
+  last_month: 'Escolha o primeiro mês ou um depois dele.',
 }
 
 /** Texts of the forms. */

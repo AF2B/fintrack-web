@@ -6,24 +6,27 @@ import { Field, readText } from './Form'
  * Field of an amount of money.
  *
  * @param props.label - replaces the usual label of the field
+ * @param props.note - tells more about the amount
  * @param props.initial - cents that the field starts with
  * @param props.optional - accepts an empty field, which means zero
  */
 export function AmountField({
   name,
   label,
+  note,
   initial,
   optional = false,
   invalid,
 }: {
   readonly name: FieldName
   readonly label?: string | undefined
+  readonly note?: string | undefined
   readonly initial: number | undefined
   readonly optional?: boolean
   readonly invalid: readonly string[]
 }) {
   return (
-    <Field name={name} label={label} invalid={invalid}>
+    <Field name={name} label={label} note={note} invalid={invalid}>
       {(control) => (
         <input
           {...control}

@@ -28,6 +28,15 @@ const commitmentsRoute = createRoute({
   ),
 })
 
+const simulationRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: PATHS.simulation,
+  component: lazyRouteComponent(
+    () => import('../pages/simulation/SimulationPage'),
+    'SimulationPage',
+  ),
+})
+
 const accountsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: PATHS.accounts,
@@ -61,6 +70,7 @@ const settingsRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   homeRoute,
   commitmentsRoute,
+  simulationRoute,
   accountsRoute,
   chartsRoute,
   goalsRoute,
