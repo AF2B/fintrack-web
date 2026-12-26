@@ -1,7 +1,7 @@
 import { type RefObject, useLayoutEffect } from 'react'
 
 /**
- * Gives the focus to the panel around a button when both the button and the focus
+ * Gives the focus to the panel, or to the window, around a button when both the button and the focus
  * are about to be lost, as when a line of a table is removed.
  *
  * @param place - element that holds the button and the window it opens
@@ -9,7 +9,7 @@ import { type RefObject, useLayoutEffect } from 'react'
 export function useFocusHeir(place: RefObject<HTMLElement>): void {
   useLayoutEffect(() => {
     const element = place.current
-    const panel = element?.closest('section')
+    const panel = element?.closest<HTMLElement>('dialog, section')
     return () => {
       // A browser takes the focus away from a disabled button, so an open window
       // counts as having it.

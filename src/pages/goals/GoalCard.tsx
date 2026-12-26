@@ -12,10 +12,12 @@ export function GoalCard({
   goal,
   onEdit,
   onContribute,
+  onHistory,
 }: {
   readonly goal: Goal
   readonly onEdit: () => void
   readonly onContribute: () => void
+  readonly onHistory: () => void
 }) {
   const remove = useDeleteGoal()
   const isCompleted = goal.status === 'completed'
@@ -45,6 +47,9 @@ export function GoalCard({
             {GOAL_TEXTS.contribute}
           </Button>
         )}
+        <Button kind="quiet" aria-label={GOAL_TEXTS.contributionsOf(goal.name)} onClick={onHistory}>
+          {GOAL_TEXTS.contributions}
+        </Button>
         <Button kind="quiet" aria-label={`${FORM_TEXTS.edit} ${goal.name}`} onClick={onEdit}>
           {FORM_TEXTS.edit}
         </Button>

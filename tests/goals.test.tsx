@@ -116,6 +116,38 @@ describe('goals', () => {
     expect(await screen.findByText(FIELD_PROBLEMS.deadline ?? '')).toBeVisible()
   })
 
+  it('lists the contributions, and takes one back after a confirmation', async () => {
+    let contributions = [
+      { id: 'second', amount_cents: 5000, date: '2026-04-10' },
+      { id: 'first', amount_cents: 20_000, date: '2026-03-10' },
+    ]
+    const sent = stubServer({
+      ...PAGE,
+      'GET /goals/trip/contributions': () => contributions,
+      'DELETE /goals/trip/contributions/second': () => {
+        contributions = contributions.slice(1)
+        return new Response(null, { status: 204 })
+      },
+    })
+    renderApp(PATHS.goals)
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: GOAL_TEXTS.contributionsOf('Viagem') }),
+    )
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Excluir o aporte de .*10\/04/ }),
+    )
+    expect(sent.some(({ method }) => method === 'DELETE')).toBe(false)
+    const question = within(
+      screen.getByRole('dialog', { name: GOAL_TEXTS.deleteContributionTitle }),
+    )
+    await userEvent.click(question.getByRole('button', { name: FORM_TEXTS.delete }))
+
+    await waitFor(() => expect(screen.queryByText('10/04/2026')).not.toBeInTheDocument())
+    expect(screen.getByRole('row', { name: /10\/03\/2026/ })).toBeVisible()
+    expect(screen.getByRole('dialog')).toHaveFocus()
+  })
+
   it('repeats a contribution that failed with the same identifier', async () => {
     const sent = stubServer(PAGE)
     renderApp(PATHS.goals)

@@ -9,6 +9,7 @@ import { Loaded } from '../shared/Loaded'
 import { Panel } from '../shared/Panel'
 import table from '../shared/Table.module.css'
 import { ContributionDialog } from './ContributionDialog'
+import { ContributionsDialog } from './ContributionsDialog'
 import { GoalCard } from './GoalCard'
 import { GoalDialog } from './GoalDialog'
 import styles from './GoalsPanel.module.css'
@@ -18,6 +19,7 @@ type OpenDialog =
   | { readonly kind: 'create' }
   | { readonly kind: 'edit'; readonly goal: Goal }
   | { readonly kind: 'contribute'; readonly goal: Goal }
+  | { readonly kind: 'history'; readonly goal: Goal }
 
 /** Every goal, and what they add up to. */
 export function GoalsPanel() {
@@ -54,6 +56,7 @@ function GoalList({
               goal={goal}
               onEdit={() => onOpen({ kind: 'edit', goal })}
               onContribute={() => onOpen({ kind: 'contribute', goal })}
+              onHistory={() => onOpen({ kind: 'history', goal })}
             />
           </li>
         ))}
@@ -95,6 +98,8 @@ function GoalWindow({
       return <GoalDialog goal={dialog.goal} onClose={onClose} />
     case 'contribute':
       return <ContributionDialog goal={dialog.goal} onClose={onClose} />
+    case 'history':
+      return <ContributionsDialog goal={dialog.goal} onClose={onClose} />
     default:
       return dialog satisfies never
   }
