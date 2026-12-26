@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { BUDGET_TEXTS } from '../src/constants/budgets'
 import { COMMITMENT_TEXTS } from '../src/constants/commitments'
 import { ENTRY_TEXTS } from '../src/constants/entries'
 import { FIELD_LABELS, FORM_TEXTS } from '../src/constants/fields'
@@ -55,7 +56,10 @@ describe('month', () => {
     expect(listed()).toEqual(['Salário', 'Aluguel', 'Aluguel da vaga', 'Cinema'])
   })
 
-  it('opens the entries of a category from the summary', async () => {
+  it.each([
+    { from: 'the summary', panel: HOME_TEXTS.spending },
+    { from: 'a budget under pressure', panel: BUDGET_TEXTS.pressure },
+  ])('opens the entries of a category from $from', async ({ panel }) => {
     const sent = stubServer({
       ...HOME,
       'GET /transactions?month=2026-04&category=moradia&direction=saida': {
@@ -65,7 +69,8 @@ describe('month', () => {
     })
     renderApp('/')
 
-    await userEvent.click(await screen.findByRole('button', { name: /Moradia/ }))
+    const place = within(await screen.findByRole('region', { name: panel }))
+    await userEvent.click(await place.findByRole('button', { name: /Moradia/ }))
     await waitFor(() => expect(listed()).toEqual(['Aluguel']))
     expect(sent.at(-1)).toMatchObject({ method: 'GET' })
     expect(screen.getByRole('region', { name: ENTRY_TEXTS.title })).toHaveFocus()

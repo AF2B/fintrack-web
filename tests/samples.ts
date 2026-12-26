@@ -80,6 +80,13 @@ export const BUDGETS = {
       status: 'none',
     },
   ],
+  summary: {
+    limit_cents: 140_000,
+    spent_cents: 150_000,
+    remaining_cents: -10_000,
+    used_bp: 10_714,
+    unplanned_cents: 2500,
+  },
 }
 
 export const UPCOMING = {

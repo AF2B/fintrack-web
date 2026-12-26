@@ -3,11 +3,17 @@ import { useState } from 'react'
 import { BUDGET_STATUS_LABELS, BUDGET_TEXTS } from '../../constants/budgets'
 import { ENTRY_TEXTS } from '../../constants/entries'
 import { FIELD_LABELS } from '../../constants/fields'
-import { type Budget, useBudgets, useCopyBudgets } from '../../hooks/useBudgets'
+import {
+  type Budget,
+  type BudgetsSummary,
+  useBudgets,
+  useCopyBudgets,
+} from '../../hooks/useBudgets'
 import { type MonthSelection, useMonth } from '../../hooks/useMonth'
 import { formatCents, formatShare } from '../../lib/format'
 import { Button } from '../shared/Button'
 import { FailureNote } from '../shared/FailureNote'
+import { Figures } from '../shared/Figures'
 import { Loaded } from '../shared/Loaded'
 import { MonthPicker } from '../shared/MonthPicker'
 import { Panel } from '../shared/Panel'
@@ -46,10 +52,29 @@ function Budgets({ selection }: { readonly selection: MonthSelection }) {
     >
       {copy.failure !== undefined && copied === month && <FailureNote failure={copy.failure} />}
       <Loaded remote={budgets}>
-        {(list) => <BudgetTable budgets={list} onEdit={(budget) => setEdited({ month, budget })} />}
+        {(data) => (
+          <>
+            {data.summary.limitCents > 0 && <Totals summary={data.summary} />}
+            <BudgetTable budgets={data.budgets} onEdit={(budget) => setEdited({ month, budget })} />
+          </>
+        )}
       </Loaded>
       {edited !== undefined && <BudgetDialog {...edited} onClose={() => setEdited(undefined)} />}
     </Panel>
+  )
+}
+
+function Totals({ summary }: { readonly summary: BudgetsSummary }) {
+  return (
+    <Figures
+      label={BUDGET_TEXTS.totals}
+      figures={[
+        { label: BUDGET_TEXTS.available, value: formatCents(summary.remainingCents) },
+        { label: BUDGET_TEXTS.totalLimit, value: formatCents(summary.limitCents) },
+        { label: BUDGET_TEXTS.spent, value: formatCents(summary.spentCents) },
+        { label: BUDGET_TEXTS.unplanned, value: formatCents(summary.unplannedCents) },
+      ]}
+    />
   )
 }
 
