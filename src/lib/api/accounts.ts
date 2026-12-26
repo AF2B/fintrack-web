@@ -12,6 +12,8 @@ export type Statement = {
   readonly amountCents: number
   /** What a closed statement still needs; zero for the others. */
   readonly remainingCents: number
+  /** What a payment of the next days already covers; `remainingCents` leaves it out. */
+  readonly scheduledCents: number
   readonly closed: boolean
 }
 
@@ -128,6 +130,7 @@ function parseStatement(value: unknown): Statement {
     dueOn: text(source, 'due_on'),
     amountCents: whole(source, 'amount_cents'),
     remainingCents: whole(source, 'remaining_cents'),
+    scheduledCents: optional(source, 'scheduled_cents', whole) ?? 0,
     closed: flag(source, 'closed'),
   }
 }
