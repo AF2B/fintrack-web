@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { BATCH_TEXTS } from '../../constants/batch'
 import { ENTRY_TEXTS } from '../../constants/entries'
 import { HOME_TEXTS } from '../../constants/home'
 import { type Category, useCategories } from '../../hooks/useCategories'
 import { type MonthSelection, useMonth } from '../../hooks/useMonth'
-import { type Sheet, useSheet } from '../../hooks/useTransactions'
+import { type Filter, NO_FILTER, type Sheet, useSheet } from '../../hooks/useTransactions'
 import { Button } from '../shared/Button'
 import { Loaded } from '../shared/Loaded'
 import { MonthPicker } from '../shared/MonthPicker'
@@ -52,6 +52,8 @@ function MonthPage({ selection }: { readonly selection: MonthSelection }) {
             <Loaded remote={sheet}>
               {(data) => (
                 <Month
+                  // The key forgets the filter of another month.
+                  key={data.month}
                   sheet={data}
                   isCurrent={data.month === selection.current}
                   categories={list}
@@ -84,21 +86,29 @@ function Month({
   readonly isCurrent: boolean
   readonly categories: readonly Category[]
 }) {
+  const [filter, setFilter] = useState<Filter>(NO_FILTER)
+  const list = useRef<HTMLDivElement>(null)
+  const openCategory = (category: string) => {
+    setFilter({ ...NO_FILTER, category, direction: 'saida' })
+    list.current?.querySelector('section')?.focus() // which also brings it into view
+  }
   return (
     <>
       {sheet.closed && <p className={styles.closed}>{HOME_TEXTS.closed}</p>}
       <MonthSummary summary={sheet.summary} />
       <MonthActions sheet={sheet} />
       {isCurrent && <UpcomingPanel />}
-      <SpendingPanel spending={sheet.spending} categories={categories} />
+      <SpendingPanel spending={sheet.spending} categories={categories} onChoose={openCategory} />
       <PressurePanel month={sheet.month} />
-      {/* The key forgets the filter of another month. */}
-      <TransactionsPanel
-        key={sheet.month}
-        month={sheet.month}
-        closed={sheet.closed}
-        categories={categories}
-      />
+      <div ref={list}>
+        <TransactionsPanel
+          month={sheet.month}
+          closed={sheet.closed}
+          categories={categories}
+          filter={filter}
+          onFilter={setFilter}
+        />
+      </div>
     </>
   )
 }

@@ -8,6 +8,7 @@ import {
   type Entry,
   fetchSheet,
   type Filter,
+  NO_ACCOUNT,
   type Found,
   type Movement,
   moveTransactions,
@@ -39,6 +40,8 @@ export type {
 
 /** First date that the server accepts. */
 const FIRST_DATE = '1900-01-01'
+
+export { NO_ACCOUNT }
 
 /** Filter that lists every entry. */
 export const NO_FILTER: Filter = {

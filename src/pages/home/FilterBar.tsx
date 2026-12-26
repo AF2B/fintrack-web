@@ -4,7 +4,7 @@ import { FIELD_LABELS } from '../../constants/fields'
 import { useAccountNames } from '../../hooks/useAccounts'
 import type { Category } from '../../hooks/useCategories'
 import { type Order, ORDERS } from '../../hooks/useOrder'
-import { DIRECTIONS, type Filter, NO_FILTER } from '../../hooks/useTransactions'
+import { DIRECTIONS, type Filter, NO_ACCOUNT, NO_FILTER } from '../../hooks/useTransactions'
 import { Button } from '../shared/Button'
 import { categoryLabel } from '../shared/categoryLabel'
 import styles from './FilterBar.module.css'
@@ -61,6 +61,7 @@ export function FilterBar({
             onChange={(event) => onChange({ ...filter, account: event.target.value })}
           >
             <option value="">{ACCOUNT_TEXTS.all}</option>
+            <option value={NO_ACCOUNT}>{ACCOUNT_TEXTS.none}</option>
             {accounts.map(({ id, name }) => (
               <option key={id} value={id}>
                 {name}

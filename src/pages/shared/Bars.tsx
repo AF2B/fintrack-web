@@ -13,13 +13,29 @@ export type Bar = {
   readonly isOver?: boolean
 }
 
-/** Horizontal bars. The text says everything, so the bar itself is decoration. */
-export function Bars({ bars }: { readonly bars: readonly Bar[] }) {
+/**
+ * Horizontal bars. The text says everything, so the bar itself is decoration.
+ *
+ * @param props.onChoose - opens what is behind a bar, by its key
+ */
+export function Bars({
+  bars,
+  onChoose,
+}: {
+  readonly bars: readonly Bar[]
+  readonly onChoose?: (key: string) => void
+}) {
   return (
     <ul className={styles.bars}>
       {bars.map((bar) => (
         <li key={bar.key}>
-          <span>{bar.label}</span>
+          {onChoose === undefined ? (
+            <span>{bar.label}</span>
+          ) : (
+            <button type="button" className={styles.choice} onClick={() => onChoose(bar.key)}>
+              {bar.label}
+            </button>
+          )}
           <span className={styles.value}>{bar.value}</span>
           <span className={styles.track} aria-hidden="true">
             <span
