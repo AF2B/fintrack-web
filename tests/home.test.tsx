@@ -319,7 +319,7 @@ describe('entry', () => {
     await userEvent.click(screen.getByRole('button', { name: /^Editar Aluguel,/ }))
     expect(
       within(screen.getByRole('dialog')).getByLabelText(FIELD_LABELS.category),
-    ).toHaveDisplayValue(/Antiga/)
+    ).toHaveDisplayValue(/Antiga \(excluída\)/)
   })
 
   it('can be the start of another one', async () => {

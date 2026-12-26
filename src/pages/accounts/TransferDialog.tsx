@@ -14,6 +14,7 @@ import { today } from '../../lib/format'
 import { AmountField, readCents } from '../shared/AmountField'
 import { Dialog } from '../shared/Dialog'
 import { Field, Form, readText } from '../shared/Form'
+import { optionName } from '../shared/optionName'
 
 /** Statement of a card that a person is about to pay. */
 export type Payment = { readonly to: string; readonly amountCents: number }
@@ -123,7 +124,7 @@ function Place({
         <select {...control} defaultValue={initial}>
           {accounts.map((account) => (
             <option key={account.id} value={account.id}>
-              {account.name}
+              {optionName(account.name, account.removed)}
             </option>
           ))}
         </select>

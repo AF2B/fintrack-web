@@ -42,6 +42,7 @@ export const FIELD_PROBLEMS: Readonly<Partial<Record<FieldName, string>>> = {
 
 /** Texts of the forms. */
 export const FORM_TEXTS = {
+  removedOption: (name: string) => `${name} (excluída)`,
   save: 'Salvar',
   saving: 'Salvando…',
   cancel: 'Cancelar',
