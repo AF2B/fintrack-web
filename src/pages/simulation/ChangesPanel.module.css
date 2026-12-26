@@ -1,0 +1,33 @@
+.explanation {
+  margin: 0 0 1rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+}
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.changes li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-top: 1px solid hsl(var(--border));
+}
+
+.effect {
+  flex: 1;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+}

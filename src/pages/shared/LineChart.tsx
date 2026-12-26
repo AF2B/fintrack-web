@@ -21,6 +21,13 @@ export type Point = {
   readonly label: string
 }
 
+/** How the same moments were before a change. */
+export type Before = {
+  readonly label: string
+  /** One value for each point. */
+  readonly values: readonly number[]
+}
+
 /** Point with its place in the chart, in percent. */
 type PlacedPoint = Point & { readonly left: number; readonly top: number }
 
@@ -30,22 +37,31 @@ type PlacedPoint = Point & { readonly left: number; readonly top: number }
  * @param props.label - what the value is
  * @param props.moment - name of the column with the moments
  * @param props.points - at least one, in order
+ * @param props.before - draws a second line behind the first one
  * @param props.format - writes a value
  */
 export function LineChart({
   label,
   moment,
   points,
+  before,
   format,
 }: {
   readonly label: string
   readonly moment: string
   readonly points: readonly Point[]
+  readonly before?: Before
   readonly format: (value: number) => string
 }) {
   return (
     <figure className={styles.figure}>
-      <Plot label={label} points={points} format={format} />
+      {before !== undefined && (
+        <figcaption className={styles.legend}>
+          <span className={styles.keyBefore}>{before.label}</span>
+          <span className={styles.key}>{label}</span>
+        </figcaption>
+      )}
+      <Plot label={label} points={points} before={before} format={format} />
       <details className={styles.details}>
         <summary>{CHART_TEXTS.asTable}</summary>
         <div className={table.frame}>
@@ -53,15 +69,23 @@ export function LineChart({
             <thead>
               <tr>
                 <th scope="col">{moment}</th>
+                {before !== undefined && (
+                  <th scope="col" className={table.number}>
+                    {before.label}
+                  </th>
+                )}
                 <th scope="col" className={table.number}>
                   {label}
                 </th>
               </tr>
             </thead>
             <tbody>
-              {points.map((point) => (
+              {points.map((point, index) => (
                 <tr key={point.position}>
                   <td>{point.label}</td>
+                  {before !== undefined && (
+                    <td className={table.number}>{format(before.values[index] ?? 0)}</td>
+                  )}
                   <td className={table.number}>{format(point.value)}</td>
                 </tr>
               ))}
@@ -76,19 +100,22 @@ export function LineChart({
 function Plot({
   label,
   points,
+  before,
   format,
 }: {
   readonly label: string
   readonly points: readonly Point[]
+  readonly before: Before | undefined
   readonly format: (value: number) => string
 }) {
   const [active, setActive] = useState<number>()
-  const values = points.map(({ value }) => value)
+  const values = [...points.map(({ value }) => value), ...(before?.values ?? [])]
   // Zero is always in sight, so that the height of the line never misleads.
   const highest = Math.max(0, ...values)
   const lowest = Math.min(0, ...values)
   const placed = place(points, highest, lowest)
   const activePoint = active === undefined ? undefined : placed[active]
+  const activeBefore = active === undefined ? undefined : before?.values[active]
 
   const follow = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
@@ -130,13 +157,34 @@ function Plot({
             y2={toPercent(0, highest, lowest)}
             className={styles.zero}
           />
+          {before !== undefined && (
+            <polyline
+              points={placed
+                .map(({ left }, index) => {
+                  const value = before.values[index] ?? 0
+                  return `${left},${toPercent(value, highest, lowest)}`
+                })
+                .join(' ')}
+              className={styles.before}
+            />
+          )}
           <polyline
             points={placed.map(({ left, top }) => `${left},${top}`).join(' ')}
             className={styles.line}
           />
         </svg>
         {placed.length === 1 && placed.map((point) => <Dot key={point.position} point={point} />)}
-        {activePoint !== undefined && <Tip point={activePoint} text={format(activePoint.value)} />}
+        {activePoint !== undefined && (
+          <Tip
+            point={activePoint}
+            text={format(activePoint.value)}
+            before={
+              before === undefined || activeBefore === undefined
+                ? undefined
+                : `${before.label} ${format(activeBefore)}`
+            }
+          />
+        )}
       </div>
       <div className={styles.moments} aria-hidden="true">
         <span>{points[0]?.label}</span>
@@ -157,7 +205,15 @@ function Dot({ point }: { readonly point: PlacedPoint }) {
   return <span className={styles.dot} style={{ left: `${point.left}%`, top: `${point.top}%` }} />
 }
 
-function Tip({ point, text }: { readonly point: PlacedPoint; readonly text: string }) {
+function Tip({
+  point,
+  text,
+  before,
+}: {
+  readonly point: PlacedPoint
+  readonly text: string
+  readonly before: string | undefined
+}) {
   return (
     <>
       <span className={styles.cursor} style={{ left: `${point.left}%` }} />
@@ -167,6 +223,7 @@ function Tip({ point, text }: { readonly point: PlacedPoint; readonly text: stri
         style={{ left: `${point.left}%` }}
       >
         <strong>{text}</strong>
+        {before !== undefined && <span>{before}</span>}
         {point.label}
       </span>
     </>

@@ -3,6 +3,7 @@ export const PATHS = {
   home: '/',
   commitments: '/compromissos',
   accounts: '/contas',
+  simulation: '/e-se',
   charts: '/graficos',
   goals: '/metas',
   history: '/historico',

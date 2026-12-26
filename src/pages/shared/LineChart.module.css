@@ -36,6 +36,7 @@
 }
 
 .zero,
+.before,
 .line {
   fill: none;
   vector-effect: non-scaling-stroke;
@@ -46,9 +47,37 @@
   stroke-width: 1px;
 }
 
+.before {
+  stroke: hsl(var(--muted-foreground));
+  stroke-width: 2px;
+  stroke-dasharray: 4 4;
+}
+
 .line {
   stroke: hsl(var(--accent));
   stroke-width: 2px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.key::before,
+.keyBefore::before {
+  display: inline-block;
+  width: 1.5rem;
+  margin-right: 0.5rem;
+  border-top: 2px solid hsl(var(--accent));
+  vertical-align: middle;
+  content: '';
+}
+
+.keyBefore::before {
+  border-top: 2px dashed hsl(var(--muted-foreground));
 }
 
 .dot {
@@ -89,6 +118,11 @@
 
 .tipRight {
   transform: translateX(0.75rem);
+}
+
+.tipLeft span,
+.tipRight span {
+  display: block;
 }
 
 .tipLeft strong,

@@ -55,7 +55,8 @@ export async function fetchUpcoming(signal: AbortSignal): Promise<Upcoming> {
   }
 }
 
-function parseMonth(value: unknown): ForecastMonth {
+/** Reads a month of a forecast. */
+export function parseMonth(value: unknown): ForecastMonth {
   const source = record(value, 'month')
   return {
     month: text(source, 'month'),
