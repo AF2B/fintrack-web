@@ -6,7 +6,7 @@ import { ENTRY_TEXTS } from '../src/constants/entries'
 import { FORM_TEXTS } from '../src/constants/fields'
 import { useMonthChoice } from '../src/hooks/useMonth'
 import { renderApp } from './renderApp'
-import { EMPTY_SHEET, HOME, SHEET } from './samples'
+import { EMPTY_SHEET, HOME, RENT, SHEET } from './samples'
 import { stubServer } from './server'
 
 const noContent = () => new Response(null, { status: 204 })
@@ -49,6 +49,31 @@ describe('several entries', () => {
 
     expect(screen.getByText(ENTRY_TEXTS.marked(2))).toBeVisible()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('are the ones that the question counted, even when the list changes behind it', async () => {
+    let sheet: object = SHEET
+    const sent = stubServer({
+      ...HOME,
+      'GET /transactions?month=2026-04': () => sheet,
+      'POST /transactions/delete': () => {
+        sheet = { ...SHEET, transactions: [RENT] } // removed from another device
+        return new Response(null, { status: 502 })
+      },
+    })
+    renderApp('/')
+    await userEvent.click(await screen.findByRole('checkbox', { name: ENTRY_TEXTS.markAll }))
+    await userEvent.click(screen.getByRole('button', { name: ENTRY_TEXTS.deleteMarked }))
+    const dialog = screen.getByRole('dialog')
+    const confirm = within(dialog).getByRole('button', { name: FORM_TEXTS.delete })
+
+    await userEvent.click(confirm)
+    expect(await screen.findByText(ENTRY_TEXTS.marked(1))).toBeInTheDocument()
+
+    expect(dialog).toHaveTextContent(ENTRY_TEXTS.deleteManyQuestion(2))
+    await userEvent.click(confirm)
+    const last = sent.findLast(({ method }) => method === 'POST')
+    expect(last?.body).toEqual({ ids: ['salary', 'rent'] })
   })
 
   it('are deleted and come back together', async () => {

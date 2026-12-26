@@ -35,8 +35,9 @@ export function ConfirmButton<Input, Output>({
   readonly change: Change<Input, Output>
   readonly input: Input
 }) {
-  // The screen may be refreshed behind the question, but not what was asked.
-  const [asked, setAsked] = useState<{ readonly input: Input }>()
+  // The screen may be refreshed behind the question, but not what was asked: the text
+  // and what happens are of the same moment.
+  const [asked, setAsked] = useState<{ readonly input: Input; readonly question: string }>()
   const place = useRef<HTMLSpanElement>(null)
   useFocusHeir(place)
   const close = () => {
@@ -45,12 +46,16 @@ export function ConfirmButton<Input, Output>({
   }
   return (
     <span ref={place} className={styles.place}>
-      <Button kind={kind} aria-label={accessibleLabel} onClick={() => setAsked({ input })}>
+      <Button
+        kind={kind}
+        aria-label={accessibleLabel}
+        onClick={() => setAsked({ input, question })}
+      >
         {label}
       </Button>
       {asked !== undefined && (
         <Dialog title={title} onClose={close}>
-          <p className={styles.question}>{question}</p>
+          <p className={styles.question}>{asked.question}</p>
           {change.failure !== undefined && <FailureNote failure={change.failure} />}
           <div className={styles.buttons}>
             <Button onClick={close}>{FORM_TEXTS.cancel}</Button>
