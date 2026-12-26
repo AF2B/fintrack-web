@@ -165,6 +165,12 @@ export const COMMITMENTS = {
   'GET /categories': CATEGORIES,
   'GET /installment-plans': PLANS,
   'GET /recurring': RECURRING,
+  'GET /recurring/summary': {
+    income_cents: 500_000,
+    expense_cents: 12_000,
+    balance_cents: 488_000,
+    spending_rate_bp: 240,
+  },
   'GET /months/forecast': FORECAST,
 }
 
