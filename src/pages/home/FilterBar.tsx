@@ -13,10 +13,13 @@ export function FilterBar({
   filter,
   categories,
   onChange,
+  onSearch,
 }: {
   readonly filter: Filter
   readonly categories: readonly Category[]
   readonly onChange: (filter: Filter) => void
+  /** Looks for the same thing in every month. */
+  readonly onSearch: () => void
 }) {
   const accounts = useAccountNames()
   const isFiltering = Object.values(filter).some((value) => value !== '')
@@ -97,7 +100,10 @@ export function FilterBar({
         />
       </label>
       {isFiltering && (
-        <Button onClick={() => onChange(NO_FILTER)}>{ENTRY_TEXTS.clearFilter}</Button>
+        <>
+          <Button onClick={() => onChange(NO_FILTER)}>{ENTRY_TEXTS.clearFilter}</Button>
+          <Button onClick={onSearch}>{ENTRY_TEXTS.everyMonth}</Button>
+        </>
       )}
     </search>
   )

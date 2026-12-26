@@ -77,6 +77,15 @@ export type Sheet = {
   readonly balance: readonly BalancePoint[]
 }
 
+/** What a search finds in every month. */
+export type Found = {
+  /** The newest entries, up to a limit. */
+  readonly transactions: readonly Transaction[]
+  /** Everything that was found, listed or not. */
+  readonly count: number
+  readonly summary: Summary
+}
+
 /** Which entries of a month to list. An empty text lists all. */
 export type Filter = {
   readonly search: string
@@ -94,8 +103,7 @@ export async function fetchSheet(
   filter: Filter,
   signal: AbortSignal,
 ): Promise<Sheet> {
-  const chosen = Object.entries(filter).filter(([, value]) => value !== '')
-  const query = new URLSearchParams([['month', month], ...chosen])
+  const query = new URLSearchParams([['month', month], ...chosenIn(filter)])
   const answer = record(await getJson(`/transactions?${query.toString()}`, signal), 'sheet')
   return {
     month: text(answer, 'month'),
@@ -106,6 +114,20 @@ export async function fetchSheet(
     spending: parseSpending(answer['spending']),
     tags: list(answer['tags'], 'tags', parseTag),
     balance: list(answer['balance'], 'balance', parseBalance),
+  }
+}
+
+/** Looks for entries in every month. */
+export async function searchTransactions(filter: Filter, signal: AbortSignal): Promise<Found> {
+  const query = new URLSearchParams(chosenIn(filter))
+  const answer = record(
+    await getJson(`/transactions/search?${query.toString()}`, signal),
+    'found entries',
+  )
+  return {
+    transactions: list(answer['transactions'], 'transactions', parseTransaction),
+    count: whole(answer, 'count'),
+    summary: parseSummary(answer['summary']),
   }
 }
 
@@ -208,6 +230,11 @@ export function parseMovement(source: Json): Movement {
     note: text(source, 'note'),
     account: optional(source, 'account', text) ?? '',
   }
+}
+
+/** An empty text accepts everything, and is not sent. */
+function chosenIn(filter: Filter): [string, string][] {
+  return Object.entries(filter).filter(([, value]) => value !== '')
 }
 
 function parseTransaction(value: unknown): Transaction {

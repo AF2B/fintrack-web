@@ -17,6 +17,7 @@ import table from '../shared/Table.module.css'
 import { EntryDialog } from './EntryDialog'
 import { FilterBar } from './FilterBar'
 import { ReceiptDialog } from './ReceiptDialog'
+import { SearchDialog } from './SearchDialog'
 import { type Destination, SelectionBar } from './SelectionBar'
 import { TagBar } from './TagBar'
 import { TransactionTable } from './TransactionTable'
@@ -40,6 +41,7 @@ export function TransactionsPanel({
   readonly categories: readonly Category[]
 }) {
   const [filter, setFilter] = useState<Filter>(NO_FILTER)
+  const [isSearching, setIsSearching] = useState(false)
   const [edited, setEdited] = useState<Transaction>()
   const [deleted, setDeleted] = useState<readonly Transaction[]>([])
   const [selected, setSelected] = useState<ReadonlySet<string>>(NOTHING)
@@ -89,7 +91,12 @@ export function TransactionsPanel({
 
   return (
     <Panel title={ENTRY_TEXTS.title}>
-      <FilterBar filter={filter} categories={categories} onChange={setFilter} />
+      <FilterBar
+        filter={filter}
+        categories={categories}
+        onChange={setFilter}
+        onSearch={() => setIsSearching(true)}
+      />
       {sheet.status === 'success' && (
         <TagBar
           tags={sheet.data.tags}
@@ -137,6 +144,13 @@ export function TransactionsPanel({
       )}
       {selected.size === 0 && deleted.length > 0 && (
         <UndoNote key={deleted[0]?.id} deleted={deleted} onDone={() => setDeleted([])} />
+      )}
+      {isSearching && (
+        <SearchDialog
+          filter={filter}
+          categories={categories}
+          onClose={() => setIsSearching(false)}
+        />
       )}
       {proved !== undefined && (
         <ReceiptDialog transaction={proved} onClose={() => setProved(undefined)} />
