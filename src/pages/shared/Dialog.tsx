@@ -34,6 +34,7 @@ export function Dialog({
   return (
     <dialog
       ref={dialog}
+      tabIndex={-1} // takes the focus of a line that leaves, see useFocusHeir
       aria-labelledby={titleId}
       className={`${styles.dialog} ${styles[size]}`}
       onCancel={(event) => {

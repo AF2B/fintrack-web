@@ -1,0 +1,10 @@
+.lines {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}

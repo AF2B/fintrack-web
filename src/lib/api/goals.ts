@@ -94,6 +94,31 @@ export async function contribute({ goalId, id, amountCents }: Contribution): Pro
   await sendJson('PUT', `/goals/${goalId}/contributions/${id}`, { amount_cents: amountCents })
 }
 
+/** Contribution that the goal has. */
+export type MadeContribution = Contribution & { readonly date: string }
+
+/** Reads the contributions of a goal, the latest first. */
+export async function fetchContributions(
+  goalId: string,
+  signal: AbortSignal,
+): Promise<readonly MadeContribution[]> {
+  const answer = await getJson(`/goals/${goalId}/contributions`, signal)
+  return list(answer, 'contributions', (value) => {
+    const source = record(value, 'contribution')
+    return {
+      goalId,
+      id: text(source, 'id'),
+      amountCents: whole(source, 'amount_cents'),
+      date: text(source, 'date'),
+    }
+  })
+}
+
+/** Takes the money of a contribution out of its goal. */
+export async function deleteContribution({ goalId, id }: Contribution): Promise<void> {
+  await sendJson('DELETE', `/goals/${goalId}/contributions/${id}`)
+}
+
 /** Address of the file with every goal and budget. */
 export const GOALS_FILE_PATH = '/goals/file'
 

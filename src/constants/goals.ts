@@ -50,6 +50,13 @@ export const GOAL_TEXTS = {
   noProjection: 'Indefinida',
   contribute: 'Aportar',
   contributeTitle: (name: string) => `Aportar em ${name}`,
+  contributions: 'Aportes',
+  contributionsOf: (name: string) => `Aportes de ${name}`,
+  noContributions: 'Nenhum aporte. O acumulado veio do valor digitado na meta.',
+  contributionOf: (amount: string, date: string) => `Excluir o aporte de ${amount}, ${date}`,
+  deleteContributionTitle: 'Excluir aporte',
+  deleteContributionQuestion: (amount: string, date: string) =>
+    `Excluir o aporte de ${amount}, de ${date}? O valor sai do acumulado da meta.`,
   deleteTitle: 'Excluir meta',
   deleteQuestion: (name: string) => `Excluir “${name}” e os seus aportes? Não dá para desfazer.`,
 } as const
