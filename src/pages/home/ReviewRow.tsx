@@ -1,7 +1,9 @@
 import { BATCH_TEXTS } from '../../constants/batch'
 import { DIRECTION_SIGNS } from '../../constants/entries'
+import type { Account } from '../../hooks/useAccounts'
 import type { Category } from '../../hooks/useCategories'
 import { formatCents, formatDate } from '../../lib/format'
+import { accountName } from '../shared/accountName'
 import { categoryLabel, selectableCategories } from '../shared/categoryLabel'
 import table from '../shared/Table.module.css'
 import type { Line } from './ReviewDialog'
@@ -10,11 +12,14 @@ import styles from './ReviewDialog.module.css'
 /** Entry of a file: whether to record it, and in which category. */
 export function ReviewRow({
   line: { entry, isChosen },
+  accounts,
   categories,
   onChoose,
   onCategory,
 }: {
   readonly line: Line
+  /** Every account, removed ones included: a file may name one of them. */
+  readonly accounts: readonly Account[]
   readonly categories: readonly Category[]
   readonly onChoose: (isChosen: boolean) => void
   readonly onCategory: (category: string) => void
@@ -35,6 +40,9 @@ export function ReviewRow({
       <td className={table.date}>{date}</td>
       <td>
         {entry.description}
+        {entry.account !== '' && (
+          <span className={table.detail}>{accountName(accounts, entry.account)}</span>
+        )}
         {entry.closed && <span className={table.detail}>{BATCH_TEXTS.closedMonth}</span>}
         {entry.repeats !== undefined && (
           <span className={table.detail}>{BATCH_TEXTS.repeats(entry.repeats)}</span>

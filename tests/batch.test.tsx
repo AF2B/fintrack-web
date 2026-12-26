@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import { ACCOUNT_TEXTS } from '../src/constants/accounts'
 import { BATCH_TEXTS, REVIEW_PAGE_SIZE } from '../src/constants/batch'
 import { FILE_TEXTS } from '../src/constants/files'
 import { ERROR_TEXTS } from '../src/constants/remote'
@@ -26,11 +27,22 @@ const AGAIN = { ...COFFEE, date: '2026-03-11' }
 const REPEATED = { ...COFFEE, description: 'HORTIFRUTI', date: '2026-04-01', repeats: 'Feira' }
 const CLOSED = { ...COFFEE, description: 'ANTIGO', date: '2026-02-01', closed: true }
 
+const BANK = { id: 'bank', name: 'Banco', initial_cents: 0, balance_cents: 0, removed: false }
+
 const noContent = () => new Response(null, { status: 204 })
 
 /** Opens the review of a file whose entries are these. */
-async function review(entries: readonly object[], answer: unknown = noContent) {
-  const sent = stubServer({ ...HOME, [REVIEW]: { entries }, [BATCH]: answer })
+async function review(
+  entries: readonly object[],
+  answer: unknown = noContent,
+  accounts: readonly object[] = [],
+) {
+  const sent = stubServer({
+    ...HOME,
+    'GET /accounts': accounts,
+    [REVIEW]: { entries },
+    [BATCH]: answer,
+  })
   renderApp('/')
   await userEvent.click(await screen.findByRole('button', { name: BATCH_TEXTS.import }))
   await userEvent.upload(screen.getByLabelText(FILE_TEXTS.file), new File(['a'], 'banco.csv'))
@@ -72,6 +84,40 @@ describe('review of a file', () => {
     expect(request?.body).toMatchObject({
       entries: [{ category: 'moradia' }, { category: 'moradia' }, { category: 'lazer' }],
     })
+  })
+
+  it('keeps the account that the file names, until another is chosen for all', async () => {
+    const inBank = { ...COFFEE, account: BANK.id }
+    const { sent, dialog } = await review([inBank, AGAIN], problem(409, 'month_closed'), [BANK])
+
+    const choice = await dialog.findByLabelText(ACCOUNT_TEXTS.ofStatement)
+    expect(choice).toHaveDisplayValue(ACCOUNT_TEXTS.fromFile)
+    expect(dialog.getAllByRole('row')[1]).toHaveTextContent(BANK.name)
+    const save = dialog.getByRole('button', { name: BATCH_TEXTS.save(2) })
+    await userEvent.click(save)
+    await userEvent.selectOptions(choice, ACCOUNT_TEXTS.none)
+    expect(dialog.getAllByRole('row')[1]).not.toHaveTextContent(BANK.name)
+    await userEvent.click(save)
+    await userEvent.selectOptions(choice, BANK.name)
+    await userEvent.click(save)
+
+    const accounts = sent
+      .filter(({ path }) => path === '/transactions/batch')
+      .map(({ body }) => (body as { entries: { account?: string }[] }).entries)
+      .map((entries) => entries.map(({ account }) => account))
+    expect(accounts).toEqual([
+      [BANK.id, undefined],
+      [undefined, undefined],
+      [BANK.id, BANK.id],
+    ])
+  })
+
+  it('does not offer the account of the file when it names none', async () => {
+    const { dialog } = await review([COFFEE], noContent, [BANK])
+
+    const choice = await dialog.findByLabelText(ACCOUNT_TEXTS.ofStatement)
+    expect(choice).toHaveDisplayValue(ACCOUNT_TEXTS.none)
+    expect(dialog.queryByRole('option', { name: ACCOUNT_TEXTS.fromFile })).not.toBeInTheDocument()
   })
 
   it('marks every line, never one of a closed month', async () => {

@@ -27,7 +27,7 @@ export const HISTORY_TEXTS = {
   registeredOn: 'Registrado em',
   importTitle: 'Importar lançamentos',
   importNote:
-    'OFX, Excel, LibreOffice ou CSV, do banco ou feito por você. Uma planilha só precisa de uma coluna de data e uma de valor. Os lançamentos entram só no histórico; para gravar nos meses em aberto, use “Importar extrato”, na Planilha. Um arquivo com o nome de outro já importado toma o lugar dele. Se um arquivo tiver problema, nenhum é gravado.',
+    'OFX, Excel, LibreOffice ou CSV, do banco ou feito por você. Uma planilha só precisa de uma coluna de data e uma de valor; se tiver uma coluna Conta, cada lançamento entra na conta com esse nome e conta no saldo dela. Os lançamentos entram só no histórico; para gravar nos meses em aberto, use “Importar extrato”, na Planilha. Um arquivo com o nome de outro já importado toma o lugar dele. Se um arquivo tiver problema, nenhum é gravado.',
   fileName: 'historico.xlsx',
   reportName: 'fintrack-historico.pdf',
   monthReportName: (month: string) => `fintrack-${month}.pdf`,

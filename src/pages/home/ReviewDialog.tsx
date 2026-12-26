@@ -17,6 +17,9 @@ import table from '../shared/Table.module.css'
 import styles from './ReviewDialog.module.css'
 import { ReviewRow } from './ReviewRow'
 
+/** Choice that leaves each entry in the account that the file names. */
+const FROM_FILE = 'file'
+
 /** Entry of a file, and whether to record it. */
 export type Line = { readonly entry: ReviewedEntry; readonly isChosen: boolean }
 
@@ -33,8 +36,10 @@ export function ReviewDialog({
   readonly categories: readonly Category[]
   readonly onClose: () => void
 }) {
-  const accounts = selectableAccounts(useAccountNames())
-  const [account, setAccount] = useState('')
+  const everyAccount = useAccountNames()
+  const accounts = selectableAccounts(everyAccount)
+  const namesAccounts = entries.some((entry) => entry.account !== '')
+  const [account, setAccount] = useState(namesAccounts ? FROM_FILE : '')
   const key = useRequestKey()
   const save = useCreateBatch()
   const showMonth = useMonthChoice((state) => state.choose)
@@ -71,7 +76,7 @@ export function ReviewDialog({
   return (
     <Dialog title={BATCH_TEXTS.reviewTitle} size="wide" onClose={onClose}>
       <Notes entries={entries} />
-      {accounts.length > 0 && (
+      {(accounts.length > 0 || namesAccounts) && (
         <label className={styles.account}>
           {ACCOUNT_TEXTS.ofStatement}
           <select
@@ -79,6 +84,7 @@ export function ReviewDialog({
             value={account}
             onChange={(event) => setAccount(event.target.value)}
           >
+            {namesAccounts && <option value={FROM_FILE}>{ACCOUNT_TEXTS.fromFile}</option>}
             <option value="">{ACCOUNT_TEXTS.none}</option>
             {accounts.map(({ id, name }) => (
               <option key={id} value={id}>
@@ -115,7 +121,8 @@ export function ReviewDialog({
               <ReviewRow
                 // oxlint-disable-next-line react/no-array-index-key -- the lines never move
                 key={index}
-                line={line}
+                line={{ ...line, entry: inAccount(line.entry, account) }}
+                accounts={everyAccount}
                 categories={categories}
                 onChoose={(isChosen) => choose(index, isChosen)}
                 onCategory={(category) => setCategory(line.entry, category)}
@@ -160,7 +167,7 @@ function Notes({ entries }: { readonly entries: readonly ReviewedEntry[] }) {
   )
 }
 
-/** The whole file comes from one account, or from none. */
+/** Puts an entry in the account chosen for the whole file. */
 function inAccount(entry: ReviewedEntry, account: string): ReviewedEntry {
-  return { ...entry, account }
+  return account === FROM_FILE ? entry : { ...entry, account }
 }

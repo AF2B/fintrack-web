@@ -5,7 +5,7 @@ export const REVIEW_PAGE_SIZE = 100
 export const BATCH_TEXTS = {
   import: 'Importar extrato',
   title: 'Importar para os meses em aberto',
-  note: 'OFX, Excel, LibreOffice ou CSV, do banco ou feito por você. Uma planilha só precisa de uma coluna de data e uma de valor. Você confere tudo antes de gravar.',
+  note: 'OFX, Excel, LibreOffice ou CSV, do banco ou feito por você. Uma planilha só precisa de uma coluna de data e uma de valor; se tiver uma coluna Conta, cada lançamento vai para a conta com esse nome. Você confere tudo antes de gravar.',
   review: 'Conferir',
   reviewTitle: 'Conferir lançamentos',
   reviewNote: 'Trocar uma categoria vale para todos os que têm a mesma descrição.',

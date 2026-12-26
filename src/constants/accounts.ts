@@ -50,4 +50,5 @@ export const ACCOUNT_TEXTS = {
     `Excluir a transferência de “${from}” para “${to}”? O dinheiro volta para a primeira.`,
   route: (from: string, to: string) => `${from}, ${to}`,
   ofStatement: 'Conta do extrato',
+  fromFile: 'A que está no arquivo',
 } as const
