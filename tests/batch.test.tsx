@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -36,12 +36,14 @@ async function review(
   entries: readonly object[],
   answer: unknown = noContent,
   accounts: readonly object[] = [],
+  others: Record<string, unknown> = {},
 ) {
   const sent = stubServer({
     ...HOME,
     'GET /accounts': accounts,
     [REVIEW]: { entries },
     [BATCH]: answer,
+    ...others,
   })
   renderApp('/')
   await userEvent.click(await screen.findByRole('button', { name: BATCH_TEXTS.import }))
@@ -110,6 +112,39 @@ describe('review of a file', () => {
       [undefined, undefined],
       [BANK.id, BANK.id],
     ])
+  })
+
+  it('creates an account that only the file knows, for every entry that names it', async () => {
+    const entries = [
+      {
+        ...COFFEE,
+        note: 'obs · Conta no arquivo: Nubank',
+        unknown_account: { name: 'Nubank', note: 'obs' },
+      },
+      { ...AGAIN, note: 'Conta no arquivo: nubank', unknown_account: { name: 'nubank', note: '' } },
+    ]
+    const { sent, dialog } = await review(entries, noContent, [BANK], {
+      'POST /accounts': { id: 'nubank' },
+    })
+
+    const create = { name: BATCH_TEXTS.createAccount('Nubank') }
+    await userEvent.click(dialog.getByRole('button', create))
+    await waitFor(() => expect(dialog.queryByRole('button', create)).not.toBeInTheDocument())
+    expect(dialog.getByLabelText(ACCOUNT_TEXTS.ofStatement)).toHaveDisplayValue(
+      ACCOUNT_TEXTS.fromFile,
+    )
+    await userEvent.click(dialog.getByRole('button', { name: BATCH_TEXTS.save(2) }))
+
+    await waitFor(() => expect(sent.some(({ path }) => path === '/transactions/batch')).toBe(true))
+    expect(sent.find(({ path }) => path === '/accounts')).toBeDefined()
+    expect(sent.find(({ path }) => path === '/transactions/batch')).toMatchObject({
+      body: {
+        entries: [
+          { account: 'nubank', note: 'obs' },
+          { account: 'nubank', note: '' },
+        ],
+      },
+    })
   })
 
   it('does not offer the account of the file when it names none', async () => {

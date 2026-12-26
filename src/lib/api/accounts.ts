@@ -58,9 +58,9 @@ export async function fetchAccounts(signal: AbortSignal): Promise<readonly Accou
   return list(await getJson('/accounts', signal), 'accounts', parseAccount)
 }
 
-/** Creates an account. */
-export async function createAccount(input: AccountInput): Promise<void> {
-  await sendJson('POST', '/accounts', accountBody(input))
+/** Creates an account, and returns its identifier. */
+export async function createAccount(input: AccountInput): Promise<string> {
+  return text(record(await sendJson('POST', '/accounts', accountBody(input)), 'account'), 'id')
 }
 
 /** Changes the name and the initial amount of an account. */

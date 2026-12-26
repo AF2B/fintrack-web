@@ -9,6 +9,8 @@ export const BATCH_TEXTS = {
   review: 'Conferir',
   reviewTitle: 'Conferir lançamentos',
   reviewNote: 'Trocar uma categoria vale para todos os que têm a mesma descrição.',
+  unknownAccounts: 'O arquivo cita contas que você ainda não tem. Uma conta nova começa com zero.',
+  createAccount: (name: string) => `Criar a conta ${name}`,
   repeated: (count: number) =>
     count === 1
       ? '1 parece já lançado e ficou desmarcado.'

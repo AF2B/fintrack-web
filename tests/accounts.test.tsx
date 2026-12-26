@@ -47,7 +47,10 @@ describe('page of accounts', () => {
   })
 
   it('creates an account that starts in debt', async () => {
-    const sent = stubServer({ ...PAGE, 'POST /accounts': new Response('{}', { status: 201 }) })
+    const sent = stubServer({
+      ...PAGE,
+      'POST /accounts': { id: 'new' },
+    })
     renderApp('/contas')
 
     await userEvent.click(await screen.findByRole('button', { name: ACCOUNT_TEXTS.add }))

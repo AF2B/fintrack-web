@@ -16,6 +16,7 @@ import { FailureNote } from '../shared/FailureNote'
 import table from '../shared/Table.module.css'
 import styles from './ReviewDialog.module.css'
 import { ReviewRow } from './ReviewRow'
+import { isSameName, UnknownAccounts } from './UnknownAccounts'
 
 /** Choice that leaves each entry in the account that the file names. */
 const FROM_FILE = 'file'
@@ -38,8 +39,6 @@ export function ReviewDialog({
 }) {
   const everyAccount = useAccountNames()
   const accounts = selectableAccounts(everyAccount)
-  const namesAccounts = entries.some((entry) => entry.account !== '')
-  const [account, setAccount] = useState(namesAccounts ? FROM_FILE : '')
   const key = useRequestKey()
   const save = useCreateBatch()
   const showMonth = useMonthChoice((state) => state.choose)
@@ -47,6 +46,8 @@ export function ReviewDialog({
   const [lines, setLines] = useState<readonly Line[]>(() =>
     entries.map((entry) => ({ entry, isChosen: !entry.closed && entry.repeats === undefined })),
   )
+  const namesAccounts = lines.some(({ entry }) => entry.account !== '')
+  const [account, setAccount] = useState(namesAccounts ? FROM_FILE : '')
   const chosen = lines
     .filter(({ isChosen }) => isChosen)
     .map(({ entry }) => inAccount(entry, account))
@@ -65,6 +66,10 @@ export function ReviewDialog({
           : line,
       ),
     )
+  const putIn = (name: string, id: string) => {
+    setLines((current) => current.map((line) => ({ ...line, entry: known(line.entry, name, id) })))
+    setAccount(FROM_FILE)
+  }
   const finish = () => {
     const last = chosen.at(-1) // the server sorts them by day
     if (last !== undefined) {
@@ -76,6 +81,7 @@ export function ReviewDialog({
   return (
     <Dialog title={BATCH_TEXTS.reviewTitle} size="wide" onClose={onClose}>
       <Notes entries={entries} />
+      <UnknownAccounts entries={lines.map(({ entry }) => entry)} onCreate={putIn} />
       {(accounts.length > 0 || namesAccounts) && (
         <label className={styles.account}>
           {ACCOUNT_TEXTS.ofStatement}
@@ -165,6 +171,14 @@ function Notes({ entries }: { readonly entries: readonly ReviewedEntry[] }) {
       <p>{BATCH_TEXTS.reviewNote}</p>
     </div>
   )
+}
+
+/** Puts an entry in the account that was just created, when the file names it. */
+function known(entry: ReviewedEntry, name: string, id: string): ReviewedEntry {
+  const { unknownAccount } = entry
+  return unknownAccount !== undefined && isSameName(unknownAccount.name, name)
+    ? { ...entry, account: id, note: unknownAccount.note, unknownAccount: undefined }
+    : entry
 }
 
 /** Puts an entry in the account chosen for the whole file. */
