@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { ACCOUNT_TEXTS } from '../../constants/accounts'
 import { ENTRY_TEXTS } from '../../constants/entries'
 import { FIELD_LABELS } from '../../constants/fields'
@@ -7,6 +9,7 @@ import { Button } from '../shared/Button'
 import { Loaded } from '../shared/Loaded'
 import { Panel } from '../shared/Panel'
 import table from '../shared/Table.module.css'
+import { StatementDialog } from './StatementDialog'
 
 /**
  * Statements of a credit card.
@@ -21,6 +24,7 @@ export function StatementsPanel({
   readonly onPay: ((amountCents: number) => void) | undefined
 }) {
   const statements = useStatements(card.id)
+  const [opened, setOpened] = useState<Statement>()
   return (
     <Panel title={ACCOUNT_TEXTS.statementsOf(card.name)}>
       <p>{ACCOUNT_TEXTS.statementNote}</p>
@@ -76,6 +80,15 @@ export function StatementsPanel({
                         )}
                       </td>
                       <td className={table.actions}>
+                        {statement.count > 0 && (
+                          <Button
+                            kind="quiet"
+                            aria-label={ACCOUNT_TEXTS.entriesOf(dueOn)}
+                            onClick={() => setOpened(statement)}
+                          >
+                            {ACCOUNT_TEXTS.entries}
+                          </Button>
+                        )}
                         {onPay !== undefined && remainingCents + carriedCents > 0 && (
                           <Button
                             kind="quiet"
@@ -94,6 +107,9 @@ export function StatementsPanel({
           </div>
         )}
       </Loaded>
+      {opened !== undefined && (
+        <StatementDialog card={card} statement={opened} onClose={() => setOpened(undefined)} />
+      )}
     </Panel>
   )
 }

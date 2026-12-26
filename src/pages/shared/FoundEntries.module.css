@@ -1,0 +1,17 @@
+.lines {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.lines thead th {
+  position: sticky;
+  top: 0;
+  background: hsl(var(--popover));
+}
+
+.count {
+  margin: 0.5rem 0 0;
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}

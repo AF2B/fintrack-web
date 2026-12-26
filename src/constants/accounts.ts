@@ -20,6 +20,8 @@ export const ACCOUNT_TEXTS = {
   cardDays: (closingDay: number, dueDay: number) =>
     `Cartão · fecha dia ${closingDay}, vence dia ${dueDay}`,
   statementsOf: (name: string) => `Faturas · ${name}`,
+  entries: 'Lançamentos',
+  entriesOf: (dueOn: string) => `Lançamentos da fatura de ${dueOn}`,
   statementNote:
     'Compra no dia do fechamento entra na fatura seguinte. Pagar é uma transferência para o cartão: não conta como gasto de novo, e cobre primeiro a fatura mais antiga.',
   closesOn: 'Fecha em',

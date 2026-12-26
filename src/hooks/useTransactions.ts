@@ -7,6 +7,7 @@ import {
   DIRECTIONS,
   type Entry,
   fetchSheet,
+  fetchStatementEntries,
   type Filter,
   NO_ACCOUNT,
   type Found,
@@ -63,6 +64,13 @@ export function useSheet(month: string): Remote<Sheet> {
 export function useFilteredSheet(month: string, filter: Filter): Remote<Sheet> {
   const ready = { ...filter, from: wholeDate(filter.from), to: wholeDate(filter.to) }
   return useRemote(sheetKey(month, ready), (signal) => fetchSheet(month, ready, signal), 'previous')
+}
+
+/** Loads what is in a statement of a credit card, told by the day it closes. */
+export function useStatementEntries(card: string, closesOn: string): Remote<Found> {
+  return useRemote(['statement', card, closesOn], (signal) =>
+    fetchStatementEntries(card, closesOn, signal),
+  )
 }
 
 /** Looks for entries in every month: the days of the filter only tell about one. */

@@ -1,14 +1,12 @@
-import { DIRECTION_SIGNS, ENTRY_TEXTS } from '../../constants/entries'
-import { FIELD_LABELS, FORM_TEXTS } from '../../constants/fields'
-import { HOME_TEXTS } from '../../constants/home'
+import { ENTRY_TEXTS } from '../../constants/entries'
+import { FORM_TEXTS } from '../../constants/fields'
 import type { Category } from '../../hooks/useCategories'
 import { useMonthChoice } from '../../hooks/useMonth'
-import { type Filter, type Found, useSearch } from '../../hooks/useTransactions'
-import { formatCents, formatDate, monthOf } from '../../lib/format'
+import { type Filter, useSearch } from '../../hooks/useTransactions'
+import { monthOf } from '../../lib/format'
 import { Button } from '../shared/Button'
-import { categoryLabel } from '../shared/categoryLabel'
 import { Dialog } from '../shared/Dialog'
-import { Figures } from '../shared/Figures'
+import { FoundEntries } from '../shared/FoundEntries'
 import { Loaded } from '../shared/Loaded'
 import table from '../shared/Table.module.css'
 import styles from './ReviewDialog.module.css'
@@ -36,7 +34,12 @@ export function SearchDialog({
           data.count === 0 ? (
             <p className={table.empty}>{ENTRY_TEXTS.foundNothing}</p>
           ) : (
-            <Matches found={data} categories={categories} onOpen={open} />
+            <FoundEntries
+              label={ENTRY_TEXTS.found}
+              found={data}
+              categories={categories}
+              onOpen={open}
+            />
           )
         }
       </Loaded>
@@ -44,71 +47,5 @@ export function SearchDialog({
         <Button onClick={onClose}>{FORM_TEXTS.close}</Button>
       </div>
     </Dialog>
-  )
-}
-
-function Matches({
-  found: { transactions, count, summary },
-  categories,
-  onOpen,
-}: {
-  readonly found: Found
-  readonly categories: readonly Category[]
-  readonly onOpen: (date: string) => void
-}) {
-  return (
-    <>
-      <Figures
-        label={ENTRY_TEXTS.found}
-        figures={[
-          { label: HOME_TEXTS.income, value: formatCents(summary.incomeCents) },
-          { label: HOME_TEXTS.expense, value: formatCents(summary.expenseCents) },
-        ]}
-      />
-      <div className={`${table.frame} ${styles.lines}`}>
-        <table className={table.table}>
-          <thead>
-            <tr>
-              <th scope="col">{FIELD_LABELS.date}</th>
-              <th scope="col">{FIELD_LABELS.description}</th>
-              <th scope="col">{FIELD_LABELS.category}</th>
-              <th scope="col" className={table.number}>
-                {FIELD_LABELS.amount_cents}
-              </th>
-              <th scope="col" className={table.actions}>
-                {ENTRY_TEXTS.actions}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {transactions.map(
-              ({ id, date, description, note, category, direction, amountCents }) => (
-                <tr key={id}>
-                  <td className={table.date}>{formatDate(date)}</td>
-                  <td>
-                    {description}
-                    {note !== '' && <span className={table.detail}>{note}</span>}
-                  </td>
-                  <td>{categoryLabel(categories, category)}</td>
-                  <td className={table.number}>
-                    {DIRECTION_SIGNS[direction]} {formatCents(amountCents)}
-                  </td>
-                  <td className={table.actions}>
-                    <Button
-                      kind="quiet"
-                      aria-label={ENTRY_TEXTS.openMonthOf(description, formatDate(date))}
-                      onClick={() => onOpen(date)}
-                    >
-                      {ENTRY_TEXTS.openMonth}
-                    </Button>
-                  </td>
-                </tr>
-              ),
-            )}
-          </tbody>
-        </table>
-      </div>
-      <p className={styles.count}>{ENTRY_TEXTS.foundCount(transactions.length, count)}</p>
-    </>
   )
 }

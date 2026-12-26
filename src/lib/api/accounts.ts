@@ -9,6 +9,8 @@ export type Statement = {
   /** First day whose purchases go to the next statement. */
   readonly closesOn: string
   readonly dueOn: string
+  /** How many entries it has. */
+  readonly count: number
   readonly amountCents: number
   /** What a closed statement still needs; zero for the others. */
   readonly remainingCents: number
@@ -133,6 +135,7 @@ function parseStatement(value: unknown): Statement {
   return {
     closesOn: text(source, 'closes_on'),
     dueOn: text(source, 'due_on'),
+    count: whole(source, 'count'),
     amountCents: whole(source, 'amount_cents'),
     remainingCents: whole(source, 'remaining_cents'),
     scheduledCents: optional(source, 'scheduled_cents', whole) ?? 0,
