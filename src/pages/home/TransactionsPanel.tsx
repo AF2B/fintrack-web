@@ -2,6 +2,7 @@ import { useDeferredValue, useState } from 'react'
 
 import { ENTRY_TEXTS } from '../../constants/entries'
 import type { Category } from '../../hooks/useCategories'
+import { useOrder } from '../../hooks/useOrder'
 import {
   type Filter,
   NO_FILTER,
@@ -41,6 +42,7 @@ export function TransactionsPanel({
   readonly categories: readonly Category[]
 }) {
   const [filter, setFilter] = useState<Filter>(NO_FILTER)
+  const { order, choose: chooseOrder, apply: inOrder } = useOrder()
   const [isSearching, setIsSearching] = useState(false)
   const [edited, setEdited] = useState<Transaction>()
   const [deleted, setDeleted] = useState<readonly Transaction[]>([])
@@ -96,6 +98,8 @@ export function TransactionsPanel({
         categories={categories}
         onChange={setFilter}
         onSearch={() => setIsSearching(true)}
+        order={order}
+        onOrder={chooseOrder}
       />
       {sheet.status === 'success' && (
         <TagBar
@@ -112,7 +116,7 @@ export function TransactionsPanel({
             </p>
           ) : (
             <TransactionTable
-              transactions={data.transactions}
+              transactions={inOrder(data.transactions)}
               count={data.count}
               categories={categories}
               closed={closed}
