@@ -1,0 +1,52 @@
+.review-notes {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+}
+
+.review-notes p {
+  margin: 0 0 0.25rem;
+}
+
+.review-unknown {
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.review-unknown p {
+  margin: 0 0 0.5rem;
+}
+
+.review-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* A line that stays out. */
+.review-left {
+  color: hsl(var(--muted-foreground));
+}
+
+.review-category {
+  width: 11rem;
+}
+
+/* Holds the longest choice. */
+.review-account-choice {
+  width: 15rem;
+  max-width: 100%;
+}
+
+.review-more {
+  padding: 0.5rem;
+  text-align: center;
+}
+
+.review-account {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}

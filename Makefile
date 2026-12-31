@@ -2,55 +2,64 @@
 
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
-IMAGE ?= fintrack-web:local
 
-.PHONY: help install run build preview storybook storybook-build test lint typecheck format format-check audit check ci image clean
+export PATH := $(CURDIR)/node_modules/.bin:$(PATH)
+
+OSV_SCANNER := ghcr.io/google/osv-scanner:v2.8.1
+GITLEAKS    := ghcr.io/gitleaks/gitleaks:v8.30.1
+SOURCES     := "src/**/*.purs" "test/**/*.purs"
+BUNDLE      := fintrack-site.tar.gz
+
+.PHONY: help install run build bundle preview test lint format format-check docs audit secrets check ci clean
 
 help: ## List the available targets
-	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 install: ## Install the dependencies exactly as locked
 	pnpm install --frozen-lockfile
+	spago install
 
 run: ## Start the development server
-	pnpm exec vite
+	spago build
+	vite
 
-build: ## Build the site into dist/
-	pnpm exec vite build
+build: ## Build the site into dist/; needs access to the design system
+	spago build
+	vite build
+
+bundle: build ## Pack the site in the file that the platform puts in its program
+	tar --create --gzip --file $(BUNDLE) --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --directory dist .
 
 preview: build ## Serve the production build
-	pnpm exec vite preview
+	vite preview
 
-storybook: ## Open the component showcase
-	pnpm exec storybook dev --port 6006
+test: ## Run the tests, failing on any warning
+	spago test
 
-storybook-build: ## Build the component showcase
-	pnpm exec storybook build --quiet
-
-test: ## Run the tests
-	pnpm exec vitest run
-
-lint: ## Lint, failing on any warning
-	pnpm exec oxlint --deny-warnings
-
-typecheck: ## Check the types
-	pnpm exec tsc --noEmit
+lint: ## Lint the JavaScript, failing on any warning
+	oxlint --deny-warnings
 
 format: ## Format the sources
-	pnpm exec prettier --write .
+	purs-tidy format-in-place $(SOURCES)
+	prettier --write --log-level warn .
 
 format-check: ## Fail when a file is not formatted
-	pnpm exec prettier --check .
+	purs-tidy check $(SOURCES)
+	prettier --check .
+
+docs: ## Build the reference of every module
+	spago docs
 
 audit: ## Look for known vulnerabilities in the dependencies
-	pnpm audit --audit-level=high
+	docker run --rm --volume "$(CURDIR):/project:ro" $(OSV_SCANNER) \
+		scan source --config /project/osv-scanner.toml --lockfile /project/pnpm-lock.yaml
 
-check: format-check lint typecheck test ## What a change must pass before a push
+secrets: ## Look for secrets in the whole history
+	docker run --rm --volume "$(CURDIR):/repository:ro" $(GITLEAKS) git --redact --no-banner /repository
 
-ci: check audit build storybook-build ## Everything the pipeline enforces
+check: format-check lint test ## What a change must pass before a push
 
-image: build ## Build the container image
-	docker build --tag $(IMAGE) .
+ci: check docs audit secrets ## Everything the pipelines enforce
 
 clean: ## Remove the build output
-	rm -rf dist storybook-static
+	rm -rf dist output generated-docs $(BUNDLE)

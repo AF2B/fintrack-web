@@ -1,0 +1,56 @@
+package:
+  name: fintrack-web
+  build:
+    strict: true
+    pedanticPackages: true
+  dependencies:
+    - aff
+    - argonaut-core
+    - arrays
+    - bifunctors
+    - codec
+    - codec-argonaut
+    - control
+    - datetime
+    - dom-indexed
+    - effect
+    - either
+    - foldable-traversable
+    - foreign-object
+    - halogen
+    - halogen-subscriptions
+    - integers
+    - js-bigints
+    - js-promise-aff
+    - lists
+    - maybe
+    - newtype
+    - now
+    - nullable
+    - ordered-collections
+    - parallel
+    - prelude
+    - profunctor
+    - record
+    - refs
+    - strings
+    - transformers
+    - tuples
+    - validation
+    - web-events
+    - web-file
+    - web-html
+    - web-uievents
+  test:
+    main: Test.Main
+    strict: true
+    pedanticPackages: true
+    dependencies:
+      - quickcheck
+      - spec
+      - spec-node
+      - spec-quickcheck
+      - web-dom
+workspace:
+  packageSet:
+    registry: 88.1.0

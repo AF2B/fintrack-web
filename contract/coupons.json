@@ -1,0 +1,95 @@
+{
+  "POST /coupons/link": {
+    "access_key": "11111111111111111111111111111111111111111111",
+    "store": "Mercado Azul",
+    "date": "2026-04-15",
+    "total_cents": 3320,
+    "items": [
+      {
+        "description": "Café 500g",
+        "code": "1",
+        "quantity_e4": 10000,
+        "unit": "UN",
+        "unit_price_cents": 2600,
+        "total_cents": 2600
+      },
+      {
+        "description": "Banana",
+        "code": "2",
+        "quantity_e4": 5580,
+        "unit": "KG",
+        "unit_price_cents": 1290,
+        "total_cents": 720
+      }
+    ]
+  },
+  "GET /transactions/rent/coupon": {
+    "access_key": "11111111111111111111111111111111111111111111",
+    "store": "Mercado Azul",
+    "date": "2026-04-15",
+    "total_cents": 3320,
+    "items": [
+      {
+        "description": "Café 500g",
+        "code": "1",
+        "quantity_e4": 10000,
+        "unit": "UN",
+        "unit_price_cents": 2600,
+        "total_cents": 2600
+      },
+      {
+        "description": "Banana",
+        "code": "2",
+        "quantity_e4": 5580,
+        "unit": "KG",
+        "unit_price_cents": 1290,
+        "total_cents": 720
+      }
+    ]
+  },
+  "GET /transactions/coupon-matches?key=11111111111111111111111111111111111111111111&total_cents=3320&date=2026-04-15": {
+    "recorded": null,
+    "similar": [
+      {
+        "id": "rent",
+        "description": "Aluguel",
+        "category": "moradia",
+        "direction": "saida",
+        "amount_cents": 150000,
+        "date": "2026-04-06",
+        "note": "casa"
+      }
+    ]
+  },
+  "GET /transactions/prices": {
+    "basket": {
+      "count": 1,
+      "before_cents": 4000,
+      "now_cents": 5200,
+      "change_bp": 3000
+    },
+    "products": [
+      {
+        "description": "Café 500g",
+        "unit": "UN",
+        "days": 3,
+        "first": {
+          "amount_cents": 2000,
+          "store": "Mercado Azul",
+          "date": "2026-01-10"
+        },
+        "latest": {
+          "amount_cents": 2600,
+          "store": "Mercado Azul",
+          "date": "2026-04-10"
+        },
+        "cheapest": {
+          "amount_cents": 2400,
+          "store": "Mercado Verde",
+          "date": "2026-02-10"
+        },
+        "change_bp": 3000
+      }
+    ]
+  }
+}

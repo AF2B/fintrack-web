@@ -1,0 +1,95 @@
+{
+  "GET /months": {
+    "current": "2026-04",
+    "months": ["2026-04", "2026-03"]
+  },
+  "GET /categories": [
+    {
+      "id": "moradia",
+      "label": "Moradia",
+      "icon": "🏠",
+      "removed": false
+    },
+    {
+      "id": "lazer",
+      "label": "Lazer",
+      "icon": "🎮",
+      "removed": false
+    },
+    {
+      "id": "salario",
+      "label": "Salário",
+      "icon": "💰",
+      "income": true,
+      "removed": false
+    },
+    {
+      "id": "custom-1",
+      "label": "Antiga",
+      "icon": "🏷️",
+      "removed": true
+    }
+  ],
+  "GET /installment-plans": {
+    "plans": [
+      {
+        "id": "course",
+        "description": "Curso",
+        "category": "lazer",
+        "total_cents": 100000,
+        "count": 3,
+        "paid_count": 1,
+        "remaining_count": 2,
+        "remaining_cents": 66667,
+        "next_month": "2026-05",
+        "next_amount_cents": 33333
+      }
+    ],
+    "committed_cents": 66667,
+    "committed_soon_cents": 66667,
+    "soon_months": 3
+  },
+  "GET /recurring": [
+    {
+      "id": "internet",
+      "description": "Internet",
+      "category": "moradia",
+      "direction": "saida",
+      "amount_cents": 12000,
+      "note": "",
+      "day": 5,
+      "last_month": null
+    }
+  ],
+  "GET /recurring/summary": {
+    "income_cents": 500000,
+    "expense_cents": 12000,
+    "balance_cents": 488000,
+    "spending_rate_bp": 240
+  },
+  "GET /months/forecast": {
+    "starting_cents": 100000,
+    "months": [
+      {
+        "month": "2026-04",
+        "summary": {
+          "income_cents": 500000,
+          "expense_cents": 150000,
+          "balance_cents": 350000,
+          "spending_rate_bp": 3000
+        },
+        "accumulated_cents": 450000
+      },
+      {
+        "month": "2026-05",
+        "summary": {
+          "income_cents": 0,
+          "expense_cents": 0,
+          "balance_cents": 0,
+          "spending_rate_bp": 0
+        },
+        "accumulated_cents": 450000
+      }
+    ]
+  }
+}

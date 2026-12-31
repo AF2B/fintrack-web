@@ -1,0 +1,66 @@
+.camera {
+  width: 100%;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.camera video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 0.5rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--foreground));
+  object-fit: cover;
+}
+
+.coupon-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  justify-content: space-between;
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+}
+
+.coupon-summary span {
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+}
+
+.coupon-items {
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.coupon-items summary {
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+}
+
+.coupon-link {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  font-size: 0.875rem;
+}
+
+.coupon-link-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.coupon-ways {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  margin-bottom: 1rem;
+}
+
+.coupon-note {
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+}

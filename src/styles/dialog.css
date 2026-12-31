@@ -1,0 +1,33 @@
+.dialog {
+  max-height: calc(100vh - 2rem);
+  padding: 1.5rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+  font-size: 1rem;
+  text-align: left; /* a dialog may open from a cell that aligns to the right */
+}
+
+.dialog-usual {
+  width: min(34rem, calc(100vw - 2rem));
+}
+
+.dialog-wide {
+  width: min(64rem, calc(100vw - 2rem));
+}
+
+.dialog::backdrop {
+  background: hsl(var(--background) / 0.8);
+}
+
+.dialog-title {
+  margin: 0 0 1.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.dialog-question {
+  margin: 0 0 1.5rem;
+}
