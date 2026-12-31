@@ -1,16 +1,20 @@
 # fintrack-web
 
 The screens of FinTrack: entries, commitments, accounts, charts, prices, goals, history
-and the simulator of decisions, in the BORBA design system.
+and the simulator of decisions, in PureScript with Halogen and the BORBA design system.
 
-[![CI](https://github.com/AF2B/fintrack-web/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AF2B/fintrack-web/actions/workflows/ci.yml)
+[![Quality](https://github.com/AF2B/fintrack-web/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/AF2B/fintrack-web/actions/workflows/quality.yml)
+[![Tests](https://github.com/AF2B/fintrack-web/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/AF2B/fintrack-web/actions/workflows/test.yml)
+[![Documentation](https://github.com/AF2B/fintrack-web/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/AF2B/fintrack-web/actions/workflows/docs.yml)
+[![Security](https://github.com/AF2B/fintrack-web/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/AF2B/fintrack-web/actions/workflows/security.yml)
 [![Version](https://img.shields.io/github/v/tag/AF2B/fintrack-web?label=version)](https://github.com/AF2B/fintrack-web/tags)
 
 - [Run](#run)
 - [Architecture](#architecture)
-- [Container](#container)
+- [Contract](#contract)
+- [The final site](#the-final-site)
 - [Rules](#rules)
-- [Pipeline](#pipeline)
+- [Pipelines](#pipelines)
 - [Versions](#versions)
 
 ## Run
@@ -20,26 +24,43 @@ make install
 make run    # http://localhost:5173
 ```
 
-`/api` goes to the [gateway](https://github.com/AF2B/fintrack-gateway) on port
-8080; [fintrack](https://github.com/AF2B/fintrack) starts every service at once.
-`make` lists every target; `make ci` is what the pipeline runs.
+`/api` goes to the [gateway](https://github.com/AF2B/fintrack-gateway) on port 8080;
+[fintrack](https://github.com/AF2B/fintrack) starts every service at once. `make` lists
+every target; `make ci` is what the pipelines run.
 
 ## Architecture
 
-Each layer only talks to the next one. A page never calls `lib/api`, and never has a
+Each folder only knows the ones below it. A page is one Halogen component: it watches
+values, draws its state and sends changes. It never builds a request, and never has a
 loose text.
 
 ```mermaid
 flowchart TD
-  router["router<br/>address"] --> pages["pages<br/>what is on the screen"]
-  pages --> constants["constants<br/>every text"]
-  pages --> hooks["hooks<br/>data and state"]
-  hooks --> api["lib/api<br/>requests and validation"]
-  api -->|/api| gateway[fintrack-gateway]
+  app["App and Navigation<br/>address, title and menu"] --> page["Page<br/>one component for each page"]
+  page --> part["Part<br/>what several pages share"]
+  part --> ui["Ui<br/>tables, forms, windows and charts"]
+  page --> env["Env<br/>the values on the screen and the chosen month"]
+  part --> env
+  ui --> words["Words<br/>every text"]
+  env --> server["Server<br/>requests, codecs and cache"]
+  server --> value["Value<br/>money, dates, shares and ids"]
+  ui --> value
+  server -->|/api| gateway[fintrack-gateway]
 ```
 
-What is on the server lives in TanStack Query. Zustand keeps only the month being
-shown, which every page shares, and the scenario of the simulator.
+A value on the screen is a `Remote`: it is loading, it failed, it is there, or it is there
+but old. The compiler makes every page draw all of them. Pages that watch the same value
+share one request, which is cancelled when the last one leaves.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Loading: someone watches
+  Loading --> Loaded: the answer came
+  Loading --> Failed: no answer
+  Failed --> Loading: try again
+  Loaded --> Stale: a new read failed
+  Stale --> Loaded: the next one worked
+```
 
 What happens when a person changes something:
 
@@ -84,36 +105,48 @@ flowchart TD
   entry --> items
 ```
 
-## Container
+## Contract
 
-`make image` builds the site and puts it behind nginx, which also sends `/api` to
-the gateway.
+The folder `contract` has an example of every answer that the services give, with made-up
+data. The tests read each one and write it back, and the simulated browser uses the same
+files: a name that changes on one side breaks the tests.
 
-| Variable          | Default        | Meaning                                                                   |
-| ----------------- | -------------- | ------------------------------------------------------------------------- |
-| `GATEWAY_ADDRESS` | `gateway:8080` | Host and port of the gateway. In Kubernetes, the full name of the service |
+## The final site
+
+`make bundle` packs the site in `fintrack-site.tar.gz`. The program of
+[fintrack](https://github.com/AF2B/fintrack) carries that file inside, serves it and sends
+`/api` to the gateway. Each version has its file in the
+[releases](https://github.com/AF2B/fintrack-web/releases).
 
 `/fonts`, `/icons`, `/favicon.svg` and `/manifest.json` have fixed addresses and nothing
 personal: the login proxy may serve them to anyone.
 
-The image listens on 8080, answers `/healthz` and runs with a read-only disk and a
-writable `/tmp`. Only the login proxy may reach it: the gateway trusts the
-`X-Forwarded-Email` that arrives here.
+Only the final build needs the design system, which is a private repository. Everything
+else, the tests included, works without it.
 
 ## Rules
 
-- The site never calculates money: it shows the cents the services send.
-- A page reads data through a hook, and only a hook calls `lib/api`.
-- Every answer is validated before it becomes a type.
+- The site never calculates money: it shows the cents that the services send, as `BigInt`.
+- A state is a closed type, and a `case` on it names every value.
+- Every answer goes through a codec before a page sees it.
+- JavaScript lives in small files beside the module that uses it, and a test runs it.
+- The style is plain CSS with the tokens of the design system. A test compares the classes
+  of the pages with the ones of the style sheets.
 
-## Pipeline
+## Pipelines
 
-The design system is a private repository. The pipeline only runs the checks when
-the secret `DESIGN_SYSTEM_TOKEN` exists: a token that reads
-`AF2B/borba-design-system` and nothing else. Without it, the run says that nothing
-was checked.
+| Pipeline      | What it checks                                                        |
+| ------------- | --------------------------------------------------------------------- |
+| Quality       | Format of PureScript, JavaScript and CSS, and the lint                |
+| Tests         | A build without any warning, and every test                           |
+| Documentation | The reference of every module                                         |
+| Security      | Secrets in the whole history, and vulnerabilities in the dependencies |
+
+They come from [fintrack](https://github.com/AF2B/fintrack), and each one runs targets of
+`make`.
 
 ## Versions
 
-Tags are `v1`, `v2`, `v3`... The implementation before `v2` kept everything in the
-browser and lives on [GitLab](https://gitlab.com/andre.borbaaf2b/fintrack-web).
+Tags are `v1`, `v2`, `v3`... and [CHANGELOG.md](CHANGELOG.md) says what each one brought.
+The implementation before `v2` kept everything in the browser and lives on
+[GitLab](https://gitlab.com/andre.borbaaf2b/fintrack-web).

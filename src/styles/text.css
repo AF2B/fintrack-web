@@ -1,0 +1,22 @@
+/* What the parts of a component have around them only to be together. */
+.joined {
+  display: contents;
+}
+
+.stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.explanation {
+  margin: 0 0 1rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+}
+
+.count {
+  margin: 0.5rem 0 0;
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}

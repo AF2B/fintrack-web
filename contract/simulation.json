@@ -1,0 +1,70 @@
+{
+  "POST /months/simulation": {
+    "living_cents": 120000,
+    "current": {
+      "starting_cents": 0,
+      "months": [
+        {
+          "month": "2026-04",
+          "summary": {
+            "income_cents": 0,
+            "expense_cents": 0,
+            "balance_cents": 0,
+            "spending_rate_bp": 0
+          },
+          "accumulated_cents": 100000
+        },
+        {
+          "month": "2026-05",
+          "summary": {
+            "income_cents": 0,
+            "expense_cents": 0,
+            "balance_cents": 0,
+            "spending_rate_bp": 0
+          },
+          "accumulated_cents": 200000
+        }
+      ],
+      "average_cents": 100000,
+      "lowest_cents": 100000,
+      "negative_month": null
+    },
+    "changed": {
+      "starting_cents": 0,
+      "months": [
+        {
+          "month": "2026-04",
+          "summary": {
+            "income_cents": 0,
+            "expense_cents": 0,
+            "balance_cents": 0,
+            "spending_rate_bp": 0
+          },
+          "accumulated_cents": 50000
+        },
+        {
+          "month": "2026-05",
+          "summary": {
+            "income_cents": 0,
+            "expense_cents": 0,
+            "balance_cents": 0,
+            "spending_rate_bp": 0
+          },
+          "accumulated_cents": -10000
+        }
+      ],
+      "average_cents": -5000,
+      "lowest_cents": -10000,
+      "negative_month": "2026-05"
+    },
+    "cards": [
+      {
+        "account": "card",
+        "name": "Cartão",
+        "due_on": "2026-05-05",
+        "current_cents": 7000,
+        "changed_cents": 32000
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "GET /goals": {
+    "goals": [
+      {
+        "id": "trip",
+        "name": "Viagem",
+        "kind": "compra",
+        "target_cents": 600000,
+        "saved_cents": 60000,
+        "monthly_cents": 20000,
+        "deadline": "2027-12",
+        "created_on": "2026-04-01",
+        "remaining_cents": 540000,
+        "progress_bp": 1000,
+        "months_left": 20,
+        "projected_month": "2029-03",
+        "required_monthly_cents": 27000,
+        "status": "at_risk"
+      }
+    ],
+    "summary": {
+      "count": 1,
+      "completed": 0,
+      "at_risk": 1,
+      "target_cents": 600000,
+      "saved_cents": 60000,
+      "remaining_cents": 540000,
+      "monthly_cents": 20000,
+      "progress_bp": 1000
+    }
+  },
+  "GET /goals/trip/contributions": [
+    {
+      "id": "second",
+      "amount_cents": 5000,
+      "date": "2026-04-10"
+    },
+    {
+      "id": "first",
+      "amount_cents": 20000,
+      "date": "2026-03-10"
+    }
+  ],
+  "GET /budgets/2026-04/usual": {
+    "months": 3,
+    "categories": [
+      {
+        "category": "moradia",
+        "average_cents": 123456
+      }
+    ]
+  }
+}

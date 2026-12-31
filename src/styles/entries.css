@@ -1,0 +1,231 @@
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+  margin-bottom: 1rem;
+}
+
+.filter label {
+  display: grid;
+  flex: 1 1 9rem;
+  gap: 0.25rem;
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.filter input,
+.filter select {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid hsl(var(--input));
+  border-radius: var(--radius);
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  min-height: 2.25rem;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: transparent;
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.tag:hover {
+  background: hsl(var(--popover));
+}
+
+.tag[aria-pressed='true'] {
+  border-color: hsl(var(--accent));
+  background: hsl(var(--muted));
+}
+
+.tag-total {
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.entry-installment {
+  margin-left: 0.5rem;
+  padding: 0 0.25rem;
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.entry-note {
+  display: block;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+}
+
+/* The sign of the amount already tells it, and the actions need the room. */
+@media (max-width: 64rem) {
+  .entry-direction {
+    display: none;
+  }
+}
+
+/* On a phone each entry is a block, so that its amount is seen without scrolling. */
+@media (max-width: 40rem) {
+  .entries,
+  .entries thead,
+  .entries tbody {
+    display: block;
+  }
+  .entries thead th:not(:first-child),
+  .entries thead th:first-child:not(:has(input)) {
+    display: none;
+  }
+  .entries tbody tr {
+    display: grid;
+    grid-template:
+      'check what amount' auto
+      'check category day' auto
+      'actions actions actions' auto
+      / auto 1fr auto;
+    align-items: center;
+    padding-block: 0.5rem;
+  }
+  .entries tbody td {
+    padding-block: 0.25rem;
+  }
+  .entries .entry-check {
+    grid-area: check;
+  }
+  .entries .entry-what {
+    grid-area: what;
+  }
+  .entries .entry-amount {
+    grid-area: amount;
+  }
+  .entries .entry-category {
+    grid-area: category;
+    color: hsl(var(--muted-foreground));
+  }
+  .entries .entry-day {
+    grid-area: day;
+    color: hsl(var(--muted-foreground));
+    text-align: right;
+  }
+  .entries .entry-actions {
+    grid-area: actions;
+  }
+}
+
+/* Stays within reach while a person marks lines of a long list. */
+.selection {
+  position: sticky;
+  bottom: 1rem;
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+}
+
+.selection-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+.selection-count {
+  margin-right: auto;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+/* Stays within reach: the deleted line may be far below the title of the list. */
+.undo {
+  position: sticky;
+  bottom: 1rem;
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+  font-size: 0.875rem;
+}
+
+.undo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.compact-select {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid hsl(var(--input));
+  border-radius: var(--radius);
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+}
+
+.month-closed {
+  margin: 0 0 1rem;
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.month-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.receipt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+}
+
+.receipt p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.overdue {
+  color: hsl(var(--destructive));
+}

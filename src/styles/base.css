@@ -1,0 +1,37 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Scroll bars, lists and calendars drawn by the browser. */
+:root {
+  color-scheme: dark;
+  /* What gets the focus never stops behind the header, which wraps on small screens. */
+  scroll-padding-top: 5rem;
+}
+
+@media (max-width: 48rem) {
+  :root {
+    scroll-padding-top: 9rem;
+  }
+}
+
+body {
+  margin: 0;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  overflow-wrap: break-word; /* a long link never makes the page scroll sideways */
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}

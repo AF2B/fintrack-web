@@ -1,0 +1,312 @@
+{
+  "GET /months": {
+    "current": "2026-04",
+    "months": ["2026-04", "2026-03"]
+  },
+  "GET /categories": [
+    {
+      "id": "moradia",
+      "label": "Moradia",
+      "icon": "🏠",
+      "removed": false
+    },
+    {
+      "id": "lazer",
+      "label": "Lazer",
+      "icon": "🎮",
+      "removed": false
+    },
+    {
+      "id": "salario",
+      "label": "Salário",
+      "icon": "💰",
+      "income": true,
+      "removed": false
+    },
+    {
+      "id": "custom-1",
+      "label": "Antiga",
+      "icon": "🏷️",
+      "removed": true
+    }
+  ],
+  "GET /transactions?month=2026-04": {
+    "month": "2026-04",
+    "closed": false,
+    "transactions": [
+      {
+        "id": "salary",
+        "description": "Salário",
+        "category": "lazer",
+        "direction": "entrada",
+        "amount_cents": 500000,
+        "date": "2026-04-05",
+        "note": "",
+        "installment": {
+          "plan_id": "plan",
+          "number": 1,
+          "count": 3
+        }
+      },
+      {
+        "id": "rent",
+        "description": "Aluguel",
+        "category": "moradia",
+        "direction": "saida",
+        "amount_cents": 150000,
+        "date": "2026-04-06",
+        "note": "casa"
+      }
+    ],
+    "count": 2,
+    "summary": {
+      "income_cents": 500000,
+      "expense_cents": 150000,
+      "balance_cents": 350000,
+      "spending_rate_bp": 3000
+    },
+    "spending": [
+      {
+        "category": "moradia",
+        "total_cents": 150000,
+        "share_bp": 10000
+      }
+    ],
+    "tags": [
+      {
+        "tag": "férias",
+        "count": 1,
+        "income_cents": 0,
+        "expense_cents": 150000
+      }
+    ],
+    "balance": [
+      {
+        "date": "2026-04-05",
+        "balance_cents": 500000
+      },
+      {
+        "date": "2026-04-06",
+        "balance_cents": 350000
+      }
+    ]
+  },
+  "GET /transactions?month=2026-03": {
+    "month": "2026-03",
+    "closed": false,
+    "transactions": [],
+    "count": 0,
+    "summary": {
+      "income_cents": 0,
+      "expense_cents": 0,
+      "balance_cents": 0,
+      "spending_rate_bp": 0
+    },
+    "spending": [],
+    "tags": [],
+    "balance": []
+  },
+  "GET /transactions/upcoming": {
+    "days": 7,
+    "expenses": [
+      {
+        "id": "rent",
+        "description": "Aluguel",
+        "category": "moradia",
+        "direction": "saida",
+        "amount_cents": 150000,
+        "date": "2026-04-06",
+        "note": "casa",
+        "recorded": true
+      },
+      {
+        "id": "rent",
+        "description": "Internet",
+        "category": "moradia",
+        "direction": "saida",
+        "amount_cents": 12000,
+        "date": "2026-04-08",
+        "note": "casa",
+        "recorded": false
+      }
+    ]
+  },
+  "GET /months/2026-04/changes": {
+    "previous_month": "2026-03",
+    "until": "2026-04-15",
+    "expense": {
+      "total_cents": 150000,
+      "previous_cents": 140000,
+      "difference_cents": 10000
+    },
+    "categories": [
+      {
+        "category": "moradia",
+        "total_cents": 150000,
+        "previous_cents": 130000,
+        "difference_cents": 20000
+      },
+      {
+        "category": "lazer",
+        "total_cents": 0,
+        "previous_cents": 10000,
+        "difference_cents": -10000
+      }
+    ]
+  },
+  "GET /months/2026-03/changes": {
+    "previous_month": "2026-03",
+    "until": null,
+    "expense": {
+      "total_cents": 150000,
+      "previous_cents": 0,
+      "difference_cents": 150000
+    },
+    "categories": []
+  },
+  "GET /budgets/2026-04": {
+    "month": "2026-04",
+    "budgets": [
+      {
+        "category": {
+          "id": "moradia",
+          "label": "Moradia",
+          "icon": "🏠",
+          "removed": false
+        },
+        "limit_cents": 140000,
+        "spent_cents": 150000,
+        "remaining_cents": -10000,
+        "used_bp": 10714,
+        "status": "over"
+      },
+      {
+        "category": {
+          "id": "lazer",
+          "label": "Lazer",
+          "icon": "🎮",
+          "removed": false
+        },
+        "limit_cents": 0,
+        "spent_cents": 0,
+        "remaining_cents": 0,
+        "used_bp": 0,
+        "status": "none"
+      }
+    ],
+    "summary": {
+      "limit_cents": 140000,
+      "spent_cents": 150000,
+      "remaining_cents": -10000,
+      "used_bp": 10714,
+      "unplanned_cents": 2500
+    }
+  },
+  "GET /budgets/2026-03": {
+    "month": "2026-04",
+    "budgets": [
+      {
+        "category": {
+          "id": "lazer",
+          "label": "Lazer",
+          "icon": "🎮",
+          "removed": false
+        },
+        "limit_cents": 0,
+        "spent_cents": 0,
+        "remaining_cents": 0,
+        "used_bp": 0,
+        "status": "none"
+      }
+    ],
+    "summary": {
+      "limit_cents": 140000,
+      "spent_cents": 150000,
+      "remaining_cents": -10000,
+      "used_bp": 10714,
+      "unplanned_cents": 2500
+    }
+  },
+  "GET /accounts": [],
+  "GET /session": {
+    "email": ""
+  },
+  "GET /transactions/search?search=alu": {
+    "transactions": [
+      {
+        "id": "rent",
+        "description": "Aluguel",
+        "category": "moradia",
+        "direction": "saida",
+        "amount_cents": 150000,
+        "date": "2026-04-06",
+        "note": "casa"
+      },
+      {
+        "id": "old",
+        "description": "Aluguel",
+        "category": "moradia",
+        "direction": "saida",
+        "amount_cents": 150000,
+        "date": "2026-03-06",
+        "note": "com multa"
+      }
+    ],
+    "count": 3,
+    "summary": {
+      "income_cents": 0,
+      "expense_cents": 450000,
+      "balance_cents": -450000,
+      "spending_rate_bp": 0
+    }
+  },
+  "GET /categories/suggestion?description=Cinema": {
+    "category": "lazer",
+    "direction": "saida"
+  },
+  "POST /transactions/review": {
+    "entries": [
+      {
+        "description": "ANTIGO",
+        "category": "lazer",
+        "direction": "saida",
+        "amount_cents": 1000,
+        "date": "2026-02-01",
+        "note": "",
+        "closed": true
+      },
+      {
+        "description": "PIX JOANA",
+        "category": "lazer",
+        "direction": "saida",
+        "amount_cents": 1000,
+        "date": "2026-03-10",
+        "note": "",
+        "closed": false
+      },
+      {
+        "description": "PIX JOANA",
+        "category": "lazer",
+        "direction": "saida",
+        "amount_cents": 1000,
+        "date": "2026-03-11",
+        "note": "obs · Conta no arquivo: Nubank",
+        "closed": false,
+        "unknown_account": {
+          "name": "Nubank",
+          "note": "obs"
+        }
+      },
+      {
+        "description": "HORTIFRUTI",
+        "category": "lazer",
+        "direction": "saida",
+        "amount_cents": 1000,
+        "date": "2026-04-01",
+        "note": "",
+        "closed": false,
+        "repeats": "Feira"
+      }
+    ]
+  }
+}

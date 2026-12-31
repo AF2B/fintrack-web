@@ -1,0 +1,17 @@
+@import '@af2b/borba-design-system/tokens.css';
+@import '@af2b/borba-design-system/fonts.css';
+@import './base.css';
+@import './frame.css';
+@import './text.css';
+@import './button.css';
+@import './dialog.css';
+@import './form.css';
+@import './table.css';
+@import './figures.css';
+@import './line-chart.css';
+@import './entries.css';
+@import './review.css';
+@import './coupon.css';
+@import './goals.css';
+@import './settings.css';
+@import './simulation.css';
