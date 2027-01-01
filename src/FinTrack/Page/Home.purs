@@ -7,14 +7,18 @@ import Prelude
 
 import Control.Monad.Reader (ask, asks)
 import Data.Array as Array
+import Data.Either (Either(..))
 import Data.Foldable (elem)
 import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Data.Set (Set)
 import Data.Set as Set
 import Effect.Class (liftEffect)
+import FinTrack.Delivery as Delivery
 import FinTrack.Env (AppM, Env, Selection)
 import FinTrack.Env as Env
 import FinTrack.Navigation as Navigation
+import FinTrack.Outbox (Outbox, Waiting)
+import FinTrack.Outbox as Outbox
 import FinTrack.Page.Home.Allowance as AllowancePanel
 import FinTrack.Page.Home.Entries (Dates)
 import FinTrack.Page.Home.Entries as EntryList
@@ -27,6 +31,7 @@ import FinTrack.Page.Home.Review as Review
 import FinTrack.Page.Home.Search as Search
 import FinTrack.Page.Home.Selection as Selection
 import FinTrack.Page.Home.Undo as Undo
+import FinTrack.Page.Home.Waiting as WaitingPanel
 import FinTrack.Part.Coupon.Read as ReadCoupon
 import FinTrack.Part.Coupon.Record as RecordCoupon
 import FinTrack.Part.Coupon.View as ViewCoupon
@@ -59,6 +64,7 @@ import FinTrack.Ui.FileKinds as FileKinds
 import FinTrack.Ui.Form as Form
 import FinTrack.Ui.Html (css, maybeHtml, whenHtml)
 import FinTrack.Ui.Movement as Movement
+import FinTrack.Ui.Names as Names
 import FinTrack.Ui.Page as Page
 import FinTrack.Ui.Upload as Upload
 import FinTrack.Value.Calendar (Month)
@@ -73,6 +79,7 @@ import FinTrack.Words.Files as Files
 import FinTrack.Words.Forms as Forms
 import FinTrack.Words.History as History
 import FinTrack.Words.Home as Words
+import FinTrack.Words.Offline as Offline
 import Halogen as H
 import Halogen.HTML as HH
 import Halogen.HTML.Properties as HP
@@ -84,6 +91,7 @@ type Shown =
   , categories :: Remote (Array Category)
   , accounts :: Remote (Array Account)
   , filter :: Filter
+  , outbox :: Outbox
   , month :: MonthShown
   }
 
@@ -137,6 +145,7 @@ data Action
   | ChooseOrder Order
   | Mark (Set EntryId)
   | Forget -- ^ what was deleted is back
+  | SendWaiting
 
 type Slots =
   ( download :: Download.Slot
@@ -175,8 +184,9 @@ live env@{ queries } = ado
   categories <- Query.watch queries.categories unit
   accounts <- Query.watch queries.accounts unit
   filter <- Shared.watch env.filter
+  outbox <- Shared.watch env.outbox
   month <- Live.switch (Remote.loaded <$> Env.selection env) (maybe (pure noMonth) (liveMonth env))
-  in { selection, categories, accounts, filter, month }
+  in { selection, categories, accounts, filter, outbox, month }
 
 noMonth :: MonthShown
 noMonth =
@@ -249,6 +259,7 @@ handle = case _ of
   ChooseOrder order -> H.modify_ _ { order = order }
   Mark marked -> H.modify_ _ { marked = marked }
   Forget -> H.modify_ _ { deleted = [] }
+  SendWaiting -> H.lift Delivery.deliverAll
 
 openWindow :: Window -> H.HalogenM State Action Slots Void AppM Unit
 openWindow window = H.modify_ _ { window = Just window }
@@ -289,11 +300,19 @@ render state shown = Page.loaded Retry shown.selection \selection ->
       , Button.view (Button.secondary BatchWords.importFile (Open Importing))
       , Button.view (Button.primary EntryWords.add (AddEntry selection.month))
       ]
+  , WaitingPanel.panel waitingActions shown.outbox
   , Page.loaded Retry shown.categories \categories ->
       [ Page.loaded Retry shown.month.sheet (monthPanels state shown selection categories)
       , maybeHtml state.window (viewWindow categories)
       ]
   ]
+
+waitingActions :: WaitingPanel.Actions Action
+waitingActions =
+  { send: SendWaiting
+  , edit: Open <<< Writing <<< EntryForm.Kept
+  , discard: Open <<< Asking <<< discarding
+  }
 
 monthPanels :: State -> Shown -> Selection -> Array Category -> Sheet -> Array Html
 monthPanels state shown selection categories sheet =
@@ -438,6 +457,16 @@ importing =
       , confirm: BatchWords.review
       , send: Env.attempt <<< Batch.review
       }
+  }
+
+discarding :: Waiting -> Question
+discarding { key, entry } =
+  { title: Offline.discardTitle
+  , text: Offline.discardQuestion (Names.entry entry)
+  , confirm: Offline.discard
+  , change: do
+      outbox <- asks _.outbox
+      Right <$> liftEffect (Outbox.drop key outbox)
   }
 
 deletion :: Array Transaction -> Question

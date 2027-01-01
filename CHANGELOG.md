@@ -2,6 +2,13 @@
 
 What each version brought. The newest one comes first.
 
+## v79 (2027-01-01)
+
+- The site opens without a network, and takes new entries: they wait in the browser and are sent when the network is back, each one recorded once
+- An entry that the services refuse, such as one of a closed month, stays in the sheet with the reason, to be changed or discarded
+- What waits belongs to who wrote it: nobody else who signs in on the same browser sends it
+- Leaving the site erases what the browser remembered of the person, except what still waits
+
 ## v78 (2027-01-01)
 
 - A new page, Alterações, shows a month as it was on any day, beside how it is now or was on another day, and what changed between them

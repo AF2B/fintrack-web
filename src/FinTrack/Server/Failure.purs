@@ -5,11 +5,14 @@ module FinTrack.Server.Failure
   , Refusal
   , code
   , fields
+  , isAboutRequest
+  , isUnreachable
   , mayPass
   ) where
 
 import Prelude
 
+import Data.Array (notElem)
 import Data.Maybe (Maybe(..))
 
 -- | Everything that can go wrong between the site and the services.
@@ -56,6 +59,27 @@ mayPass = case _ of
   Unreachable -> true
   Unreadable -> false
   ChangedFile -> false
+
+-- | Whether the network failed.
+isUnreachable :: Failure -> Boolean
+isUnreachable = case _ of
+  Unreachable -> true
+  Refused _ -> false
+  Unreadable -> false
+  ChangedFile -> false
+
+-- | Whether the services read the request and refused what it has: sending it again as it is
+-- | changes nothing. Who the person is and how busy the services are is not about the request.
+isAboutRequest :: Failure -> Boolean
+isAboutRequest = case _ of
+  Refused { status } -> status < firstServerError && status `notElem` refusedForNow
+  Unreachable -> false
+  Unreadable -> false
+  ChangedFile -> false
+
+-- | The person has to sign in again, may not do this from here, or asked too much at once.
+refusedForNow :: Array Int
+refusedForNow = [ 401, 403, 408, 429 ]
 
 firstServerError :: Int
 firstServerError = 500

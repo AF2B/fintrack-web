@@ -8,6 +8,7 @@ module FinTrack.Server.Http
   , fileBody
   , filesBody
   , get
+  , inTime
   , jsonBody
   , noBody
   , once
@@ -18,7 +19,9 @@ module FinTrack.Server.Http
 
 import Prelude
 
-import Control.Monad.Except (ExceptT(..), except)
+import Control.Alt ((<|>))
+import Control.Monad.Except (ExceptT(..), except, runExceptT)
+import Control.Parallel (parallel, sequential)
 import Data.Argonaut.Core (Json)
 import Data.Argonaut.Core as Json
 import Data.Argonaut.Parser (jsonParser)
@@ -32,9 +35,10 @@ import Data.Int as Int
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Nullable (Nullable)
 import Data.Nullable as Nullable
+import Data.Time.Duration (Milliseconds(..))
 import Data.Tuple (Tuple(..))
 import Effect (Effect)
-import Effect.Aff (Aff, makeAff, effectCanceler)
+import Effect.Aff (Aff, delay, effectCanceler, makeAff)
 import Effect.Class (liftEffect)
 import FinTrack.Server.Failure (Failure(..), FileLine, Refusal)
 import FinTrack.Value.Id (RequestKey)
@@ -89,6 +93,16 @@ ask :: forall a. Method -> String -> Payload -> JsonCodec a -> Request a
 ask method path payload codec = do
   answer <- exchange WantsText method path payload
   except (decoded codec answer.text)
+
+-- | Gives up on a request after a while, as if there were no network. A phone with a weak
+-- | signal says that it has one, and waits for minutes.
+inTime :: forall a. Request a -> Request a
+inTime request = ExceptT $ sequential $ parallel (runExceptT request) <|> parallel tooLate
+  where
+  tooLate = Left Unreachable <$ delay patience
+
+patience :: Milliseconds
+patience = Milliseconds 10000.0
 
 -- | Saves a file of the services in the computer of the person.
 save :: String -> String -> Request Unit

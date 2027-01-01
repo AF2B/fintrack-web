@@ -14,3 +14,11 @@ export const saveImpl = (name) => (text) => () => {
     return false
   }
 }
+
+export const remove = (name) => () => {
+  try {
+    localStorage.removeItem(name)
+  } catch {
+    // A browser that forbids it has nothing to forget.
+  }
+}

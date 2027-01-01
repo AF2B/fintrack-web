@@ -19,9 +19,11 @@ module Test.Site
   , chosen
   , click
   , comeBack
+  , cutNetwork
   , dialog
   , eventually
   , field
+  , fillStorage
   , focused
   , gives
   , giveUpOnFile
@@ -40,6 +42,7 @@ module Test.Site
   , namesOf
   , navigation
   , onSite
+  , onVisits
   , option
   , pageTitle
   , received
@@ -47,6 +50,7 @@ module Test.Site
   , refuses
   , refusesLines
   , region
+  , restoreNetwork
   , row
   , savedFiles
   , sees
@@ -67,6 +71,7 @@ import Promise.Aff (Promise, toAffE)
 import Data.Argonaut.Core (Json)
 import Data.Argonaut.Core as Json
 import Data.Array as Array
+import Data.Foldable (for_)
 import Data.String (Pattern(..), contains, joinWith)
 import Data.Tuple (Tuple(..))
 import Effect (Effect)
@@ -130,14 +135,21 @@ inTurn request steps = Tuple request (Array.concatMap (\(Tuple _ known) -> known
 
 -- | Opens the site at an address, and closes it when the test ends.
 onSite :: String -> Answers -> (Server -> Aff Unit) -> Aff Unit
-onSite address answers visit = bracket open _.close (visit <<< _.server)
+onSite address answers visit = onVisits address answers [ visit ]
+
+-- | Opens the site several times, one after the other, in the same browser: what it keeps
+-- | is there in the next visit.
+onVisits :: String -> Answers -> Array (Server -> Aff Unit) -> Aff Unit
+onVisits address answers visits = bracket (liftEffect (startServer answers)) (const forget) \server ->
+  for_ visits \visit -> bracket open identity (const (visit server))
   where
+  forget = liftEffect (forgetBrowser *> resetClock)
   open = do
-    server <- liftEffect (startServer answers <* goTo address)
+    liftEffect (goTo address)
     env <- liftEffect Env.new
     body <- HA.awaitBody
     { dispose } <- runUI (H.hoist (Env.run env) App.component) unit body
-    pure { server, close: dispose *> liftEffect (clearPage *> resetClock) }
+    pure (dispose *> liftEffect clearPage)
 
 -- | Changes what the services say from now on.
 answerNow :: Server -> Answers -> Aff Unit
@@ -313,6 +325,16 @@ foreign import answerImpl :: Server -> Answers -> Effect Unit
 foreign import sentImpl :: Server -> Effect (Array Sent)
 foreign import goTo :: String -> Effect Unit
 foreign import clearPage :: Effect Unit
+foreign import forgetBrowser :: Effect Unit
+
+-- | From now on no request arrives.
+foreign import cutNetwork :: Server -> Effect Unit
+
+-- | The requests arrive again. The site only finds out when it tries.
+foreign import restoreNetwork :: Server -> Effect Unit
+
+-- | The browser has no room for anything else.
+foreign import fillStorage :: Effect Unit
 
 -- | What the tab of the browser is called.
 foreign import pageTitle :: Effect String

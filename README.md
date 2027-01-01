@@ -117,6 +117,27 @@ flowchart TD
   undo --> actions
 ```
 
+A new entry does not need a network. The browser remembers the months, the categories and
+the accounts of the last time, and a service worker keeps the files of the site:
+
+```mermaid
+flowchart TD
+  save([Person saves a new entry]) --> network{{"Did the request arrive?"}}
+  network -->|yes| recorded([The entry is in its month])
+  network -->|no| outbox["Waits in this browser, with the key of the request"]
+  outbox --> back["The network is back, the person returns,<br/>or half a minute passes"]
+  back --> same{{"Is it the same person?"}}
+  same -->|no| outbox
+  same -->|yes| answer{{"Did the services accept it?"}}
+  answer -->|"yes, once for each key"| recorded
+  answer -->|"no, such as in a closed month"| refused["Stays in the sheet with the reason"]
+  refused -->|changed| network
+  refused -->|discarded| gone([Gone])
+```
+
+Only new entries wait: to change or delete one, the site needs the services. A browser only
+keeps the site when its address is `https` or `localhost`.
+
 ## Contract
 
 The folder `contract` has an example of every answer that the services give, with made-up
@@ -129,6 +150,9 @@ files: a name that changes on one side breaks the tests.
 [fintrack](https://github.com/AF2B/fintrack) carries that file inside, serves it and sends
 `/api` to the gateway. Each version has its file in the
 [releases](https://github.com/AF2B/fintrack-web/releases).
+
+`/sw.js` is the service worker. The build writes it from `src/worker.js`, with the list of the
+files of that version.
 
 `/fonts`, `/icons`, `/favicon.svg` and `/manifest.json` have fixed addresses and nothing
 personal: the login proxy may serve them to anyone.
