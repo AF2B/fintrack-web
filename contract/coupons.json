@@ -166,5 +166,61 @@
         "change_bp": 3000
       }
     ]
+  },
+  "POST /transactions/shopping": {
+    "plans": [
+      {
+        "stores": ["Mercado Azul", "Mercado Verde"],
+        "lines": [
+          {
+            "description": "Café 500g",
+            "unit": "UN",
+            "quantity_e4": 20000,
+            "price": {
+              "amount_cents": 2400,
+              "store": "Mercado Verde",
+              "date": "2026-02-10"
+            },
+            "cost_cents": 4800
+          },
+          {
+            "description": "Arroz",
+            "unit": "UN",
+            "quantity_e4": 10000,
+            "price": {
+              "amount_cents": 2600,
+              "store": "Mercado Azul",
+              "date": "2026-04-10"
+            },
+            "cost_cents": 2600
+          }
+        ],
+        "missing": [
+          {
+            "description": "Queijo",
+            "unit": "KG",
+            "quantity_e4": 5000
+          }
+        ],
+        "goods_cents": 7400,
+        "trips_cents": 2000,
+        "total_cents": 9400
+      },
+      {
+        "stores": ["Mercado Azul"],
+        "lines": [],
+        "missing": [],
+        "goods_cents": 9800,
+        "trips_cents": 1000,
+        "total_cents": 10800
+      }
+    ],
+    "unknown": [
+      {
+        "description": "Chá",
+        "unit": "UN",
+        "quantity_e4": 10000
+      }
+    ]
   }
 }

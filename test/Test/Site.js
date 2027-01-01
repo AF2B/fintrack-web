@@ -20,6 +20,7 @@ const FROM_BROWSER = new Set([
   'Blob',
   'FormData',
   'navigator',
+  'localStorage',
 ])
 for (const name of Object.getOwnPropertyNames(browser)) {
   if (!(name in globalThis) || FROM_BROWSER.has(name)) {
@@ -110,7 +111,10 @@ export const sentImpl = (server) => () => [...server.sent]
 
 export const goTo = (address) => () => browser.history.replaceState(null, '', address)
 
-export const clearPage = () => document.body.replaceChildren()
+export const clearPage = () => {
+  document.body.replaceChildren()
+  browser.localStorage.clear()
+}
 
 export const pageTitle = () => document.title
 

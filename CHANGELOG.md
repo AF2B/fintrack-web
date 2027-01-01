@@ -2,6 +2,11 @@
 
 What each version brought. The newest one comes first.
 
+## v77 (2027-01-01)
+
+- Prices has a shopping list: it tells in which store the list costs less, or how to divide it between two, with the cost of each trip
+- The list stays in the browser, for the person to have it in the store
+
 ## v76 (2027-01-01)
 
 - Prices shows the inflation of the person beside the official one, and the products that weigh the most on it

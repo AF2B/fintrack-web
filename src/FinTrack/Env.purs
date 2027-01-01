@@ -27,6 +27,8 @@ import Effect.Aff.Class (liftAff)
 import Effect.Class (liftEffect)
 import FinTrack.Decisions (Decisions)
 import FinTrack.Decisions as Decisions
+import FinTrack.ShoppingList (Kept)
+import FinTrack.ShoppingList as ShoppingList
 import FinTrack.Server.Accounts (Account, Statement, Transfer)
 import FinTrack.Server.Accounts as Accounts
 import FinTrack.Server.Allowance (Allowance)
@@ -62,6 +64,8 @@ import FinTrack.Server.Session (Session)
 import FinTrack.Server.Session as Session
 import FinTrack.Server.Shared (Shared)
 import FinTrack.Server.Shared as Shared
+import FinTrack.Server.Shopping (Shopping)
+import FinTrack.Server.Shopping as Shopping
 import FinTrack.Server.Simulation (Scenario, Simulation)
 import FinTrack.Server.Simulation as Simulation
 import FinTrack.Value.Calendar (Day, Month)
@@ -78,6 +82,7 @@ type Env =
   , chosenMonth :: Shared (Maybe Month)
   , filter :: Shared Filter -- ^ what the home page looks for
   , decisions :: Shared Decisions
+  , shoppingList :: Shared Kept
   }
 
 -- | Everything that can be read, each kind with what tells one value from another.
@@ -102,6 +107,7 @@ type Queries =
   , recurringSummary :: Query Unit Summary
   , session :: Query Unit Session
   , sheet :: Query { month :: Month, filter :: Filter } Sheet
+  , shopping :: Query Shopping.ShoppingList Shopping
   , simulation :: Query Scenario Simulation
   , statementEntries :: Query { card :: AccountId, closesOn :: Day } Found
   , statements :: Query AccountId (Array Statement)
@@ -120,7 +126,8 @@ new = do
   chosenMonth <- Shared.new Nothing
   filter <- Shared.new Entries.everything
   decisions <- Shared.new Decisions.none
-  pure { registry, queries, chosenMonth, filter, decisions }
+  shoppingList <- Shared.new ShoppingList.nobody
+  pure { registry, queries, chosenMonth, filter, decisions, shoppingList }
 
 newQueries :: Registry -> Effect Queries
 newQueries registry = ado
@@ -144,6 +151,7 @@ newQueries registry = ado
   recurringSummary <- Query.new registry (const Recurring.summary)
   session <- Query.new registry (const Session.session)
   sheet <- Query.new registry Entries.sheet
+  shopping <- Query.new registry Shopping.plan
   simulation <- Query.new registry Simulation.simulate
   statementEntries <- Query.new registry Entries.statementEntries
   statements <- Query.new registry Accounts.statements
@@ -171,6 +179,7 @@ newQueries registry = ado
     , recurringSummary
     , session
     , sheet
+    , shopping
     , simulation
     , statementEntries
     , statements
