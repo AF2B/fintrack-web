@@ -1,0 +1,26 @@
+;; The dependencies come from deps.edn, so both sides use one list.
+{:deps {:aliases [:cljs]}
+
+ :builds
+ {:app
+  {:target           :browser
+   :asset-path       "/js"
+   :dev              {:output-dir "target/dev/js"}
+   :release          {:output-dir "target/release/js"}
+   :modules          {:main {:init-fn fintrack.app/start!}}
+   :compiler-options {:warnings-as-errors true}}
+
+  ;; What answers without a network. The build writes its list of files.
+  :worker
+  {:target           :browser
+   :asset-path       "/js"
+   :release          {:output-dir "target/release/worker"}
+   :modules          {:worker {:init-fn    fintrack.worker/start!
+                               :web-worker true}}
+   :compiler-options {:warnings-as-errors true}}
+
+  :test
+  {:target           :node-test
+   :output-to        "target/test.js"
+   :autorun          false
+   :compiler-options {:warnings-as-errors true}}}}

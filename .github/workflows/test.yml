@@ -1,6 +1,7 @@
 name: Tests
 
-# A build without any warning, and every test.
+# Every test, on the JVM and in JavaScript, and a program without any warning.
+# Both run at the same time.
 
 on:
   pull_request:
@@ -15,8 +16,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
-    uses: AF2B/fintrack/.github/workflows/shared-purescript.yml@main
+  jvm:
+    uses: AF2B/fintrack/.github/workflows/shared-clojure-test.yml@main
     with:
-      name: Build and test
-      targets: test
+      target: test-jvm
+  js:
+    uses: AF2B/fintrack/.github/workflows/shared-clojure-test.yml@main
+    with:
+      target: test-js

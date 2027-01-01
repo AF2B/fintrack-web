@@ -1,7 +1,0 @@
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["import", "unicorn", "oxc"],
-  "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
-  "rules": { "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }] },
-  "ignorePatterns": ["dist", "output", "generated-docs", ".spago"]
-}

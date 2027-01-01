@@ -1,6 +1,0 @@
-dist
-output
-generated-docs
-.spago
-spago.lock
-pnpm-lock.yaml

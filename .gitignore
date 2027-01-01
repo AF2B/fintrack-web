@@ -1,8 +1,25 @@
+# Build output and tool caches
+.cpcache/
+.nrepl-port
+.lsp/
+.clj-kondo/.cache/
+.shadow-cljs/
+.calva/
+.portal/
 node_modules/
-output/
-generated-docs/
-.spago/
-.psci_modules/
-.spec-results
+target/
 dist/
 fintrack-site.tar.gz
+
+# Editors
+.idea/
+*.iml
+.vscode/
+
+# Local configuration: values never belong in the repository
+.env
+.env.*
+!.env.example
+
+# Operating system
+.DS_Store
