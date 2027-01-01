@@ -1,6 +1,6 @@
 name: Quality
 
-# The format and the lint.
+# The format, the lint and the conventions.
 
 on:
   pull_request:
@@ -16,7 +16,4 @@ concurrency:
 
 jobs:
   quality:
-    uses: AF2B/fintrack/.github/workflows/shared-purescript.yml@main
-    with:
-      name: Format and lint
-      targets: format-check lint
+    uses: AF2B/fintrack/.github/workflows/shared-clojure-quality.yml@main

@@ -2,6 +2,12 @@
 
 What each version brought. The newest one comes first.
 
+## v80 (2027-01-01)
+
+- The site is written in ClojureScript, with the same pages, the same texts and the same look
+- A list that arrives while the focus is on a button of its window does not take the focus away
+- Nothing comes from npm anymore: neither the program nor its tools
+
 ## v79 (2027-01-01)
 
 - The site opens without a network, and takes new entries: they wait in the browser and are sent when the network is back, each one recorded once

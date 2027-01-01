@@ -1,0 +1,38 @@
+{:paths ["src"]
+
+ :deps
+ {org.clojure/clojure    {:mvn/version "1.12.6"}
+  no.cjohansen/replicant {:mvn/version "2026.07.1"}}
+
+ :aliases
+ {;; The ClojureScript compiler, which shadow-cljs.edn selects.
+  :cljs
+  {:extra-paths ["test"]
+   :extra-deps  {thheller/shadow-cljs   {:mvn/version "3.7.1"}
+                 org.clojure/test.check {:mvn/version "1.1.3"}}
+   :main-opts   ["-m" "shadow.cljs.devtools.cli"]}
+
+  :test
+  {:extra-paths ["test" "tooling"]
+   :extra-deps  {lambdaisland/kaocha    {:mvn/version "1.91.1392"}
+                 org.clojure/data.json  {:mvn/version "2.5.1"}
+                 org.clojure/test.check {:mvn/version "1.1.3"}}
+   :main-opts   ["-m" "kaocha.runner"]}
+
+  :lint
+  {:replace-deps {clj-kondo/clj-kondo {:mvn/version "2026.08.04"}}
+   :main-opts    ["-m" "clj-kondo.main" "--lint" "src" "test" "tooling"
+                  "--fail-level" "warning"]}
+
+  :fmt
+  {:replace-deps {dev.weavejester/cljfmt {:mvn/version "0.16.6"}}
+   :main-opts    ["-m" "cljfmt.main"]}
+
+  ;; What the list of the dependencies is called: see make audit.
+  :build
+  {:exec-args {:lib io.github.af2b/fintrack-web}}
+
+  :outdated
+  {:replace-deps {com.github.liquidz/antq {:mvn/version "2.11.1276"}}
+   :main-opts    ["-m" "antq.core" "--error-format"
+                  "{{name}} {{version}} -> {{latest-version}}"]}}}

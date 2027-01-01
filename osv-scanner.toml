@@ -1,7 +1,1 @@
-# Vulnerabilities that do not reach this project.
-
-[[PackageOverrides]]
-name = "tar"
-ecosystem = "npm"
-ignore = true
-reason = "Only the installers of the compiler and of Spago use it, and they do not run with version 8. They open the compiler from its own releases, and packages whose hash is in spago.lock. The site has no package of npm inside."
+# Advisories that do not reach this project, each with the reason. There is none now.
