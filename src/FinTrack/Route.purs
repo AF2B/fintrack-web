@@ -21,13 +21,14 @@ data Page
   | Prices
   | Goals
   | History
+  | Journal
   | Settings
 
 derive instance Eq Page
 
 -- | Every page, in the order of the menu.
 pages :: Array Page
-pages = [ Home, Commitments, Simulation, Accounts, Charts, Prices, Goals, History, Settings ]
+pages = [ Home, Commitments, Simulation, Accounts, Charts, Prices, Goals, History, Journal, Settings ]
 
 path :: Page -> String
 path = case _ of
@@ -39,6 +40,7 @@ path = case _ of
   Prices -> "/precos"
   Goals -> "/metas"
   History -> "/historico"
+  Journal -> "/alteracoes"
   Settings -> "/ajustes"
 
 -- | How the menu calls a page.
@@ -52,6 +54,7 @@ name = case _ of
   Prices -> "Preços"
   Goals -> "Metas"
   History -> "Histórico"
+  Journal -> "Alterações"
   Settings -> "Ajustes"
 
 fromPath :: String -> Maybe Page

@@ -98,6 +98,10 @@ calendar = do
   it "goes from December to January" $
     map (Calendar.monthText <<< Calendar.addMonths 1) (month "2026-12") `shouldEqual` Just "2027-01"
 
+  it "goes back and forth in the days" do
+    map (Calendar.dayText <<< Calendar.addDays (-1)) (Calendar.readDay "2028-03-01") `shouldEqual` Just "2028-02-29"
+    map (Calendar.dayText <<< Calendar.addDays 1) (Calendar.readDay "2026-12-31") `shouldEqual` Just "2027-01-01"
+
   it "knows which days exist" do
     map Calendar.dayText (Calendar.readDay "2028-02-29") `shouldEqual` Just "2028-02-29"
     for_ [ "2027-02-29", "2026-04-31", "2026-00-10", "26-04-10", "2026-4-1", "" ] \text ->

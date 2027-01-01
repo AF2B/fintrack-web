@@ -11,5 +11,6 @@ export const contract = {
   goals: read('goals'),
   history: read('history'),
   home: read('home'),
+  journal: read('journal'),
   simulation: read('simulation'),
 }

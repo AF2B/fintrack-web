@@ -10,6 +10,7 @@ import Test.Contract as Contract
 import Test.Flow.Entries as Entries
 import Test.Flow.Files as Files
 import Test.Flow.Frame as Frame
+import Test.Flow.Journal as Journal
 import Test.Flow.Money as Money
 import Test.Flow.Planning as Planning
 import Test.Style as Style
@@ -31,3 +32,4 @@ main = runSpecAndExitProcess'
     Money.spec
     Files.spec
     Planning.spec
+    Journal.spec

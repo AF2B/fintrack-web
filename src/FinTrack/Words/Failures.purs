@@ -42,6 +42,7 @@ explainCode = case _ of
   "duplicate" -> "Já existe um item igual."
   "already_sent" -> "O envio anterior já tinha sido gravado, com outros dados. Feche e confira antes de enviar de novo."
   "nothing_to_copy" -> "Nenhum mês anterior tem um limite que falte neste."
+  "changed_since" -> "Uma ação mais nova mexeu nos mesmos lançamentos. Desfaça primeiro a mais nova."
   "goal_changed" -> "O valor guardado mudou depois que você abriu a meta. Feche e abra de novo."
   "plan_changed" -> "O parcelamento mudou depois que você abriu esta tela. Feche e confira."
   "nothing_ahead" -> "Não há parcela futura neste parcelamento."

@@ -49,6 +49,8 @@ import FinTrack.Server.History as History
 import FinTrack.Server.Http (Request)
 import FinTrack.Server.Inflation (Inflation, MonthlyChange)
 import FinTrack.Server.Inflation as Inflation
+import FinTrack.Server.Journal (Comparison, Instants, Journal)
+import FinTrack.Server.Journal as Journal
 import FinTrack.Server.Months (Changes, ForecastMonth, Months, Upcoming)
 import FinTrack.Server.Months as Months
 import FinTrack.Server.Plans (Plans)
@@ -92,6 +94,7 @@ type Queries =
   , budgets :: Query Month Budgets
   , categories :: Query Unit (Array Category)
   , changes :: Query Month Changes
+  , comparison :: Query Instants Comparison
   , contributions :: Query GoalId (Array Contribution)
   , coupon :: Query EntryId Coupon
   , forecast :: Query Unit (Array ForecastMonth)
@@ -99,6 +102,7 @@ type Queries =
   , goals :: Query Unit Goals
   , history :: Query Unit History
   , inflation :: Query (Array MonthlyChange) Inflation
+  , journal :: Query (Maybe Int) Journal
   , months :: Query Unit Months
   , officialInflation :: Query Unit (Array MonthlyChange)
   , plans :: Query Unit Plans
@@ -136,6 +140,7 @@ newQueries registry = ado
   budgets <- Query.new registry Budgets.budgets
   categories <- Query.new registry (const Categories.categories)
   changes <- Query.new registry Months.changes
+  comparison <- Query.new registry Journal.compared
   contributions <- Query.new registry Goals.contributions
   coupon <- Query.new registry Coupons.coupon
   forecast <- Query.new registry (const Months.forecast)
@@ -143,6 +148,7 @@ newQueries registry = ado
   goals <- Query.new registry (const Goals.goals)
   history <- Query.new registry (const History.history)
   inflation <- Query.new registry Inflation.inflation
+  journal <- Query.new registry Journal.journal
   months <- Query.new registry (const Months.months)
   officialInflation <- Query.new registry (const Inflation.official)
   plans <- Query.new registry (const Plans.plans)
@@ -164,6 +170,7 @@ newQueries registry = ado
     , budgets
     , categories
     , changes
+    , comparison
     , contributions
     , coupon
     , forecast
@@ -171,6 +178,7 @@ newQueries registry = ado
     , goals
     , history
     , inflation
+    , journal
     , months
     , officialInflation
     , plans
