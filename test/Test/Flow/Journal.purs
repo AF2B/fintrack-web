@@ -14,9 +14,9 @@ spec :: Spec Unit
 spec = describe "changes" do
   it "shows a month as it was, and what changed since then" $ onSite address journal \server -> do
     write "2026-04-10" (month \> field Words.on)
-    has (month \> row "Saldo") "-R$\x0000A050,00"
-    has (month \> row "Saldo") "R$\x0000A03.500,00"
-    sees (month \> text (Words.removed "Mercado, 08/04/2026, − R$\x0000A050,00"))
+    has (month \> row "Saldo") "-R$ 50,00"
+    has (month \> row "Saldo") "R$ 3.500,00"
+    sees (month \> text (Words.removed "Mercado, 08/04/2026, − R$ 50,00"))
     sees (month \> text (Words.entriesThen 1 "10/04/2026"))
     write "2026-04-11" (month \> field Words.compareWith)
     sees (month \> text (Words.onDay "11/04/2026"))
@@ -35,7 +35,7 @@ spec = describe "changes" do
   it "tells what each action did" $ onSite address journal \_ -> do
     let edition = actions \> row "12/04/2026"
     has edition "1 lançamento alterado"
-    has edition "valor de − R$\x0000A01.400,00 para − R$\x0000A01.500,00; nota de vazio para casa"
+    has edition "valor de − R$ 1.400,00 para − R$ 1.500,00; nota de vazio para casa"
     hasNot edition "categoria"
     has (actions \> row "11/04/2026") "2 lançamentos excluídos"
     has (actions \> row "11/04/2026") (Words.more 1)
