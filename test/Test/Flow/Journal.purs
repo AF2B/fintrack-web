@@ -39,7 +39,7 @@ spec = describe "changes" do
     hasNot edition "categoria"
     has (actions \> row "11/04/2026") "2 lançamentos excluídos"
     has (actions \> row "11/04/2026") (Words.more 1)
-    has (actions \> row "06/04/2026") "criado"
+    has (actions \> row "05/04/2026") "criado"
 
   it "undoes an action once the person agrees" $
     onSite address (journal <> [ accepts (undoing "act-2") ]) \server -> do
@@ -54,8 +54,8 @@ spec = describe "changes" do
 
   it "only offers to undo the last action of an entry, and tells when it no longer is" $
     onSite address (journal <> [ refuses (undoing "act-3") 409 "changed_since" [] ]) \_ -> do
-      sees (actions \> row "06/04/2026")
-      gone (actions \> row "06/04/2026" \> button Words.undo)
+      sees (actions \> row "05/04/2026")
+      gone (actions \> row "05/04/2026" \> button Words.undo)
       click (actions \> row "12/04/2026" \> button Words.undo)
       click (dialog Words.undoTitle \> button Words.undo)
       has (dialog Words.undoTitle \> alert) "Uma ação mais nova mexeu nos mesmos lançamentos."
