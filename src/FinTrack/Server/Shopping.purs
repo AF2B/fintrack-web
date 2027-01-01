@@ -24,10 +24,8 @@ import FinTrack.Value.Cents as Cents
 import FinTrack.Value.Quantity (Quantity)
 import FinTrack.Value.Quantity as Quantity
 
-type ItemRow rest = (description :: String, unit :: String, quantity :: Quantity | rest)
-
 -- | Something to buy.
-type Item = Record (ItemRow ())
+type Item = { description :: String, unit :: String, quantity :: Quantity }
 
 type ShoppingList =
   { items :: Array Item
@@ -35,7 +33,13 @@ type ShoppingList =
   }
 
 -- | An item in the store where it costs less.
-type Line = Record (ItemRow (price :: Price, cost :: Cents))
+type Line =
+  { description :: String
+  , unit :: String
+  , quantity :: Quantity
+  , price :: Price
+  , cost :: Cents
+  }
 
 type Plan =
   { stores :: Array String
