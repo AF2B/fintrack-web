@@ -2,6 +2,10 @@
 
 What each version brought. The newest one comes first.
 
+## v75 (2027-01-01)
+
+- The sheet of the month opens with how much can be spent today, and touching the number shows the whole account
+
 ## v74 (2026-12-31)
 
 - The site is written in PureScript with Halogen, with the same pages, the same addresses and the same look

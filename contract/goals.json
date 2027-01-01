@@ -26,6 +26,7 @@
       "saved_cents": 60000,
       "remaining_cents": 540000,
       "monthly_cents": 20000,
+      "left_this_month_cents": 15000,
       "progress_bp": 1000
     }
   },

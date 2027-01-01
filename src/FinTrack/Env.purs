@@ -29,6 +29,8 @@ import FinTrack.Decisions (Decisions)
 import FinTrack.Decisions as Decisions
 import FinTrack.Server.Accounts (Account, Statement, Transfer)
 import FinTrack.Server.Accounts as Accounts
+import FinTrack.Server.Allowance (Allowance)
+import FinTrack.Server.Allowance as Allowance
 import FinTrack.Server.Budgets (Budgets, Usual)
 import FinTrack.Server.Budgets as Budgets
 import FinTrack.Server.Categories (Category)
@@ -61,6 +63,7 @@ import FinTrack.Server.Shared as Shared
 import FinTrack.Server.Simulation (Scenario, Simulation)
 import FinTrack.Server.Simulation as Simulation
 import FinTrack.Value.Calendar (Day, Month)
+import FinTrack.Value.Cents (Cents)
 import FinTrack.Value.Id (AccountId, EntryId, GoalId)
 import Halogen.Subscription (Emitter)
 
@@ -78,6 +81,7 @@ type Env =
 -- | Everything that can be read, each kind with what tells one value from another.
 type Queries =
   { accounts :: Query Unit (Array Account)
+  , allowance :: Query Cents Allowance
   , budgets :: Query Month Budgets
   , categories :: Query Unit (Array Category)
   , changes :: Query Month Changes
@@ -117,6 +121,7 @@ new = do
 newQueries :: Registry -> Effect Queries
 newQueries registry = ado
   accounts <- Query.new registry (const Accounts.accounts)
+  allowance <- Query.new registry Allowance.allowance
   budgets <- Query.new registry Budgets.budgets
   categories <- Query.new registry (const Categories.categories)
   changes <- Query.new registry Months.changes
@@ -141,6 +146,7 @@ newQueries registry = ado
   usual <- Query.new registry Budgets.usual
   in
     { accounts
+    , allowance
     , budgets
     , categories
     , changes

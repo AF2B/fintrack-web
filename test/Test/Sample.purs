@@ -3,6 +3,7 @@
 module Test.Sample
   ( Contract
   , accounts
+  , allowanceRequest
   , answer
   , bareHome
   , commitments
@@ -32,7 +33,7 @@ import Data.Maybe (fromMaybe, maybe)
 import Data.Tuple (Tuple(..))
 import Foreign.Object (Object)
 import Foreign.Object as Object
-import Test.Json (json, list)
+import Test.Json (edited, json, list)
 import Test.Site (Answers, (:=))
 
 type Contract =
@@ -56,18 +57,23 @@ every known = map (\(Tuple request body) -> request := body) (Object.toUnfoldabl
 
 -- | The page of entries, with everything that it can show.
 home :: Answers
-home = every contract.home
+home = every contract.home <> [ "GET /goals" := answer "GET /goals" contract.goals ]
 
--- | The page of entries with its list only: nothing to pay soon, nor to compare with.
+-- | The page of entries with its list only: nothing to spend, to pay soon or to compare with.
 bareHome :: Answers
 bareHome = home <>
   [ "GET /transactions/upcoming" := json """{ "days": 7, "expenses": [] }"""
+  , allowanceRequest := edited """{ "cash_cents": 0, "movements": [] }""" (answer allowanceRequest contract.home)
   , "GET /months/2026-04/changes" := answer "GET /months/2026-03/changes" contract.home
   ]
 
 -- | The page of entries with other ones in its month.
 homeWith :: Array Json -> Answers
 homeWith entries = bareHome <> [ "GET /transactions?month=2026-04" := sheetWith entries ]
+
+-- | The part of the goals in this month is put aside.
+allowanceRequest :: String
+allowanceRequest = "GET /transactions/allowance?reserved_cents=15000"
 
 commitments :: Answers
 commitments = bareHome <> every contract.commitments

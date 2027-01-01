@@ -107,6 +107,7 @@ type GoalsSummary =
   , saved :: Cents
   , remaining :: Cents
   , monthly :: Cents
+  , leftThisMonth :: Cents -- ^ what the monthly amounts still ask for
   }
 
 type Goals = { goals :: Array Goal, summary :: GoalsSummary }
@@ -211,7 +212,8 @@ summaryCodec = Codec.object "Summary" ado
   saved <- _.saved ~ required "saved_cents" Cents.codec
   remaining <- _.remaining ~ required "remaining_cents" Cents.codec
   monthly <- _.monthly ~ required "monthly_cents" Cents.codec
-  in { count, completed, atRisk, target, saved, remaining, monthly }
+  leftThisMonth <- _.leftThisMonth ~ required "left_this_month_cents" Cents.codec
+  in { count, completed, atRisk, target, saved, remaining, monthly, leftThisMonth }
 
 contributionsCodec :: JsonCodec (Array Contribution)
 contributionsCodec = Codec.array $ Codec.object "Contribution" ado

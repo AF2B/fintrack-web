@@ -15,6 +15,7 @@ import Effect.Class (liftEffect)
 import FinTrack.Env (AppM, Env, Selection)
 import FinTrack.Env as Env
 import FinTrack.Navigation as Navigation
+import FinTrack.Page.Home.Allowance as AllowancePanel
 import FinTrack.Page.Home.Entries (Dates)
 import FinTrack.Page.Home.Entries as EntryList
 import FinTrack.Page.Home.EntryForm as EntryForm
@@ -33,6 +34,7 @@ import FinTrack.Part.Months as MonthChoice
 import FinTrack.Part.RecurringForm as RecurringForm
 import FinTrack.Route (Page(..))
 import FinTrack.Server.Accounts (Account)
+import FinTrack.Server.Allowance (Allowance)
 import FinTrack.Server.Batch (ReviewedEntry)
 import FinTrack.Server.Batch as Batch
 import FinTrack.Server.Budgets (Budgets)
@@ -89,6 +91,7 @@ type Shown =
 type MonthShown =
   { sheet :: Remote Sheet -- ^ the whole month
   , entries :: Remote Sheet -- ^ only what the filter lets through
+  , allowance :: Remote Allowance
   , upcoming :: Remote Upcoming
   , changes :: Remote Changes
   , budgets :: Remote Budgets
@@ -177,20 +180,32 @@ live env@{ queries } = ado
 
 noMonth :: MonthShown
 noMonth =
-  { sheet: Loading, entries: Loading, upcoming: Loading, changes: Loading, budgets: Loading }
+  { sheet: Loading
+  , entries: Loading
+  , allowance: Loading
+  , upcoming: Loading
+  , changes: Loading
+  , budgets: Loading
+  }
 
 liveMonth :: Env -> Selection -> Emitter MonthShown
 liveMonth env@{ queries } { month, current } = ado
   sheet <- Query.watch queries.sheet { month, filter: Entries.everything }
   entries <- filteredEntries env month
+  allowance <- onlyWhen (month == current) (liveAllowance env)
   upcoming <- onlyWhen (month == current) (Query.watch queries.upcoming unit)
   changes <- onlyWhen (month <= current) (Query.watch queries.changes month)
   budgets <- Query.watch queries.budgets month
-  in { sheet, entries, upcoming, changes, budgets }
+  in { sheet, entries, allowance, upcoming, changes, budgets }
   where
   -- What a month does not show is not asked for.
   onlyWhen :: forall value. Boolean -> Emitter (Remote value) -> Emitter (Remote value)
   onlyWhen condition emitter = if condition then emitter else pure Loading
+
+-- | What can be spent once the goals of the month have their part.
+liveAllowance :: Env -> Emitter (Remote Allowance)
+liveAllowance { queries } = Live.whenLoaded (Query.watch queries.goals unit) \{ summary } ->
+  Query.watch queries.allowance summary.leftThisMonth
 
 -- | The list does not blink while a person types what to look for.
 filteredEntries :: Env -> Month -> Emitter (Remote Sheet)
@@ -285,6 +300,7 @@ monthPanels state shown selection categories sheet =
   [ whenHtml sheet.closed \_ -> HH.p [ css "month-closed" ] [ HH.text Words.closed ]
   , Overview.summaryFigures sheet.summary
   , whenHtml (sheet.count > 0) \_ -> monthActions sheet
+  , whenHtml (sheet.month == selection.current) \_ -> AllowancePanel.panel Retry allowance
   , whenHtml (sheet.month == selection.current) \_ ->
       Overview.upcoming { retry: Retry, accountsLink } shown.accounts upcoming
   , Overview.spending OpenCategory categories sheet.spending
@@ -293,7 +309,7 @@ monthPanels state shown selection categories sheet =
   , entriesPanel state shown selection categories sheet
   ]
   where
-  { upcoming, changes, budgets } = shown.month
+  { allowance, upcoming, changes, budgets } = shown.month
   accountsLink text = Navigation.link Go Accounts [] [ HH.text text ]
 
 monthActions :: Sheet -> Html
