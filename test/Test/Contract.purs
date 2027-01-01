@@ -12,6 +12,7 @@ import Data.Either (Either(..))
 import Data.Foldable (for_)
 import Effect.Aff (Aff)
 import FinTrack.Server.Accounts as Accounts
+import FinTrack.Server.Allowance as Allowance
 import FinTrack.Server.Batch as Batch
 import FinTrack.Server.Budgets as Budgets
 import FinTrack.Server.Categories as Categories
@@ -27,7 +28,7 @@ import FinTrack.Server.Session as Session
 import FinTrack.Server.Simulation as Simulation
 import Foreign.Object (Object)
 import Test.Json (includes, json)
-import Test.Sample (answer, contract)
+import Test.Sample (allowanceRequest, answer, contract)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail)
 
@@ -37,6 +38,7 @@ spec = describe "contract" do
     agree contract.home "GET /months" Months.monthsCodec
     agree contract.home "GET /categories" Categories.categoriesCodec
     agree contract.home "GET /transactions?month=2026-04" Entries.sheetCodec
+    agree contract.home allowanceRequest Allowance.allowanceCodec
     agree contract.home "GET /transactions/upcoming" Months.upcomingCodec
     agree contract.home "GET /months/2026-04/changes" Months.changesCodec
     agree contract.home "GET /budgets/2026-04" Budgets.budgetsCodec

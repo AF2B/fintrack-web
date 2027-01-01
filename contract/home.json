@@ -131,6 +131,57 @@
       }
     ]
   },
+  "GET /transactions/allowance?reserved_cents=15000": {
+    "amount_cents": 73000,
+    "missing_cents": 0,
+    "cash_cents": 320000,
+    "reserved_cents": 15000,
+    "until": "2026-05-04",
+    "tightest_day": "2026-05-02",
+    "income": {
+      "description": "Salário",
+      "category": "salario",
+      "direction": "entrada",
+      "amount_cents": 500000,
+      "date": "2026-05-05",
+      "note": "",
+      "recorded": false
+    },
+    "late": [
+      {
+        "description": "Aula particular",
+        "category": "salario",
+        "direction": "entrada",
+        "amount_cents": 30000,
+        "date": "2026-04-10",
+        "note": "",
+        "recorded": false
+      }
+    ],
+    "movements": [
+      {
+        "date": "2026-04-20",
+        "description": "Internet",
+        "cause": "entry",
+        "change_cents": -12000,
+        "recorded": false
+      },
+      {
+        "date": "2026-04-28",
+        "description": "Cartão",
+        "cause": "transfer",
+        "change_cents": -50000,
+        "recorded": true
+      },
+      {
+        "date": "2026-05-02",
+        "description": "Cartão",
+        "cause": "statement",
+        "change_cents": -170000,
+        "recorded": true
+      }
+    ]
+  },
   "GET /months/2026-04/changes": {
     "previous_month": "2026-03",
     "until": "2026-04-15",

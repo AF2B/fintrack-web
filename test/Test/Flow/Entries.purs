@@ -6,6 +6,7 @@ import Prelude
 import Data.Array as Array
 import Data.Foldable (for_)
 import Effect.Class (liftEffect)
+import FinTrack.Words.Allowance as Allowance
 import FinTrack.Words.Budgets as Budgets
 import FinTrack.Words.Changes as Changes
 import FinTrack.Words.Commitments as Commitments
@@ -17,7 +18,7 @@ import FinTrack.Words.History as History
 import FinTrack.Words.Home as Home
 import FinTrack.Words.Remote as Remote
 import Test.Json (edited, json)
-import Test.Sample (bareHome, emptySheet, home, homeWith, rent, salary, sheet, sheetWith)
+import Test.Sample (allowanceRequest, bareHome, emptySheet, home, homeWith, rent, salary, sheet, sheetWith)
 import Test.Sample as Sample
 import Test.Site (Place, accepts, alert, answerNow, button, checkbox, choose, chosen, click, comeBackLater, dialog, field, focused, gone, has, hasNot, inTurn, isDisabled, isInvalid, isUnmarked, isValid, namesOf, onSite, option, received, receivedOnly, refuses, region, row, savedFiles, sees, sentTo, text, untouched, value, write, (:=), (\>))
 import Test.Spec (Spec, describe, it)
@@ -104,6 +105,27 @@ month = do
     hasNot (upcoming \> row "Aluguel") Forecast.notRecorded
     has (upcoming \> row "Internet") Forecast.notRecorded
 
+  it "tells how much can be spent today, with the account behind it" $ onSite "/" home \_ -> do
+    let spendable = region Allowance.title
+    has spendable "R$ 730,00"
+    has spendable "Conta tudo o que vence até 04/05/2026, véspera de Salário (R$ 5.000,00)."
+    has spendable "Aula particular, de 10/04/2026, ainda não foi lançado e ficou de fora."
+    has (spendable \> row Allowance.reserved) "− R$ 150,00"
+    has (spendable \> row "Internet") Forecast.notRecorded
+    has (spendable \> row "Fatura · Cartão") "− R$ 1.700,00"
+    has (spendable \> row "Pagamento de cartão · Cartão") "28/04/2026"
+    choose "março de 2026" (field Home.month)
+    gone spendable
+
+  it "tells what is missing, and keeps it when a refresh fails" $
+    onSite "/" (home <> [ allowanceRequest := short ]) \server -> do
+      let spendable = region Allowance.title
+      has spendable "Faltam R$ 20,00 em 02/05/2026"
+      has spendable "Nenhum recebimento previsto até lá."
+      answerNow server [ allowanceRequest := json "null" ]
+      comeBackLater
+      sees spendable
+
   it "compares the month with the one before" $ onSite "/" home \_ -> do
     let panel = region Changes.title
     has panel "R$ 100,00 a mais que em março de 2026. Os dois meses contam só até o dia 15."
@@ -123,6 +145,8 @@ month = do
       sees (button Files.report)
       liftEffect savedFiles `shouldReturn` [ "fintrack-2026-04.pdf" ]
   where
+  short = edited """{ "amount_cents": 0, "missing_cents": 2000, "income": null, "late": [] }"""
+    (Sample.answer allowanceRequest Sample.contract.home)
   salaryLine = "Salário, 05/04/2026"
   rentLine = "Aluguel, 06/04/2026"
   garageLine = "Aluguel da vaga, 06/04/2026"

@@ -1,0 +1,51 @@
+/* The number is the button that opens its account. */
+.allowance-number {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+}
+
+.allowance-number::-webkit-details-marker {
+  display: none;
+}
+
+.allowance-amount {
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.allowance-open {
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-transform: uppercase;
+}
+
+.allowance-number:hover .allowance-open {
+  color: hsl(var(--foreground));
+}
+
+.allowance[open] .allowance-number {
+  margin-bottom: 1rem;
+}
+
+.allowance-note,
+.allowance-missing {
+  margin: 0.75rem 0 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+}
+
+.allowance-missing {
+  color: hsl(var(--destructive));
+}
