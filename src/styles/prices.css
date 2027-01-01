@@ -1,0 +1,11 @@
+.inflation-note {
+  margin: 1rem 0 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+}
+
+.inflation-heaviest {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 800;
+}

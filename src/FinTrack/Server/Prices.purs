@@ -4,6 +4,7 @@ module FinTrack.Server.Prices
   , Price
   , Prices
   , Product
+  , priceCodec
   , prices
   , pricesCodec
   ) where
