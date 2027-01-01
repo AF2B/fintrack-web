@@ -12,6 +12,7 @@ module FinTrack.Ui.Typed
   , month
   , number
   , optionalMonth
+  , quantity
   , read
   , refuse
   , signedAmount
@@ -34,6 +35,8 @@ import FinTrack.Value.Cents (Cents)
 import FinTrack.Value.Cents as Cents
 import FinTrack.Value.Id (AccountId, CategoryId)
 import FinTrack.Value.Id as Id
+import FinTrack.Value.Quantity (Quantity)
+import FinTrack.Value.Quantity as Quantity
 import FinTrack.Words.Fields (Field)
 import FinTrack.Words.Fields as Fields
 import Foreign.Object (Object)
@@ -76,6 +79,9 @@ signedAmount field = check field Cents.readSigned
 
 number :: Field -> Typed -> Checked Int
 number field = check field Int.fromString
+
+quantity :: Field -> Typed -> Checked Quantity
+quantity field = check field Quantity.read
 
 day :: Field -> Typed -> Checked Day
 day field = check field Calendar.readDay

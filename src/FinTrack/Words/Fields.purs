@@ -41,6 +41,9 @@ data Field
   | Plan
   | Link
   | Transaction
+  | Product
+  | Quantity
+  | TripCost
 
 derive instance Eq Field
 
@@ -76,6 +79,9 @@ code = case _ of
   Plan -> "plan"
   Link -> "link"
   Transaction -> "transaction"
+  Product -> "product"
+  Quantity -> "quantity_e4"
+  TripCost -> "trip_cost_cents"
 
 label :: Field -> String
 label = case _ of
@@ -108,6 +114,9 @@ label = case _ of
   Plan -> "Parcelamento"
   Link -> "Link do QR code"
   Transaction -> "Lançamento"
+  Product -> "Produto"
+  Quantity -> "Quantidade"
+  TripCost -> "Custo de cada ida"
 
 -- | Tells what to type instead.
 problem :: Field -> String
@@ -141,3 +150,6 @@ problem = case _ of
   Plan -> Forms.invalidField
   Link -> Forms.invalidField
   Transaction -> Forms.invalidField
+  Product -> Forms.invalidField
+  Quantity -> "Digite uma quantidade, como 2 ou 0,5."
+  TripCost -> "Digite um valor, como 10,00."

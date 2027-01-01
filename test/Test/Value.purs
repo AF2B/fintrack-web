@@ -12,6 +12,7 @@ import FinTrack.Value.Calendar (Month)
 import FinTrack.Value.Calendar as Calendar
 import FinTrack.Value.Cents (Cents)
 import FinTrack.Value.Cents as Cents
+import FinTrack.Value.Quantity as Quantity
 import FinTrack.Value.Share as Share
 import Test.QuickCheck (class Arbitrary, (===))
 import Test.QuickCheck.Gen (Gen, chooseInt, elements, vectorOf)
@@ -47,6 +48,7 @@ spec = do
   describe "calendar" calendar
   describe "shares" shares
   describe "chart" chart
+  describe "quantities" quantities
 
 money :: Spec Unit
 money = do
@@ -111,6 +113,16 @@ calendar = do
 shares :: Spec Unit
 shares = it "never divides by zero" do
   Share.toPercent (Share.ofLargest Cents.zero Cents.zero) `shouldEqual` 0.0
+
+quantities :: Spec Unit
+quantities = do
+  it "are written as they are read" $
+    for_ [ { typed: "2", written: "2" }, { typed: "0,435", written: "0,435" }, { typed: "1.5", written: "1,5" } ]
+      \{ typed, written } -> map Quantity.format (Quantity.read typed) `shouldEqual` Just written
+
+  it "are above zero, and never more than the services accept" $
+    for_ [ "", "0", "0,0", "-1", "1e3", "0,00001", "100001", "1,2,3", "abc" ] \typed ->
+      map Quantity.format (Quantity.read typed) `shouldEqual` Nothing
 
 chart :: Spec Unit
 chart = it "finds the closest point" do

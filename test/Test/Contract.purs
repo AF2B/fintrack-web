@@ -26,6 +26,7 @@ import FinTrack.Server.Plans as Plans
 import FinTrack.Server.Prices as Prices
 import FinTrack.Server.Recurring as Recurring
 import FinTrack.Server.Session as Session
+import FinTrack.Server.Shopping as Shopping
 import FinTrack.Server.Simulation as Simulation
 import Foreign.Object (Object)
 import Test.Json (includes, json)
@@ -65,6 +66,7 @@ spec = describe "contract" do
     agree contract.coupons "GET /transactions/prices" Prices.pricesCodec
     agree contract.coupons "GET /coupons/official-inflation" Inflation.officialCodec
     agree contract.coupons "POST /transactions/inflation" Inflation.inflationCodec
+    agree contract.coupons "POST /transactions/shopping" Shopping.shoppingCodec
     agree contract.simulation "POST /months/simulation" Simulation.simulationCodec
 
   it "refuses an answer without a value, or with an unknown code" $

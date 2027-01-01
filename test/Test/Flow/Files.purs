@@ -16,10 +16,11 @@ import FinTrack.Words.Prices as Prices
 import FinTrack.Words.Receipts as Receipts
 import FinTrack.Words.Remote as Remote
 import FinTrack.Words.Settings as Settings
+import FinTrack.Words.Shopping as Shopping
 import Test.Json (edited, json, list)
 import Test.Sample (accounts, bareHome, coupons, history, home, homeWith, rent)
 import Test.Sample as Sample
-import Test.Site (Answers, eventually, accepts, alert, answerNow, attach, attachChanged, attribute, button, checkbox, choose, chosen, click, dialog, field, giveUpOnFile, gone, has, isDisabled, isEnabled, isMarked, isUnmarked, link, namesOf, onSite, received, receivedOnly, refuses, region, row, savedFiles, sees, sentTo, showCodes, text, untouched, value, write, (:=), (\>))
+import Test.Site (Answers, eventually, accepts, alert, answerNow, attach, attachChanged, attribute, button, checkbox, choose, chosen, click, dialog, field, giveUpOnFile, gone, has, isDisabled, isEnabled, isInvalid, isMarked, isUnmarked, link, namesOf, onSite, received, receivedOnly, refuses, region, row, savedFiles, sees, sentTo, showCodes, text, untouched, value, write, (:=), (\>))
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual, shouldReturn)
 
@@ -274,6 +275,31 @@ prices = do
   it "tell that the purchases are still too few" $
     onSite "/precos" (coupons <> [ "POST /transactions/inflation" := few ]) \_ ->
       sees (text (Prices.fewProducts { count: 2, needed: 5, days: 28 }))
+
+  it "tell where the shopping list costs less" $ onSite "/precos" coupons \server -> do
+    let shopping = region Shopping.title
+    sees (shopping \> text Shopping.explanation)
+    click (button (Shopping.addProduct <> " Café 500g"))
+    let adding = dialog Shopping.add
+    write "0" (adding \> field "Quantidade")
+    click (adding \> button Shopping.add)
+    isInvalid (adding \> field "Quantidade")
+    write "2" (adding \> field "Quantidade")
+    click (adding \> button Shopping.add)
+    gone adding
+    received server "POST /transactions/shopping"
+      (json """{ "items": [ { "description": "Café 500g", "unit": "UN", "quantity_e4": 20000 } ], "trip_cost_cents": 1000 }""")
+    has shopping "Mais barato em Mercado Azul e Mercado Verde: R$ 94,00"
+    has shopping "Indo só a Mercado Azul, sai por R$ 108,00."
+    has shopping (Shopping.missing [ "Queijo" ])
+    has shopping (Shopping.unknown [ "Chá" ])
+    has (shopping \> row "Café 500g") "10/02/2026"
+    click (shopping \> button Shopping.changeTripCost)
+    write "0" (dialog Shopping.changeTripCost \> field "Custo de cada ida")
+    click (dialog Shopping.changeTripCost \> button Forms.save)
+    received server "POST /transactions/shopping" (json """{ "trip_cost_cents": 0 }""")
+    click (shopping \> button (Shopping.remove <> " Café 500g"))
+    sees (shopping \> text Shopping.explanation)
 
   it "tell what is missing" $
     onSite "/precos" [ "GET /transactions/prices" := nothing ] \_ -> sees (text Prices.empty)
