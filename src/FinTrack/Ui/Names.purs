@@ -23,7 +23,7 @@ import Data.Maybe (Maybe(..), maybe)
 import FinTrack.Server.Accounts (Account)
 import FinTrack.Server.Budgets (Status(..))
 import FinTrack.Server.Categories (Category)
-import FinTrack.Server.Entries (Direction(..), Transaction)
+import FinTrack.Server.Entries (Direction(..), EntryRow)
 import FinTrack.Server.Goals as Goals
 import FinTrack.Server.History (Origin(..))
 import FinTrack.Server.Remote (Remote)
@@ -111,7 +111,7 @@ budgetStatus = case _ of
   Over -> "Acima do limite"
 
 -- | Tells an entry from the others, for who does not see its line.
-entry :: Transaction -> String
+entry :: forall rest. Record (EntryRow rest) -> String
 entry transaction = transaction.description <> ", " <> Calendar.formatDay transaction.date
   <> ", "
   <> Cents.format transaction.amount

@@ -27,6 +27,9 @@ import Effect.Aff.Class (liftAff)
 import Effect.Class (liftEffect)
 import FinTrack.Decisions (Decisions)
 import FinTrack.Decisions as Decisions
+import FinTrack.Memory as Memory
+import FinTrack.Outbox (Outbox)
+import FinTrack.Outbox as Outbox
 import FinTrack.ShoppingList (Kept)
 import FinTrack.ShoppingList as ShoppingList
 import FinTrack.Server.Accounts (Account, Statement, Transfer)
@@ -63,7 +66,6 @@ import FinTrack.Server.Recurring (Recurring)
 import FinTrack.Server.Recurring as Recurring
 import FinTrack.Server.Remote (Remote)
 import FinTrack.Server.Session (Session)
-import FinTrack.Server.Session as Session
 import FinTrack.Server.Shared (Shared)
 import FinTrack.Server.Shared as Shared
 import FinTrack.Server.Shopping (Shopping)
@@ -85,6 +87,8 @@ type Env =
   , filter :: Shared Filter -- ^ what the home page looks for
   , decisions :: Shared Decisions
   , shoppingList :: Shared Kept
+  , isOffline :: Shared Boolean -- ^ whether the screen shows what the browser remembers
+  , outbox :: Shared Outbox
   }
 
 -- | Everything that can be read, each kind with what tells one value from another.
@@ -126,19 +130,23 @@ type Selection = { month :: Month, current :: Month, months :: Array Month }
 new :: Effect Env
 new = do
   registry <- Query.newRegistry
-  queries <- newQueries registry
+  isOffline <- Shared.new false
+  queries <- newQueries registry isOffline
   chosenMonth <- Shared.new Nothing
   filter <- Shared.new Entries.everything
   decisions <- Shared.new Decisions.none
   shoppingList <- Shared.new ShoppingList.nobody
-  pure { registry, queries, chosenMonth, filter, decisions, shoppingList }
+  outbox <- Shared.new Outbox.empty
+  pure { registry, queries, chosenMonth, filter, decisions, shoppingList, isOffline, outbox }
 
-newQueries :: Registry -> Effect Queries
-newQueries registry = ado
-  accounts <- Query.new registry (const Accounts.accounts)
+newQueries :: Registry -> Shared Boolean -> Effect Queries
+newQueries registry isOffline = ado
+  accounts <- Query.new registry
+    (const (Memory.remembered isOffline Memory.Accounts Accounts.accountsCodec Accounts.accounts))
   allowance <- Query.new registry Allowance.allowance
   budgets <- Query.new registry Budgets.budgets
-  categories <- Query.new registry (const Categories.categories)
+  categories <- Query.new registry
+    (const (Memory.remembered isOffline Memory.Categories Categories.categoriesCodec Categories.categories))
   changes <- Query.new registry Months.changes
   comparison <- Query.new registry Journal.compared
   contributions <- Query.new registry Goals.contributions
@@ -149,13 +157,14 @@ newQueries registry = ado
   history <- Query.new registry (const History.history)
   inflation <- Query.new registry Inflation.inflation
   journal <- Query.new registry Journal.journal
-  months <- Query.new registry (const Months.months)
+  months <- Query.new registry
+    (const (Memory.remembered isOffline Memory.Months Months.monthsCodec Months.months))
   officialInflation <- Query.new registry (const Inflation.official)
   plans <- Query.new registry (const Plans.plans)
   prices <- Query.new registry (const Prices.prices)
   recurring <- Query.new registry (const Recurring.recurring)
   recurringSummary <- Query.new registry (const Recurring.summary)
-  session <- Query.new registry (const Session.session)
+  session <- Query.new registry (const (Memory.rememberedSession isOffline))
   sheet <- Query.new registry Entries.sheet
   shopping <- Query.new registry Shopping.plan
   simulation <- Query.new registry Simulation.simulate

@@ -11,10 +11,12 @@ import Prelude
 import Data.Either (Either)
 import Data.Foldable (for_)
 import Data.Maybe (Maybe(..), isNothing)
+import FinTrack.Delivery as Delivery
 import FinTrack.Env (AppM)
 import FinTrack.Env as Env
 import FinTrack.Server.Categories (Category)
-import FinTrack.Server.Entries (Entry, Transaction)
+import FinTrack.Outbox (Waiting)
+import FinTrack.Server.Entries (Entry, Movement, Transaction)
 import FinTrack.Server.Entries as Entries
 import FinTrack.Server.Failure (Failure)
 import FinTrack.Ui.Field as Field
@@ -30,12 +32,14 @@ import FinTrack.Words.Commitments as Commitments
 import FinTrack.Words.Entries as Words
 import FinTrack.Words.Fields (Field(..))
 import FinTrack.Words.Fields as Fields
+import FinTrack.Words.Offline as Offline
 import Record as Record
 
 data Origin
   = Blank Day -- ^ a new one, which starts on this day
   | Existing Transaction
   | Copied Transaction
+  | Kept Waiting -- ^ one that is only in this browser
 
 -- | What else a person can do with the values of an entry.
 data Use
@@ -51,7 +55,7 @@ form categories origin =
   fields :: Form.Fields
   fields refused =
     [ Movement.draw
-        { initial: Entries.movementOf <$> initial
+        { initial
         , categories
         , amountLabel: Fields.label Amount
         , moment: [ Field.day (Field.named Date refused) date ]
@@ -64,7 +68,7 @@ form categories origin =
 type Start =
   { title :: String
   , notes :: Array String
-  , initial :: Maybe Transaction
+  , initial :: Maybe Movement
   , date :: Day
   , extras :: Array (Extra Use)
   }
@@ -75,14 +79,21 @@ startOf = case _ of
   Existing entry ->
     { title: Words.edit
     , notes: []
-    , initial: Just entry
+    , initial: Just (Entries.movementOf entry)
     , date: entry.date
     , extras: usesOf entry
     }
   Copied entry ->
     { title: Words.add
     , notes: [ Words.copyNote ]
-    , initial: Just entry
+    , initial: Just (Entries.movementOf entry)
+    , date: entry.date
+    , extras: []
+    }
+  Kept { entry } ->
+    { title: Offline.edit
+    , notes: []
+    , initial: Just (Entries.movementOf entry)
     , date: entry.date
     , extras: []
     }
@@ -102,13 +113,12 @@ read typed = ado
 
 -- | Records the entry, and shows the month where it went.
 save :: Origin -> RequestKey -> Entry -> AppM (Either Failure Unit)
-save origin key entry = do
-  result <- Env.send request
-  for_ result \_ -> Env.chooseMonth (Calendar.monthOf entry.date)
-  pure result
-  where
-  create = void (Entries.create key entry)
-  request = case origin of
-    Blank _ -> create
-    Copied _ -> create
-    Existing { id } -> Entries.update id entry
+save origin key entry = case origin of
+  Blank _ -> Delivery.record { key, entry }
+  Copied _ -> Delivery.record { key, entry }
+  -- The key that it already has: it may have arrived before the network failed.
+  Kept waiting -> Delivery.record waiting { entry = entry }
+  Existing { id } -> do
+    result <- Env.send (Entries.update id entry)
+    for_ result \_ -> Env.chooseMonth (Calendar.monthOf entry.date)
+    pure result

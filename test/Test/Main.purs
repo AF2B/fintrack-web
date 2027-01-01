@@ -12,6 +12,7 @@ import Test.Flow.Files as Files
 import Test.Flow.Frame as Frame
 import Test.Flow.Journal as Journal
 import Test.Flow.Money as Money
+import Test.Flow.Offline as Offline
 import Test.Flow.Planning as Planning
 import Test.Style as Style
 import Test.Value as Value
@@ -33,3 +34,4 @@ main = runSpecAndExitProcess'
     Files.spec
     Planning.spec
     Journal.spec
+    Offline.spec

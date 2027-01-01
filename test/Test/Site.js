@@ -68,10 +68,13 @@ export const savedFiles = () => [...saved]
 
 /** Replaces the services: each request has its answers, and the last one stays. */
 export const startServer = (answers) => () => {
-  const server = { answers: new Map(), sent: [] }
+  const server = { answers: new Map(), sent: [], isReachable: true }
   answerImpl(server)(answers)()
   saved.length = 0
   globalThis.fetch = async (address, { method, body, headers }) => {
+    if (!server.isReachable) {
+      throw new TypeError('Failed to fetch')
+    }
     const path = address.replace(/^\/api/, '')
     server.sent.push({
       method,
@@ -111,8 +114,26 @@ export const sentImpl = (server) => () => [...server.sent]
 
 export const goTo = (address) => () => browser.history.replaceState(null, '', address)
 
-export const clearPage = () => {
-  document.body.replaceChildren()
+export const clearPage = () => document.body.replaceChildren()
+
+export const cutNetwork = (server) => () => {
+  server.isReachable = false
+}
+
+export const restoreNetwork = (server) => () => {
+  server.isReachable = true
+}
+
+const { setItem } = browser.Storage.prototype
+
+export const fillStorage = () => {
+  browser.Storage.prototype.setItem = () => {
+    throw new browser.DOMException('full', 'QuotaExceededError')
+  }
+}
+
+export const forgetBrowser = () => {
+  browser.Storage.prototype.setItem = setItem
   browser.localStorage.clear()
 }
 

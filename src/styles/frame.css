@@ -150,6 +150,22 @@
   line-height: 1.5;
 }
 
+.notice {
+  margin-bottom: 2rem;
+  padding: 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice button {
+  margin-top: 1rem;
+}
+
 .failure-note {
   padding: 1rem;
   border: 1px solid hsl(var(--destructive));

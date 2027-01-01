@@ -31,7 +31,7 @@ import FinTrack.Server.Shared as Shared
 import FinTrack.Ui.Button as Button
 import FinTrack.Ui.Confirm (Question)
 import FinTrack.Ui.Confirm as Confirm
-import FinTrack.Ui.Html (css, detail, maybeHtml, whenHtml)
+import FinTrack.Ui.Html (classes, css, detail, maybeHtml, whenHtml)
 import FinTrack.Ui.Names as Names
 import FinTrack.Ui.Page as Page
 import FinTrack.Ui.Table as Table
@@ -194,7 +194,7 @@ summaryTable { first, second } before after = Table.stacked _.name
   lineOf name read = { name, before: read before, after: read after }
 
 differenceList :: forall widget action. Differences.Known -> Array Difference -> HH.HTML widget action
-differenceList known differences = HH.ul [ css "changes" ]
+differenceList known differences = HH.ul [ classes [ "changes", "journal-differences" ] ]
   (map (\one -> HH.li_ [ HH.text (Differences.sentence known one) ]) differences)
 
 entryTable :: forall widget action. Differences.Known -> Array Transaction -> HH.HTML widget action

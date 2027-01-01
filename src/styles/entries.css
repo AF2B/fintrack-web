@@ -166,6 +166,10 @@
 }
 
 /* Stays within reach: the deleted line may be far below the title of the list. */
+.waiting {
+  margin-bottom: 2.5rem;
+}
+
 .undo {
   position: sticky;
   bottom: 1rem;

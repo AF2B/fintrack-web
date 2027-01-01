@@ -2,6 +2,7 @@
 -- | something that matters has to look at the answer.
 module FinTrack.Storage
   ( load
+  , remove
   , save
   ) where
 
@@ -26,6 +27,9 @@ load name codec = do
 -- | Keeps a value, and tells whether the browser accepted it.
 save :: forall value. String -> JsonCodec value -> value -> Effect Boolean
 save name codec = saveImpl name <<< stringify <<< Codec.encode codec
+
+-- | Forgets a value.
+foreign import remove :: String -> Effect Unit
 
 foreign import loadImpl :: String -> Effect (Nullable String)
 
