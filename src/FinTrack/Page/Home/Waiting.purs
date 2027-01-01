@@ -35,12 +35,14 @@ type Actions action =
 -- | Shows nothing when nothing waits.
 panel :: forall widget action. Actions action -> Outbox -> HH.HTML widget action
 panel on { waiting, refused, isSending } = whenHtml (not (Array.null waiting)) \_ ->
-  Page.panel
-    { title: Words.title
-    , actions: [ idle (Button.secondary Words.sendNow on.send) ]
-    }
-    [ HH.p [ css "explanation" ] [ HH.text Words.explanation ]
-    , Table.stacked (Id.toText <<< _.key) columns waiting
+  HH.div [ css "waiting" ]
+    [ Page.panel
+        { title: Words.title
+        , actions: [ idle (Button.secondary Words.sendNow on.send) ]
+        }
+        [ HH.p [ css "explanation" ] [ HH.text Words.explanation ]
+        , Table.stacked (Id.toText <<< _.key) columns waiting
+        ]
     ]
   where
   columns =
