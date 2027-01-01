@@ -20,6 +20,7 @@ import FinTrack.Server.Coupons as Coupons
 import FinTrack.Server.Entries as Entries
 import FinTrack.Server.Goals as Goals
 import FinTrack.Server.History as History
+import FinTrack.Server.Inflation as Inflation
 import FinTrack.Server.Months as Months
 import FinTrack.Server.Plans as Plans
 import FinTrack.Server.Prices as Prices
@@ -62,6 +63,8 @@ spec = describe "contract" do
     agree contract.history "GET /archives" History.historyCodec
     agree contract.coupons "POST /coupons/link" Coupons.couponCodec
     agree contract.coupons "GET /transactions/prices" Prices.pricesCodec
+    agree contract.coupons "GET /coupons/official-inflation" Inflation.officialCodec
+    agree contract.coupons "POST /transactions/inflation" Inflation.inflationCodec
     agree contract.simulation "POST /months/simulation" Simulation.simulationCodec
 
   it "refuses an answer without a value, or with an unknown code" $

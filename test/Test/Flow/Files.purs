@@ -253,13 +253,32 @@ couponsSpec = do
 prices :: Spec Unit
 prices = do
   it "tell the inflation of the person and the cheapest store" $ onSite "/precos" coupons \_ -> do
-    sees (text (Prices.explanation 1))
-    has (row "Café 500g") "+30%"
-    has (row "Café 500g") "Mercado Verde"
+    let products = region Prices.products
+    has (products \> row "Café 500g") "+30%"
+    has (products \> row "Café 500g") "Mercado Verde"
+
+  it "tell the inflation beside the official one, and who weighs the most" $
+    onSite "/precos" coupons \server -> do
+      let inflation = region Prices.inflation
+      has inflation "+8%"
+      has inflation "Pelo IPCA, contado até março de 2026, ela custaria R$ 100,38."
+      has (inflation \> row "Café 500g") "+ R$ 12,00"
+      gone (inflation \> row "Arroz")
+      receivedOnly server "POST /transactions/inflation"
+        [ json """{ "index": [ { "month": "2026-02", "change_bp": 70 }, { "month": "2026-03", "change_bp": -32 } ] }""" ]
+
+  it "tell the inflation without the official one" $
+    onSite "/precos" (coupons <> [ refuses "GET /coupons/official-inflation" 404 "not_found" [] ]) \server ->
+      received server "POST /transactions/inflation" (json """{ "index": [] }""")
+
+  it "tell that the purchases are still too few" $
+    onSite "/precos" (coupons <> [ "POST /transactions/inflation" := few ]) \_ ->
+      sees (text (Prices.fewProducts { count: 2, needed: 5, days: 28 }))
 
   it "tell what is missing" $
     onSite "/precos" [ "GET /transactions/prices" := nothing ] \_ -> sees (text Prices.empty)
   where
+  few = json """{ "count": 2, "needed": 5, "needed_days": 28, "basket": null, "products": [] }"""
   nothing = json
     """{ "basket": { "count": 0, "before_cents": 0, "now_cents": 0, "change_bp": 0 }, "products": [] }"""
 

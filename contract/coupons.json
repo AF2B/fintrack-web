@@ -61,6 +61,81 @@
       }
     ]
   },
+  "GET /coupons/official-inflation": [
+    {
+      "month": "2026-02",
+      "change_bp": 70
+    },
+    {
+      "month": "2026-03",
+      "change_bp": -32
+    }
+  ],
+  "POST /transactions/inflation": {
+    "count": 5,
+    "needed": 5,
+    "needed_days": 28,
+    "basket": {
+      "before_cents": 10000,
+      "now_cents": 10800,
+      "change_bp": 800,
+      "official": {
+        "amount_cents": 10038,
+        "change_bp": 38,
+        "until": "2026-03"
+      }
+    },
+    "products": [
+      {
+        "description": "Café 500g",
+        "unit": "UN",
+        "first": {
+          "amount_cents": 2000,
+          "store": "Mercado Azul",
+          "date": "2026-01-10"
+        },
+        "latest": {
+          "amount_cents": 2600,
+          "store": "Mercado Azul",
+          "date": "2026-04-10"
+        },
+        "increase_cents": 1200,
+        "change_bp": 3000
+      },
+      {
+        "description": "Leite",
+        "unit": "UN",
+        "first": {
+          "amount_cents": 500,
+          "store": "Mercado Azul",
+          "date": "2026-01-10"
+        },
+        "latest": {
+          "amount_cents": 500,
+          "store": "Mercado Azul",
+          "date": "2026-04-10"
+        },
+        "increase_cents": 0,
+        "change_bp": 0
+      },
+      {
+        "description": "Arroz",
+        "unit": "UN",
+        "first": {
+          "amount_cents": 3000,
+          "store": "Mercado Azul",
+          "date": "2026-01-10"
+        },
+        "latest": {
+          "amount_cents": 2600,
+          "store": "Mercado Azul",
+          "date": "2026-04-10"
+        },
+        "increase_cents": -400,
+        "change_bp": -1333
+      }
+    ]
+  },
   "GET /transactions/prices": {
     "basket": {
       "count": 1,

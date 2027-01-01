@@ -45,6 +45,8 @@ import FinTrack.Server.Goals as Goals
 import FinTrack.Server.History (History)
 import FinTrack.Server.History as History
 import FinTrack.Server.Http (Request)
+import FinTrack.Server.Inflation (Inflation, MonthlyChange)
+import FinTrack.Server.Inflation as Inflation
 import FinTrack.Server.Months (Changes, ForecastMonth, Months, Upcoming)
 import FinTrack.Server.Months as Months
 import FinTrack.Server.Plans (Plans)
@@ -91,7 +93,9 @@ type Queries =
   , found :: Query Filter Found
   , goals :: Query Unit Goals
   , history :: Query Unit History
+  , inflation :: Query (Array MonthlyChange) Inflation
   , months :: Query Unit Months
+  , officialInflation :: Query Unit (Array MonthlyChange)
   , plans :: Query Unit Plans
   , prices :: Query Unit Prices
   , recurring :: Query Unit (Array Recurring)
@@ -131,7 +135,9 @@ newQueries registry = ado
   found <- Query.new registry Entries.search
   goals <- Query.new registry (const Goals.goals)
   history <- Query.new registry (const History.history)
+  inflation <- Query.new registry Inflation.inflation
   months <- Query.new registry (const Months.months)
+  officialInflation <- Query.new registry (const Inflation.official)
   plans <- Query.new registry (const Plans.plans)
   prices <- Query.new registry (const Prices.prices)
   recurring <- Query.new registry (const Recurring.recurring)
@@ -156,7 +162,9 @@ newQueries registry = ado
     , found
     , goals
     , history
+    , inflation
     , months
+    , officialInflation
     , plans
     , prices
     , recurring

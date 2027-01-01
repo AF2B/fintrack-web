@@ -2,6 +2,11 @@
 
 What each version brought. The newest one comes first.
 
+## v76 (2027-01-01)
+
+- Prices shows the inflation of the person beside the official one, and the products that weigh the most on it
+- With few repeated purchases the page says so, instead of showing a number that means nothing
+
 ## v75 (2027-01-01)
 
 - The sheet of the month opens with how much can be spent today, and touching the number shows the whole account
