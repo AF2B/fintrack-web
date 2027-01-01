@@ -1,0 +1,29 @@
+.journal-changes {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  color: hsl(var(--muted-foreground));
+  list-style: none;
+}
+
+.journal-changes li {
+  margin-top: 0.25rem;
+}
+
+.journal-entries {
+  margin-top: 1rem;
+}
+
+.journal-entries summary {
+  cursor: pointer;
+}
+
+.journal-entries[open] summary {
+  margin-bottom: 1rem;
+}
+
+.journal-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}

@@ -21,6 +21,7 @@ import FinTrack.Server.Entries as Entries
 import FinTrack.Server.Goals as Goals
 import FinTrack.Server.History as History
 import FinTrack.Server.Inflation as Inflation
+import FinTrack.Server.Journal as Journal
 import FinTrack.Server.Months as Months
 import FinTrack.Server.Plans as Plans
 import FinTrack.Server.Prices as Prices
@@ -67,6 +68,8 @@ spec = describe "contract" do
     agree contract.coupons "GET /coupons/official-inflation" Inflation.officialCodec
     agree contract.coupons "POST /transactions/inflation" Inflation.inflationCodec
     agree contract.coupons "POST /transactions/shopping" Shopping.shoppingCodec
+    agree contract.journal "GET /transactions/journal" Journal.journalCodec
+    agree contract.journal oneDay Journal.comparisonCodec
     agree contract.simulation "POST /months/simulation" Simulation.simulationCodec
 
   it "refuses an answer without a value, or with an unknown code" $
@@ -74,6 +77,7 @@ spec = describe "contract" do
       Left _ -> pure unit
       Right _ -> fail ("read " <> text)
   where
+  oneDay = "GET /transactions/journal/month?month=2026-04&on=2026-04-10"
   broken = [ "null", "{}", """{ "month": "2026-13" }""", "[]" ]
 
 -- | Reads an answer and writes it back. What is written is in the original, which may have

@@ -1,15 +1,19 @@
 -- | Days and months of the calendar.
 module FinTrack.Value.Calendar
   ( Day
+  , Moment
   , Month
+  , addDays
   , addMonths
   , dayCodec
   , dayOfMonth
   , dayText
   , firstDay
   , formatDay
+  , formatMoment
   , formatMonth
   , formatShortMonth
+  , momentCodec
   , monthCodec
   , monthOf
   , monthText
@@ -46,6 +50,11 @@ derive newtype instance Eq Month
 derive newtype instance Ord Month
 derive newtype instance Show Month
 
+-- | An instant, such as `2026-04-30T13:30:00Z`.
+newtype Moment = Moment String
+
+derive newtype instance Eq Moment
+
 dayPattern :: Regex
 dayPattern = unsafeRegex "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$" noFlags
 
@@ -81,6 +90,11 @@ dayCodec = Codec.prismaticCodec "Day" readDay dayText Codec.string
 monthCodec :: JsonCodec Month
 monthCodec = Codec.prismaticCodec "Month" readMonth monthText Codec.string
 
+momentCodec :: JsonCodec Moment
+momentCodec = Codec.prismaticCodec "Moment" readMoment (\(Moment text) -> text) Codec.string
+  where
+  readMoment text = if isMomentImpl text then Just (Moment text) else Nothing
+
 -- | The month of a day.
 monthOf :: Day -> Month
 monthOf (Day text) = Month (String.take monthLength text)
@@ -92,6 +106,10 @@ dayOfMonth (Day text) = fromMaybe 1 (Int.fromString (String.drop (monthLength + 
 -- | The first day of a month.
 firstDay :: Month -> Day
 firstDay (Month text) = Day (text <> "-01")
+
+-- | The day that comes some days later.
+addDays :: Int -> Day -> Day
+addDays count (Day text) = Day (addDaysImpl count text)
 
 -- | The month that comes some months later.
 addMonths :: Int -> Month -> Month
@@ -109,6 +127,11 @@ today = Day <$> todayImpl
 formatDay :: Day -> String
 formatDay (Day text) = formatDayImpl text
 
+-- | Writes an instant as the clock of this computer shows it, such as
+-- | `30/04/2026, 10:30`.
+formatMoment :: Moment -> String
+formatMoment (Moment text) = formatMomentImpl text
+
 -- | Writes a month, such as `abril de 2026`.
 formatMonth :: Month -> String
 formatMonth (Month text) = formatMonthImpl text
@@ -119,6 +142,10 @@ formatShortMonth (Month text) = formatShortMonthImpl text
 
 foreign import existsImpl :: String -> Boolean
 
+foreign import isMomentImpl :: String -> Boolean
+
+foreign import addDaysImpl :: Int -> String -> String
+
 foreign import addMonthsImpl :: Int -> String -> String
 
 foreign import positionImpl :: String -> Number
@@ -126,6 +153,8 @@ foreign import positionImpl :: String -> Number
 foreign import todayImpl :: Effect String
 
 foreign import formatDayImpl :: String -> String
+
+foreign import formatMomentImpl :: String -> String
 
 foreign import formatMonthImpl :: String -> String
 

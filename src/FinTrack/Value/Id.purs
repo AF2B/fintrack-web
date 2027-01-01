@@ -3,6 +3,7 @@ module FinTrack.Value.Id
   ( AccountId
   , AnAccount
   , AnArchive
+  , AnAction
   , ACategory
   , AContribution
   , AGoal
@@ -11,6 +12,7 @@ module FinTrack.Value.Id
   , ARequest
   , ATransfer
   , AnEntry
+  , ActionId
   , ArchiveId
   , CategoryId
   , ContributionId
@@ -48,6 +50,7 @@ derive newtype instance Show (Id kind)
 -- What an identifier may name. These types have no values.
 data AnAccount
 data AnArchive
+data AnAction
 data ACategory
 data AContribution
 data AnEntry
@@ -58,6 +61,7 @@ data ARequest
 data ATransfer
 
 type AccountId = Id AnAccount
+type ActionId = Id AnAction
 type ArchiveId = Id AnArchive
 type CategoryId = Id ACategory
 type ContributionId = Id AContribution

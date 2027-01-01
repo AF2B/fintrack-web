@@ -2,6 +2,11 @@
 
 What each version brought. The newest one comes first.
 
+## v78 (2027-01-01)
+
+- A new page, Alterações, shows a month as it was on any day, beside how it is now or was on another day, and what changed between them
+- The same page lists everything that changed the entries, and undoes any of it
+
 ## v77 (2027-01-01)
 
 - Prices has a shopping list: it tells in which store the list costs less, or how to divide it between two, with the cost of each trip

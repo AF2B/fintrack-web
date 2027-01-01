@@ -103,9 +103,11 @@ decoded codec text = do
 
 -- | Adds what is being looked for to an address.
 withQuery :: String -> Array (Tuple String String) -> String
-withQuery path pairs = path <> "?" <> queryImpl (pair <$> pairs)
-  where
-  pair (Tuple name value) = [ name, value ]
+withQuery path pairs
+  | Array.null pairs = path
+  | otherwise = path <> "?" <> queryImpl (pair <$> pairs)
+      where
+      pair (Tuple name value) = [ name, value ]
 
 data Wanted = WantsText | WantsFile
 

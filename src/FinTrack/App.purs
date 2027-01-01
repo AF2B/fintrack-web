@@ -16,6 +16,7 @@ import FinTrack.Page.Commitments as Commitments
 import FinTrack.Page.Goals as Goals
 import FinTrack.Page.History as History
 import FinTrack.Page.Home as Home
+import FinTrack.Page.Journal as Journal
 import FinTrack.Page.Prices as Prices
 import FinTrack.Page.Settings as Settings
 import FinTrack.Page.Simulation as Simulation
@@ -113,6 +114,7 @@ componentOf = case _ of
   Prices -> Prices.component
   Goals -> Goals.component
   History -> History.component
+  Journal -> Journal.component
   Settings -> Settings.component
 
 -- | The logo, the menu and who is here.

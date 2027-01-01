@@ -16,6 +16,7 @@ module Test.Sample
   , history
   , home
   , homeWith
+  , journal
   , object
   , rent
   , salary
@@ -43,6 +44,7 @@ type Contract =
   , goals :: Object Json
   , history :: Object Json
   , home :: Object Json
+  , journal :: Object Json
   , simulation :: Object Json
   }
 
@@ -86,6 +88,9 @@ goals = bareHome <> every contract.goals
 
 history :: Answers
 history = bareHome <> every contract.history
+
+journal :: Answers
+journal = bareHome <> every contract.journal
 
 coupons :: Answers
 coupons = bareHome <> every contract.coupons

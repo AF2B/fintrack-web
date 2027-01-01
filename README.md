@@ -1,7 +1,7 @@
 # fintrack-web
 
-The screens of FinTrack: entries, commitments, accounts, charts, prices, goals, history
-and the simulator of decisions, in PureScript with Halogen and the BORBA design system.
+The screens of FinTrack: entries, commitments, accounts, charts, prices, goals, history,
+what changed and the simulator of decisions, in PureScript with Halogen and the BORBA design system.
 
 [![Quality](https://github.com/AF2B/fintrack-web/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/AF2B/fintrack-web/actions/workflows/quality.yml)
 [![Tests](https://github.com/AF2B/fintrack-web/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/AF2B/fintrack-web/actions/workflows/test.yml)
@@ -103,6 +103,18 @@ flowchart TD
   similar -->|no| entry["Prepares a new entry"]
   choice --> items([Items go to the entry, and to the page of prices])
   entry --> items
+```
+
+Everything that changed the entries can be undone, and a month can be seen as it was:
+
+```mermaid
+flowchart TD
+  page([Alterações]) --> day["A month at the end of a day,<br/>beside now or another day"]
+  page --> actions["What was done, the newest first"]
+  actions --> last{{"Did a newer action<br/>touch the same entries?"}}
+  last -->|yes| wait([The newer one has to be undone first])
+  last -->|no| undo["Undoing puts the entries back,<br/>and is a new action of the list"]
+  undo --> actions
 ```
 
 ## Contract
